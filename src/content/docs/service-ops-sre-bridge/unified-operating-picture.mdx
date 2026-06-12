@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 This is the capstone: how to run *one* operating model that draws on both worlds
@@ -89,6 +91,41 @@ segment:
 | Automation and observability are immature | Automation and observability are mature |
 | Rollback is slow or manual | Rollback is fast and automated |
 | The cost of a wrong change is irreversible | Changes are reversible and cheap to undo |
+
+Place one segment of the estate on the dial. The tree reflects the core rule of
+the model: lean engineering-heavy where it is safe, stay process-heavy where
+blast radius or regulation demands it, and move a segment only by building the
+automation first.
+
+<DecisionTree
+  client:visible
+  caption="Where should this segment of the estate sit on the dial?"
+  root={{
+    question: 'Is this segment high blast radius or strictly regulated?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          question: 'Is your automation and observability mature enough to provide an auditable, proven safety net here?',
+          branches: [
+            { label: 'No', next: { leaf: { recommendation: 'Lean process-heavy, deliberately', detail: 'Approval authorities, formal records, and documented procedures are a control of last resort that is worth its cost exactly where engineered safety cannot yet reach. Some segments correctly stay here forever.' } } },
+            { label: 'Yes', next: { leaf: { recommendation: 'Blend, automation-first, keep the audit trail', detail: 'You can lean toward engineering even at high blast radius once the automation is proven, provided the gate logs an auditable decision. Move one control at a time; never tear a control down before its replacement is proven.' } } },
+          ],
+        },
+      },
+      {
+        label: 'No, low blast radius and few compliance constraints',
+        next: {
+          question: 'Is change frequent, well observed, with fast automated rollback?',
+          branches: [
+            { label: 'Yes', next: { leaf: { recommendation: 'Lean engineering-heavy', detail: 'High velocity with strong observability and fast rollback is the target state for this kind of segment: automation, numeric objectives, progressive delivery, and blameless learning carry the load.' } } },
+            { label: 'Not yet', next: { leaf: { recommendation: 'Build automation first, then move the dial', detail: 'The direction of travel is toward engineering as you mature, but each step is earned. Invest in observability and rollback, prove it on real work, and shift the segment along the dial as the capability lands, not before.' } } },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **lean as engineering-heavy as your automation maturity safely
 allows, lean process-heavy exactly where blast radius or regulation demands it,

@@ -85,6 +85,70 @@ Common bottleneck classes and typical fixes:
 The core decision is *tune the bottleneck versus scale around it* — and *which
 tier* to touch.
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="Tune the bottleneck or scale around it"
+  root={{
+    question: 'Have you profiled to find the binding constraint?',
+    branches: [
+      {
+        label: 'No, not yet',
+        next: {
+          leaf: {
+            recommendation: 'Profile first, do not tune on a hunch',
+            detail: 'Optimising on a feeling is the classic trap: days spent speeding up code that is not the bottleneck while the real constraint sits untouched. Let the data choose the target.',
+          },
+        },
+      },
+      {
+        label: 'Yes, the binding tier is known',
+        next: {
+          question: 'Is the bottleneck a shared, hard-to-scale tier such as a primary database?',
+          branches: [
+            {
+              label: 'Yes, shared and hard to scale',
+              next: {
+                leaf: {
+                  recommendation: 'Tune it, more app servers will not help',
+                  detail: 'Throwing more application nodes at a saturated primary database just spreads the same starvation across more idle machines and raises the bill. Fix the tier that binds.',
+                },
+              },
+            },
+            {
+              label: 'No, it scales cheaply',
+              next: {
+                question: 'Is adding capacity cheaper than the engineering time to optimise?',
+                branches: [
+                  {
+                    label: 'Yes, capacity is cheap and elastic',
+                    next: {
+                      leaf: {
+                        recommendation: 'Scale out, spend the engineering elsewhere',
+                        detail: 'For a quick or temporary spike, autoscale now and tune later. Tuning earns its keep when capacity is expensive or capped, not when a few cheap instances solve it.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No, cost-per-request must come down or you hit a ceiling',
+                    next: {
+                      leaf: {
+                        recommendation: 'Tune the hot path, then re-profile',
+                        detail: 'More instances raise cost, and a single-unit ceiling forces efficiency. Change one thing, measure, and confirm where the bottleneck moved, it relocates rather than vanishing.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 | Situation | Tune | Scale instead |
 | --- | --- | --- |
 | Cheap to add capacity, expensive to optimise | | ✓ |

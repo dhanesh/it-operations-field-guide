@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Traditional IT service management and site reliability engineering grew up in
@@ -89,6 +91,23 @@ determines what you do with it:
 | Equivalent | Same activity, same intent, different word | Pick one working term; merge any duplicated process |
 | Overlapping | Related, but one carries extra meaning or a different default | Keep both terms; document where they diverge |
 | False friend | Sound or look alike, mean different things | Write the distinction down loudly; never substitute one for the other |
+
+The three relationships, side by side — isolate a column to see what a single
+verdict commits you to:
+
+<CompareMatrix
+  client:visible
+  caption="The three vocabulary relationships and what each one obliges you to do"
+  columns={['Equivalent', 'Overlapping', 'False friend']}
+  rows={[
+    { criterion: 'Worked example', cells: ['Incident management vs incident response', 'Service target vs service level objective', 'SLA vs SLO'] },
+    { criterion: 'Underlying activity', cells: ['Identical', 'Closely related, not identical', 'Genuinely different'] },
+    { criterion: 'What differs', cells: ['Only the word', 'One term carries extra meaning or a different default', 'The concept itself, despite the resemblance'] },
+    { criterion: 'Process action', cells: ['Merge into one process', 'Keep both, document where they diverge', 'Keep strictly separate'] },
+    { criterion: 'Working term', cells: ['Pick one neutral term', 'Keep both terms in play', 'Never use one for the other'] },
+    { criterion: 'Cost of getting it wrong', cells: ['Duplicated effort and parallel artifacts', 'A blurred distinction that loses extra meaning', 'A load-bearing difference collapses (a target leaks into a contract)'] },
+  ]}
+/>
 
 Default stance: **treat a pair as equivalent only when merging the underlying
 process would lose nothing — otherwise keep both words and document the

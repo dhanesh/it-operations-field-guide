@@ -94,6 +94,74 @@ work flow predictably, not so much that it ossifies.
 | Frequency of "who do I ask?" confusion | Rare | Common |
 | Audit / compliance requirement | None | Required |
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="How much formality does this interface need?"
+  root={{
+    question: 'Does audit or compliance require an auditable trail across this boundary?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          leaf: {
+            recommendation: 'Formal, contracted interface',
+            detail:
+              'Regulation demands an auditable trail, so a documented request path and approval record earns its cost regardless of volume. Keep it as lean as the rules allow.',
+          },
+        },
+      },
+      {
+        label: 'No',
+        next: {
+          question: 'Is the work crossing this boundary high-risk or irreversible?',
+          branches: [
+            {
+              label: 'Yes, high-risk / irreversible',
+              next: {
+                leaf: {
+                  recommendation: 'Formal interface with a real approval gate',
+                  detail:
+                    'An approval gate earns its cost when a reviewer can actually catch something on an irreversible move. Reserve it for exactly those changes, not the routine ones.',
+                },
+              },
+            },
+            {
+              label: 'No, low-risk and reversible',
+              next: {
+                question: 'Is request volume across the boundary high and steady, with frequent "who do I ask?" confusion?',
+                branches: [
+                  {
+                    label: 'Yes, high volume / common confusion',
+                    next: {
+                      leaf: {
+                        recommendation: 'Contract the interface: request channel, definition of ready, turnaround, escalation path',
+                        detail:
+                          'Informal coordination stops scaling at volume. Make the interface explicit so work stops queuing and people stop asking who owns it.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No, small co-located team / occasional requests',
+                    next: {
+                      leaf: {
+                        recommendation: 'Keep it lean and informal — coordinate by talking',
+                        detail:
+                          'A small co-located group does not need request queues or RACI matrices. Formality here is overhead that slows flow and signals distrust.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 Default stance: **make authority sit with accountability, keep interfaces as
 lightweight as the volume and risk allow, and add formality only where the
 absence of it is demonstrably causing queues or mistakes.** Lightweight wins by

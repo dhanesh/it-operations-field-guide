@@ -78,6 +78,94 @@ If it passes most of these, tag it as toil and send it to measurement. If it
 fails on "needs human judgement" or "produces enduring value", it isn't toil —
 treat it accordingly.
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+Walk a candidate piece of work through the test to see which bucket it lands in:
+
+<DecisionTree
+  client:visible
+  caption="Is this work toil?"
+  root={{
+    question: 'Is a human doing it by hand (not already automated)?',
+    branches: [
+      {
+        label: 'No — it already runs itself',
+        next: {
+          leaf: {
+            recommendation: 'Not toil — the system working',
+            detail:
+              'Already-automated work is the system doing its job. Time spent maintaining that automation may itself be toil; judge that separately.',
+          },
+        },
+      },
+      {
+        label: 'Yes — a human performs it',
+        next: {
+          question: 'Does it recur, rather than being a true one-off?',
+          branches: [
+            {
+              label: 'No — it happens once and will not repeat',
+              next: {
+                leaf: {
+                  recommendation: 'One-off — just do it',
+                  detail:
+                    'A migration done once, a bespoke investigation, a novel debugging session. Manual but not repetitive. Do not track it or try to script it.',
+                },
+              },
+            },
+            {
+              label: 'Yes — it recurs weekly, per-incident, or per-deploy',
+              next: {
+                question: 'Could a machine do it, or does it need real human judgement?',
+                branches: [
+                  {
+                    label: 'It fundamentally needs human judgement',
+                    next: {
+                      leaf: {
+                        recommendation: 'Operational craft — keep the human',
+                        detail:
+                          'Weighing trade-offs or novel diagnosis is not automatable toil. Invest in better tools to support the human, not full automation.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'A machine could do it; only nobody built the script',
+                    next: {
+                      question: 'Does it produce enduring value, or just hold the line?',
+                      branches: [
+                        {
+                          label: 'It makes the system structurally better',
+                          next: {
+                            leaf: {
+                              recommendation: 'Engineering — the work toil reduction protects',
+                              detail:
+                                'If the service is durably improved afterward, it is engineering, not toil. Mislabelling it deflates the toil number and demoralises the people doing the valuable work.',
+                            },
+                          },
+                        },
+                        {
+                          label: 'Nothing permanent improves; it scales with the service',
+                          next: {
+                            leaf: {
+                              recommendation: 'Toil — track it and rank for automation',
+                              detail:
+                                'Manual, repetitive, automatable, reactive, no lasting value, growing with traffic. Tag it as toil and send it to measurement. Being toil does not oblige you to automate it — that is a separate payback decision.',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 ## Decision guidance
 
 The core decision is *which bucket a piece of work belongs in*, because the

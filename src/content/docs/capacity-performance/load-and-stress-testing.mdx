@@ -18,6 +18,27 @@ req/s") with measured facts, and they surface the things that only appear under
 concurrency: lock contention, connection-pool exhaustion, tail-latency blowups,
 and cascading failures that no single-request test will ever reveal.
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
+<WhenWhyTabs
+  client:visible
+  caption="Load test vs stress test"
+  tabs={[
+    {
+      label: 'Load test',
+      content: 'Question: does it perform acceptably at the demand we expect? Drives synthetic traffic at and around forecast peak to validate the capacity plan, then holds (soak) to catch leaks and slow degradation. Pass/fail is SLO-aligned, e.g. p99 under threshold and error rate under budget at peak. The deliverable is a confirmed per-unit capacity number.',
+    },
+    {
+      label: 'Stress test',
+      content: 'Question: where and how does it break? Keeps climbing past expected peak until something gives, to find the true ceiling and observe the failure mode. The number matters less than the behaviour: does it shed load gracefully at the knee, or collapse and cascade? Names the binding resource (CPU, memory, connections) that saturates first.',
+    },
+    {
+      label: 'Why both',
+      content: 'Load testing proves you can meet the plan; stress testing proves what happens when you exceed it. Run together they replace assumptions with measured facts and surface concurrency-only problems, lock contention, pool exhaustion, tail-latency blowups, that no single-request test ever reveals. Load defines confidence inside the plan; stress defines the margin beyond it.',
+    },
+  ]}
+/>
+
 ## When to use it
 
 Run load/stress tests when:

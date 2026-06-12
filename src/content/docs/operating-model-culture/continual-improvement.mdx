@@ -94,6 +94,51 @@ evidence-led rather than sporadic and opinion-led.
 | How big is each change? | Small, shippable increments | Rarely — only when atomicity genuinely requires it |
 | What justifies a change? | An observable signal it'll move | Safety/compliance fixes that are non-negotiable |
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
+<CompareMatrix
+  client:visible
+  caption="How to fund and steer the improvement loop: the default, and when it flips"
+  columns={['Default answer', 'Flips when']}
+  rows={[
+    {
+      criterion: 'Who owns improvement?',
+      cells: [
+        'The teams doing the work',
+        'A cross-cutting change needs a coordinating owner',
+      ],
+    },
+    {
+      criterion: 'How is it funded?',
+      cells: [
+        'A protected percentage of every cycle',
+        'A large one-off remediation needs a dedicated push',
+      ],
+    },
+    {
+      criterion: 'What gets prioritised?',
+      cells: [
+        'High-impact, low-effort first',
+        'A high-effort item is blocking everything else',
+      ],
+    },
+    {
+      criterion: 'How big is each change?',
+      cells: [
+        'Small, shippable increments',
+        'Rarely — only when atomicity genuinely requires it',
+      ],
+    },
+    {
+      criterion: 'What justifies a change?',
+      cells: [
+        'An observable signal it will move',
+        'Safety or compliance fixes that are non-negotiable',
+      ],
+    },
+  ]}
+/>
+
 Default stance: **fund a small, protected slice of capacity for improvement every
 cycle, owned by the teams doing the work, prioritised by impact-over-effort, and
 validated by a metric that moves.** Continuous-and-small beats periodic-and-big

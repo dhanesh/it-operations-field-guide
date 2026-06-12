@@ -75,7 +75,35 @@ Actively manage the balance when:
 
 ## Decision guidance
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 The core decision is *what to do when toil crowds out engineering*.
+
+The right balance is not one ratio for everyone, and it is not fixed in time. It
+shifts with the team mandate and with whether the service is in steady state or
+on fire:
+
+<WhenWhyTabs
+  client:visible
+  caption="Protecting engineering time vs serving the system"
+  tabs={[
+    {
+      label: 'Steady state — protect engineering',
+      content:
+        'In normal operation, reserve a hard, named minimum of capacity for engineering and defend it as you would a customer commitment. Engineering is the only thing that makes toil shrink, so if you let it float as the residual after ops, it vanishes. Ring-fence it explicitly, schedule it, own it, and treat a sustained breach of the toil cap as a forcing function to redirect effort, push back on demand, shed work, or staff up — not as the new normal.',
+    },
+    {
+      label: 'Acute crisis — sustaining wins',
+      content:
+        'When the service is genuinely on fire, keeping it alive is the priority and project work legitimately stops. Suspend the split without guilt during an active incident. The discipline is making the crisis window close rather than become the permanent excuse for no engineering: time-box the suspension, and if it cannot close, the underlying instability is itself the project to staff.',
+    },
+    {
+      label: 'Calibrate to the mandate',
+      content:
+        'The target is not one number imposed everywhere. A platform team might run near-zero toil by design; a frontline operations team may legitimately carry more. Calibrate the ceiling to the team mandate. And do not ring-fence project time the team cannot actually use — if toil is so heavy that reserved time just means a stressed, context-switching fraction of the team, the honest move is to reduce demand or add people, not protect time that gets eaten anyway.',
+    },
+  ]}
+/>
 
 | Situation | Default response |
 | --- | --- |

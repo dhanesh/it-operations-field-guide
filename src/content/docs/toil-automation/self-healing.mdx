@@ -87,8 +87,96 @@ The essential **guardrails** that keep the loop from becoming a hazard:
 
 ## Decision guidance
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 The core decision is *whether to give the action to the machine, and with what
 brakes*.
+
+Walk a candidate remediation through the safety test before you hand it to a machine:
+
+<DecisionTree
+  client:visible
+  caption="Should this remediation be self-healing?"
+  root={{
+    question: 'Is the fault well understood and the fix proven (run manually many times)?',
+    branches: [
+      {
+        label: 'No — poorly understood or unproven',
+        next: {
+          leaf: {
+            recommendation: 'Do not self-heal — script it for a human',
+            detail:
+              'Automating a response you do not fully understand bakes in a guess and removes the human who would notice it was wrong. Keep a person in the loop until the fix is trusted.',
+          },
+        },
+      },
+      {
+        label: 'Yes — proven and well understood',
+        next: {
+          question: 'Is the detection signal reliable (not flappy or false-positive-prone)?',
+          branches: [
+            {
+              label: 'No — the trigger is noisy or ambiguous',
+              next: {
+                leaf: {
+                  recommendation: 'Fix the trigger first, then self-heal',
+                  detail:
+                    'Self-healing is only as good as its trigger. A flappy signal makes the system remediate phantom problems, often making things worse than the non-problem it reacted to.',
+                },
+              },
+            },
+            {
+              label: 'Yes — the trigger is trustworthy',
+              next: {
+                question: 'Is the blast radius contained if the action fires wrongly?',
+                branches: [
+                  {
+                    label: 'No — could delete data, take down a region, or cascade',
+                    next: {
+                      leaf: {
+                        recommendation: 'Automate detection and preparation; gate the action on a human',
+                        detail:
+                          'High-blast-radius actions keep a human on the irreversible step. Let the system detect and prepare, but leave the destructive decision to a person.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Yes — worst case is a needless restart or premature failover',
+                    next: {
+                      question: 'Is the triggering condition frequent enough to justify the build and risk?',
+                      branches: [
+                        {
+                          label: 'No — a rare fault',
+                          next: {
+                            leaf: {
+                              recommendation: 'Probably not worth it — keep a scripted human fix',
+                              detail:
+                                'Self-healing pays off when it saves many interventions. A rare fault rarely justifies the build cost and the standing risk of an autonomous action.',
+                            },
+                          },
+                        },
+                        {
+                          label: 'Yes — frequent, time-sensitive recovery',
+                          next: {
+                            leaf: {
+                              recommendation: 'Self-heal — with rate limit, kill switch, and loud observability',
+                              detail:
+                                'A trusted trigger, a proven fix, and a contained worst case make autonomy safe. Never ship it without a rate limit or circuit breaker, escalation on repeated failure, a kill switch, and a dashboard of every remediation. Treat a rising remediation rate as the signal to fix the root cause.',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 | Condition understood? | Blast radius | Trigger reliability | Recommendation |
 | --- | --- | --- | --- |

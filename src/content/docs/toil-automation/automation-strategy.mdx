@@ -95,9 +95,124 @@ payoff justifies:
 You do not have to reach rung three. Many tasks are best left at a good runbook
 or a human-triggered script forever.
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
+The three rungs trade build cost and maintenance against how much labour they
+remove and how much risk they carry:
+
+<CompareMatrix
+  client:visible
+  caption="The automation ladder: runbook vs script vs self-heal"
+  columns={['Runbook', 'Script', 'Self-heal']}
+  rows={[
+    {
+      criterion: 'What it is',
+      cells: [
+        'Documented manual steps anyone can follow',
+        'A tool a human invokes — one command, not fifteen steps',
+        'The system detects the condition and remediates with no human',
+      ],
+    },
+    {
+      criterion: 'Human in the loop',
+      cells: ['Fully — human does every step', 'Yes — human decides and triggers', 'No — autonomous action'],
+    },
+    {
+      criterion: 'Build + maintenance cost',
+      cells: ['Lowest', 'Moderate', 'Highest — plus guardrails to maintain'],
+    },
+    {
+      criterion: 'Toil removed',
+      cells: ['Removes variance; ramps new people', 'Removes the manual labour', 'Removes the intervention entirely'],
+    },
+    {
+      criterion: 'Risk if it goes wrong',
+      cells: ['Low — a human is watching', 'Contained — human chose to run it', 'High — a machine acts fast and repeatedly'],
+    },
+    {
+      criterion: 'Best fit',
+      cells: [
+        'Infrequent or high-judgement tasks',
+        'Most toil — the sweet spot',
+        'Frequent, well-understood, low-blast-radius conditions',
+      ],
+    },
+  ]}
+/>
+
 ## Decision guidance
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 The core decision is automate-vs-tolerate, and then how high to climb.
+
+Walk a candidate piece of toil through the automate-or-tolerate test:
+
+<DecisionTree
+  client:visible
+  caption="Automate this toil, or tolerate it?"
+  root={{
+    question: 'Is the process stable, and have you already fixed its root cause?',
+    branches: [
+      {
+        label: 'No — steps still change, or the workflow itself is bad',
+        next: {
+          leaf: {
+            recommendation: 'Do not automate yet — stabilise or fix first',
+            detail:
+              'Automating an unstable process means fixing the automation more than you saved. Automating a bad workflow just does the wrong thing faster. Stabilise the steps or remove the cause, then revisit.',
+          },
+        },
+      },
+      {
+        label: 'Yes — stable and the cause is addressed',
+        next: {
+          question: 'Could a mistake cause a serious outage or data loss?',
+          branches: [
+            {
+              label: 'Yes — catastrophic blast radius',
+              next: {
+                leaf: {
+                  recommendation: 'Keep a human in the loop — automate detection, not action',
+                  detail:
+                    'When the blast radius dwarfs the saving, some toil is cheap insurance. Automate the detection and preparation; gate the irreversible step on a human decision.',
+                },
+              },
+            },
+            {
+              label: 'No — blast radius is contained',
+              next: {
+                question: 'Is the payback period short relative to the service life? (frequency x time saved vs build + maintenance)',
+                branches: [
+                  {
+                    label: 'Yes — high frequency, short payback, and someone will own it',
+                    next: {
+                      leaf: {
+                        recommendation: 'Automate — climb the ladder as far as the payoff justifies',
+                        detail:
+                          'Frequency dominates the math: high-frequency low-time toil is almost always worth scripting. Script it for most cases; consider self-heal only for frequent, well-understood, low-risk conditions.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — rare, long payback, or no one will maintain it',
+                    next: {
+                      leaf: {
+                        recommendation: 'Tolerate the toil — a runbook is the honest answer',
+                        detail:
+                          'Low-frequency toil rarely pays back no matter how irritating, and unmaintained automation rots into a liability. Document it in a runbook and revisit when frequency rises.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 | Frequency | Risk / blast radius | Recommended rung |
 | --- | --- | --- |

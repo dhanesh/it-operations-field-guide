@@ -99,6 +99,84 @@ reliability also has the authority and tooling to deliver it.
 | Large / mature | YBIYRI on a strong platform, small reliability group for standards | Tight feedback loops at scale, with shared rails and guardrails |
 | High-risk / regulated, any size | Strong central guardrails + embedded reliability | Consistency and control matter more than raw team autonomy |
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="Pick an ownership model from size, maturity, and risk"
+  root={{
+    question: 'Is the workload high-risk or regulated (safety-critical, compliance-bound)?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          leaf: {
+            recommendation: 'Strong central guardrails plus embedded reliability',
+            detail:
+              'Consistency and control outweigh team autonomy here. Concentrate standards centrally and embed reliability engineers to keep the feedback loop, but keep the guardrails non-negotiable.',
+          },
+        },
+      },
+      {
+        label: 'No',
+        next: {
+          question: 'How many teams and services are you running?',
+          branches: [
+            {
+              label: 'One to a few teams (small / early)',
+              next: {
+                leaf: {
+                  recommendation: 'Centralised ops or a shared on-call',
+                  detail:
+                    'One team can still hold it all. Specialisation is not worth the overhead yet, and a reorg now would cost more than it returns.',
+                },
+              },
+            },
+            {
+              label: 'Many services, still growing (mid)',
+              next: {
+                leaf: {
+                  recommendation: 'Platform team plus product teams running their own services',
+                  detail:
+                    'Central ops is now a bottleneck. Leverage comes from paving the road so every product team operates on well-paved rails.',
+                },
+              },
+            },
+            {
+              label: 'Large and operationally mature',
+              next: {
+                question: 'Do you have enough senior reliability engineers to embed at real density?',
+                branches: [
+                  {
+                    label: 'Yes, enough to embed without spreading thin',
+                    next: {
+                      leaf: {
+                        recommendation: 'YBIYRI on a strong platform, with embedded reliability engineers',
+                        detail:
+                          'Tightest feedback loop at scale: building teams run what they wrote, on shared rails, with reliability expertise inside the teams that need it.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No, reliability talent is scarce',
+                    next: {
+                      leaf: {
+                        recommendation: 'YBIYRI on a strong platform, with a small central reliability group for standards',
+                        detail:
+                          'Keep scarce reliability talent concentrated where it compounds rather than spread to vapour. The group sets standards and helps the hardest cases.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 Default stance: **as you grow, push operational ownership toward the teams that
 build the software, and invest in a platform that makes that ownership
 affordable.** The tightest feedback loop wins because it puts the cost of

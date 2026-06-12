@@ -101,6 +101,52 @@ keep any of them from becoming a tyrant.
 | Health | Toil %, on-call load | Attrition (the lagging confirmation health is real) |
 | Learning | Action-item closure, recurring-incident rate | Time-to-close (so "closure" isn't gamed by closing late items quietly) |
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
+<CompareMatrix
+  client:visible
+  caption="The balanced leadership dashboard: one to two metrics per dimension, each with a guard"
+  columns={['Reliability', 'Flow', 'Health', 'Learning']}
+  rows={[
+    {
+      criterion: 'Put on the dashboard',
+      cells: [
+        'SLO adherence, MTTR',
+        'Deployment frequency, lead time for change',
+        'Toil percentage, on-call load',
+        'Action-item closure, recurring-incident rate',
+      ],
+    },
+    {
+      criterion: 'Guard / pair it with',
+      cells: [
+        'Incident frequency, so MTTR cannot hide more incidents',
+        'Change-failure rate, so speed is not bought with breakage',
+        'Attrition, the lagging confirmation that health is real',
+        'Time-to-close, so closure is not gamed by closing late items quietly',
+      ],
+    },
+    {
+      criterion: 'The question it answers',
+      cells: [
+        'Are we meeting the bar users need?',
+        'How fast and smoothly does change move?',
+        'Is the human and toil load sustainable?',
+        'Are we converting incidents into durable change?',
+      ],
+    },
+    {
+      criterion: 'Healthy reading',
+      cells: [
+        'SLOs met with budget to spare, MTTR stable, incident rate flat or falling',
+        'Frequent deploys, short lead time, failures not rising with speed',
+        'Toil bounded and falling, on-call survivable, retention stable',
+        'Most items close and stay closed, repeats trend toward zero',
+      ],
+    },
+  ]}
+/>
+
 Default stance: **put one to two metrics per dimension on the leadership
 dashboard, always paired with a guard metric, and never roll them into a single
 composite score.** A balanced four-way view wins because operational health is

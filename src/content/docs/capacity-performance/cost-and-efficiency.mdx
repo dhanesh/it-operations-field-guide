@@ -82,6 +82,70 @@ Pursue cost efficiency when:
 The core decisions are *autoscaling versus steady provisioning*, *which resource
 model*, and *how far to push utilisation*.
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="Autoscaling, reserved, or both"
+  root={{
+    question: 'Is demand flat and predictable, or variable and spiky?',
+    branches: [
+      {
+        label: 'Flat and predictable',
+        next: {
+          leaf: {
+            recommendation: 'Steady provisioned, commit to reserved capacity',
+            detail: 'Reserved is the biggest discount for predictable use, and scaling lag cannot saturate a fleet that never needs to flex. Commit only the confirmed baseline so you do not pay for demand that never arrives.',
+          },
+        },
+      },
+      {
+        label: 'Variable or spiky',
+        next: {
+          question: 'Can scaling add capacity faster than the spike climbs?',
+          branches: [
+            {
+              label: 'Yes, scaling outpaces the spike',
+              next: {
+                question: 'Is there a sizeable stable floor under the variable peak?',
+                branches: [
+                  {
+                    label: 'Yes, real baseline plus a variable peak',
+                    next: {
+                      leaf: {
+                        recommendation: 'Both, reserve the baseline and autoscale on top',
+                        detail: 'The common answer: commit the predictable floor to reserved capacity for the discount, flex the variable peak with on-demand or autoscaled capacity so you pay for the spike only when it happens.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No, baseline is small',
+                    next: {
+                      leaf: {
+                        recommendation: 'Autoscale, pay only for the spike',
+                        detail: 'With a small floor and fast scaling, autoscaling follows demand and sheds capacity off-peak instead of running the peak fleet 24/7.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'No, scaling lag risks saturation',
+              next: {
+                leaf: {
+                  recommendation: 'Steady provisioned to the peak you cannot meet reactively',
+                  detail: 'If scaling cannot keep up, a fixed fleet sized to the criticality-set headroom is safer than betting on lag. Claw cost back through right-sizing and tuning, not thinner margin.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 Autoscaling vs provisioned:
 
 | Choose | When |

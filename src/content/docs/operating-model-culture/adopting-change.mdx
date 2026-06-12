@@ -93,6 +93,40 @@ The core decision is *how to drive adoption* — and the answer is almost always
 | Align incentives | Removes the contradiction that kills change | Non-negotiable for behaviour change |
 | Leadership modelling | Signals the change is real | Always, especially for cultural change |
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
+<WhenWhyTabs
+  client:visible
+  caption="The rollout levers, and when each one is the right move"
+  tabs={[
+    {
+      label: 'Pilot with willing teams',
+      content:
+        'Your default starting move. Find the teams already feeling the pain the change addresses and pilot there. Voluntary early adopters who succeed create evidence and pull, which beats pushing the change onto the resistant first. Then show the wins so the rest of the org sees the payoff, not just the ask.',
+    },
+    {
+      label: 'Align incentives',
+      content:
+        'Non-negotiable for behaviour change. Make what gets rewarded, recognised, and resourced match the change. If you want reliability valued, reliability work must count toward how teams are judged rather than lose every trade-off to feature delivery. This is the lever decree cannot substitute for, because it removes the contradiction that otherwise kills the change.',
+    },
+    {
+      label: 'Make the easy path the right path',
+      content:
+        'The structural backbone. Lower the friction: provide the template, the tooling, the paved road, the default. People adopt what is easiest; if the old way is still easier, they keep doing it regardless of the memo. Durable, low-friction adoption comes from changing what is convenient, not from exhortation.',
+    },
+    {
+      label: 'Leadership modelling',
+      content:
+        'Always, and especially for cultural change. Leaders visibly doing the new thing — owning their own contributing mistakes, spending budget on reliability, respecting the blameless frame — is the strongest signal the change is real. Subtext beats stated policy every time.',
+    },
+    {
+      label: 'Mandate / decree',
+      content:
+        'Last resort, and only for hard safety or compliance floors. It buys fast but shallow compliance that is easily gamed; you can order people to fill in a template, not to be honest in it. Use mandate to set a non-negotiable floor while pull and incentives do the real adoption above it. Decree as the primary strategy is the fast road to a poster nobody believes.',
+    },
+  ]}
+/>
+
 Default stance: **roll out by creating pull, not pushing mandates — pilot where
 the pain is, make the new way the easy and rewarded way, model it from the top,
 and protect it through the first crunch.** Pull-based adoption wins because

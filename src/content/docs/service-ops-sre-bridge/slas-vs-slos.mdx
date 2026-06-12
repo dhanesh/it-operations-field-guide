@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 These are the most dangerous false friends in the whole bridge: two reliability
@@ -93,6 +95,23 @@ First, *which instrument is which*:
 | Who sets it | Negotiated commercially | Chosen by the team | Derived: `1 − SLO` |
 | Tightness | Loosest | Tighter than the SLA | The gap from the SLO to 100% |
 | Steer day to day by it? | No | Yes | Yes |
+
+Isolate a single instrument to see its full profile without the others competing
+for attention:
+
+<CompareMatrix
+  client:visible
+  caption="SLA vs SLO vs error budget — which instrument is which"
+  columns={['SLA', 'SLO', 'Error budget']}
+  rows={[
+    { criterion: 'What it is', cells: ['A contractual promise to a customer', 'An internal engineering target', 'The permitted unreliability between the SLO and 100%'] },
+    { criterion: 'Audience', cells: ['External customer', 'Internal engineering', 'Internal engineering'] },
+    { criterion: 'Who sets it', cells: ['Negotiated commercially', 'Chosen by the team', 'Derived: 1 minus SLO'] },
+    { criterion: 'Consequence of missing', cells: ['Credits, penalties, or refunds', 'Trigger to slow down and stabilise', 'Drained means stop shipping risk'] },
+    { criterion: 'Tightness', cells: ['Loosest of the three', 'Tighter than the SLA', 'The gap from the SLO up to 100%'] },
+    { criterion: 'Steer day to day by it?', cells: ['No, report against it', 'Yes, this is the working number', 'Yes, it licenses or pauses risk'] },
+  ]}
+/>
 
 Second, *how much headroom between SLO and SLA*:
 

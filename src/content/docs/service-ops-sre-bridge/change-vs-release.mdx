@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Both worlds want the same thing from a change: it should improve the service
@@ -90,6 +92,40 @@ The decision is *which assurance mechanism each class of change gets*:
 | Repeatable, low-risk, proven procedure | No | Yes | Yes, if pipeline exists |
 | Frequent, small, well-observed, fast rollback | No | Maybe | Yes — this is the target state |
 | Regulated action requiring an audit trail | Yes (or automated gate that *records* the decision) | Yes, if the model is auditable | Yes, if the gate logs an auditable decision |
+
+Walk a single class of change through the decision to land on its assurance
+mechanism. The tree keeps both instincts honest: it never retires a human gate
+before the automation that replaces it is proven.
+
+<DecisionTree
+  client:visible
+  caption="Which assurance mechanism should this class of change get?"
+  root={{
+    question: 'Is this change novel, wide blast radius, or hard to roll back?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          question: 'Do you have very mature progressive delivery and automated rollback, proven on changes like this?',
+          branches: [
+            { label: 'No', next: { leaf: { recommendation: 'Human-gated (board review)', detail: 'Assurance comes from a human judging the change beforehand. This is exactly where a scarce, expensive control earns its keep.' } } },
+            { label: 'Yes', next: { leaf: { recommendation: 'Progressive + budget gate that records the decision', detail: 'Engineered safety can carry even high-blast-radius work once proven, and a logged gate gives a better audit trail than meeting minutes. Keep a board only where regulation explicitly demands one.' } } },
+          ],
+        },
+      },
+      {
+        label: 'No, it is repeatable and proven',
+        next: {
+          question: 'Can you observe the outcome during a partial rollout (telemetry to tell good from bad) and roll back fast?',
+          branches: [
+            { label: 'Yes', next: { leaf: { recommendation: 'Progressive + budget-gated delivery', detail: 'The target state for frequent, well-observed change: assurance from observing real behaviour on a small blast radius, paused automatically when the error budget burns too fast.' } } },
+            { label: 'No', next: { leaf: { recommendation: 'Standard pre-authorisation', detail: 'Bank the review once against a pre-approved model and amortise it over every run. Reviewing a hundred-times-safe procedure by hand is theatre; a canary you cannot measure is just a slow rollout of an unknown.' } } },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **a human approval board earns its keep only for changes that are
 novel, high-blast-radius, or hard to undo — everything else should migrate to

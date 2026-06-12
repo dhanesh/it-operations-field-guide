@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 When a service fails, both worlds want to learn from it so it doesn't recur — but
@@ -79,6 +81,18 @@ the analysis. Run them as one:
 
 The formal side contributes durability and auditability; the blameless side
 contributes the honesty that makes the durable record actually true.
+
+What each tradition brings, and what one unified review takes from both:
+
+<WhenWhyTabs
+  client:visible
+  caption="Formal root-cause analysis, blameless postmortem, and the unified review"
+  tabs={[
+    { label: 'Formal root-cause analysis', content: 'The service-management tradition: a structured investigation, a recorded fault with a documented workaround, an owned remediation with a deadline, and a trend tag. Strength: durability and auditability. A regulator, customer, or auditor can see that failures are investigated and remediated, and recurring patterns are tracked across incidents. Weakness when run alone: if it inherits a blame culture, people protect themselves and the official record reads clean while everyone privately knows it omits what really happened.' },
+    { label: 'Blameless postmortem', content: 'The reliability-engineering tradition: a narrative timeline, a systems-thinking analysis of contributing factors, and action items, deliberately walled off from performance management. Strength: the psychological safety that makes the account honest, so people surface near-misses and the real contributing factors. Weakness when run alone: great learning but often no auditable trail and no owned, tracked remediation, so the same failure can recur because action items never ship.' },
+    { label: 'Unified review (the blend)', content: 'Trigger once on a qualifying incident. Reconstruct the timeline in neutral, system-oriented language that serves as both the honest narrative and the evidence. Analyse contributing factors rather than a single culprit. Then render both outputs from one review: the auditable record and known-error entry for the formal side, the shareable postmortem for the engineering side, with one tracked action list and named owners. Culture is always blameless because that is the precondition for an accurate record; the formal rigour is added on top for incidents that need a durable, auditable trail.' },
+  ]}
+/>
 
 ## Decision guidance
 

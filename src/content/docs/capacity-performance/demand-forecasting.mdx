@@ -76,6 +76,70 @@ Forecast demand deliberately when:
 The core decisions are *what to forecast against* and *how far into the tail*
 to plan.
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="How much to forecast and how deep into the tail"
+  root={{
+    question: 'Can capacity be added reactively faster than demand climbs?',
+    branches: [
+      {
+        label: 'Yes, fast autoscaling and short lead time',
+        next: {
+          leaf: {
+            recommendation: 'Light or reactive, plan against recent peak plus autoscale',
+            detail: 'An elaborate forecast is wasted effort when scaling outpaces demand. Reserve forecasting for the things autoscaling cannot fix: long-lead capacity, reserved commitments, and database tiers that do not scale instantly.',
+          },
+        },
+      },
+      {
+        label: 'No, slow to provision or long lead time',
+        next: {
+          question: 'Is a specific high-load event on the calendar?',
+          branches: [
+            {
+              label: 'Yes, a launch, sale, or deadline',
+              next: {
+                leaf: {
+                  recommendation: 'Event-anchored, plan against a comparable past spike times a safety factor',
+                  detail: 'Anchor the magnitude to a comparable past event rather than a purely statistical extrapolation, which will be confidently wrong on exactly the day it matters most.',
+                },
+              },
+            },
+            {
+              label: 'No, organic growth',
+              next: {
+                question: 'How catastrophic is a saturation incident here?',
+                branches: [
+                  {
+                    label: 'Catastrophic, revenue or checkout path',
+                    next: {
+                      leaf: {
+                        recommendation: 'Trend plus seasonality, plan against the pessimistic case past lead time',
+                        detail: 'Plan deep into the tail to a high percentile because being wrong is expensive. Size headroom against the pessimistic end of the range, never the expected value.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Cheap, best-effort or deferrable',
+                    next: {
+                      leaf: {
+                        recommendation: 'Last observed peak plus a small margin',
+                        detail: 'Plan to the expected case because lateness is cheap. A glance at last quarter peak beats over-modelling a low-stakes, flat workload.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 | Situation | Forecast approach | Plan against |
 | --- | --- | --- |
 | Fast autoscaling, short lead time | Light / reactive — minimal forecast | Recent peak + autoscale react |

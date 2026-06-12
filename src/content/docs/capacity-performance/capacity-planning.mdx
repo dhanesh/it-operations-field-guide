@@ -73,6 +73,63 @@ Plan capacity explicitly when:
 The core decisions are *how much headroom* and *vertical versus horizontal*
 scaling.
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
+<DecisionTree
+  client:visible
+  caption="How much headroom by service criticality"
+  root={{
+    question: 'What happens if this service saturates at peak?',
+    branches: [
+      {
+        label: 'Revenue or user-facing outage',
+        next: {
+          leaf: {
+            recommendation: 'Run at ~50-60% of measured ceiling at forecast peak',
+            detail: 'Headroom must cover a traffic spike AND a node loss AND a forecast miss at the same time, because those failures correlate. Prefer horizontal scaling for the fault tolerance.',
+          },
+        },
+      },
+      {
+        label: 'Degraded service, recoverable',
+        next: {
+          question: 'Is brief saturation tolerable to anyone who would page?',
+          branches: [
+            {
+              label: 'No, page-worthy',
+              next: {
+                leaf: {
+                  recommendation: 'Standard production: target ~65-75% peak utilisation',
+                  detail: 'Absorb normal spikes and one failure. Re-plan on a cadence tied to the growth rate.',
+                },
+              },
+            },
+            {
+              label: 'Yes, brief saturation is fine',
+              next: {
+                leaf: {
+                  recommendation: 'Best-effort or internal: run lean at ~80-85%',
+                  detail: 'Brief saturation is tolerable; run lean and claw back cost. Watch N-1 survivability if a node loss would still hurt.',
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        label: 'Lateness is cheap, deferrable work',
+        next: {
+          leaf: {
+            recommendation: 'Batch or deferrable: push utilisation to ~90%+',
+            detail: 'Maximise utilisation; lateness is the cheap failure mode. Thin headroom is the right call only because saturation here is genuinely cheap.',
+          },
+        },
+      },
+    ],
+  }}
+/>
+
 How much headroom, by criticality:
 
 | Service criticality | Target peak utilisation | Headroom rationale |
@@ -88,6 +145,38 @@ Vertical vs horizontal scaling:
 | --- | --- |
 | Vertical (bigger units) | Workload doesn't shard cleanly; single-node limits not yet hit; simplest first step |
 | Horizontal (more units) | Need fault tolerance, want spike elasticity, or have outgrown the biggest single unit |
+
+<CompareMatrix
+  client:visible
+  caption="Vertical vs horizontal scaling"
+  columns={['Vertical (bigger units)', 'Horizontal (more units)']}
+  rows={[
+    {
+      criterion: 'Best as a first step',
+      cells: ['Yes, simplest move and often cheaper per unit', 'More moving parts to stand up'],
+    },
+    {
+      criterion: 'Fault tolerance',
+      cells: ['None, a single unit is a single point of failure', 'Yes, surviving fleet absorbs an N-1 loss'],
+    },
+    {
+      criterion: 'Spike elasticity',
+      cells: ['Limited, resizing is slow and disruptive', 'Strong, add units to ride the spike'],
+    },
+    {
+      criterion: 'Ceiling',
+      cells: ['Caps out at the biggest single unit', 'Scales past any single-unit limit'],
+    },
+    {
+      criterion: 'Workload fit',
+      cells: ['Workload that does not shard cleanly', 'Workload that partitions across units'],
+    },
+    {
+      criterion: 'Reliability-critical tier',
+      cells: ['Avoid, no fault tolerance', 'Default, even at a small efficiency cost'],
+    },
+  ]}
+/>
 
 Default stance: **size headroom by what it costs to be saturated, and prefer
 horizontal scaling for anything reliability-critical.** A revenue-path service
