@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Root cause analysis (RCA) is the structured work of getting from an observed
@@ -93,6 +96,50 @@ The three techniques to reach for, in your own words:
   you need to reason about combinations rigorously. Its weakness is cost — it is the
   heaviest technique and overkill for routine problems.
 
+<CompareMatrix
+  client:visible
+  caption="The three RCA techniques side by side"
+  columns={["Five-whys", "Fishbone", "Fault tree"]}
+  rows={[
+    {
+      criterion: "Best for",
+      cells: [
+        "Fairly linear, single-thread cause chains",
+        "Multi-factor or unknown causes — breadth before depth",
+        "Complex, high-stakes failures with combinations of conditions",
+      ],
+    },
+    {
+      criterion: "How it works",
+      cells: [
+        "Ask \"why?\" repeatedly until you reach an actionable cause",
+        "Branch candidate cause categories off the effect, brainstorm factors",
+        "Decompose the top failure through AND/OR logic gates",
+      ],
+    },
+    {
+      criterion: "Cost / effort",
+      cells: ["Lowest — fast and cheap", "Moderate — a structuring exercise", "Highest — heaviest technique"],
+    },
+    {
+      criterion: "Main weakness",
+      cells: [
+        "Tunnel vision — follows one thread, misses parallel causes",
+        "Enumerates candidates without proving which fired",
+        "Cost — overkill for routine problems",
+      ],
+    },
+    {
+      criterion: "Output",
+      cells: [
+        "A single actionable cause",
+        "A map of candidate causes to investigate",
+        "A logic tree of condition combinations",
+      ],
+    },
+  ]}
+/>
+
 ## Decision guidance
 
 | Situation | Reach for | Why |
@@ -101,6 +148,72 @@ The three techniques to reach for, in your own words:
 | Cause unknown or clearly multi-factor | Fishbone | Forces breadth across categories before you commit |
 | High-stakes failure needing combinations of conditions | Fault tree | Rigorous about "A and B" vs "C or D" logic |
 | You suspect a single human action "caused" it | Five-whys, but keep going past the person | The system that allowed it is the real cause |
+
+<DecisionTree
+  client:visible
+  caption="Which RCA technique fits this failure?"
+  root={{
+    question: "Is the cause already clear and the failure low-impact?",
+    branches: [
+      {
+        label: "Yes — obvious, non-recurring, already remediated",
+        next: {
+          leaf: {
+            recommendation: "Skip formal RCA",
+            detail:
+              "A one-off with a plainly understood cause fixed by the incident fix doesn't justify a formal analysis. RCA earns its cost on recurrence and high impact.",
+          },
+        },
+      },
+      {
+        label: "No — needs analysis",
+        next: {
+          question: "Does the failure look like a single, fairly linear cause chain?",
+          branches: [
+            {
+              label: "Yes — one likely thread",
+              next: {
+                leaf: {
+                  recommendation: "Five-whys",
+                  detail:
+                    "Fast and cheap for linear chains. Keep going past any human action — if your answer is \"operator error\", you stopped one why too early.",
+                },
+              },
+            },
+            {
+              label: "No — multi-factor or unknown",
+              next: {
+                question: "Is this high-stakes, with several conditions that must coincide?",
+                branches: [
+                  {
+                    label: "Yes — safety- or money-critical, combinatorial",
+                    next: {
+                      leaf: {
+                        recommendation: "Fault tree",
+                        detail:
+                          "Decompose through AND/OR gates to reason rigorously about combinations of conditions. The heaviest technique — reserve it for failures that warrant the cost.",
+                      },
+                    },
+                  },
+                  {
+                    label: "No — want breadth before committing",
+                    next: {
+                      leaf: {
+                        recommendation: "Fishbone",
+                        detail:
+                          "Branch candidate cause categories off the effect to force breadth before depth, so you don't latch onto the first thread. It structures the hunt — it doesn't prove which cause fired.",
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 | Decision | Default | Flips when |
 | --- | --- | --- |

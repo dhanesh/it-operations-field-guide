@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Roles and responsibilities define *who is accountable* for an outcome and *who
@@ -32,6 +35,28 @@ Make roles explicit when:
   or orphan responsibilities; re-map deliberately.
 - **An audit or incident review asks "who was responsible?"** and you cannot
   answer cleanly.
+
+<WhenWhyTabs
+  client:visible
+  caption="Making roles explicit"
+  tabs={[
+    {
+      label: 'When to make roles explicit',
+      content:
+        'Work falls between teams and keeps getting dropped; a decision is repeatedly escalated because no one at the working level is authorised; you are standing up a new service, process, or on-call rotation; headcount changes (reorgs, departures, growth) silently reassign or orphan responsibilities; or an audit asks "who was responsible?" and you cannot answer cleanly.',
+    },
+    {
+      label: 'Why',
+      content:
+        'Explicit roles eliminate the two failure states that quietly cripple operations: work that nobody owns, and decisions that nobody is empowered to make. Clear accountability is the difference between "someone will deal with it" and "Priya owns this and can decide".',
+    },
+    {
+      label: 'Why NOT (overhead)',
+      content:
+        'A heavyweight responsibility matrix is overhead for a small, co-located, high-trust team that talks constantly. Never assign accountability to a group ("the platform team" means no one). Never freeze a role map and walk away — an unmaintained map misleads. And do not let crisp boundaries harden into "not my job" turf behaviour.',
+    },
+  ]}
+/>
 
 ## When NOT to use it
 
@@ -77,6 +102,39 @@ The recurring decision is *how much role formality a given piece of work needs*.
 | Cross-team workflow | Explicit accountable owner + responsibility map | This is where work gets dropped |
 | Regulated / audited process | Documented roles with named authorities | You must prove who was responsible |
 | On-call / incident response | Single accountable role per shift (e.g. incident commander) | Crises cannot wait for committee decisions |
+
+<CompareMatrix
+  client:visible
+  caption="How much role formality a piece of work needs"
+  columns={['Recommended model', 'Reason']}
+  rows={[
+    {
+      criterion: 'Small, co-located, high-trust team',
+      cells: ['Informal, shared ownership', 'Formality adds friction, not clarity'],
+    },
+    {
+      criterion: 'Cross-team workflow',
+      cells: [
+        'Explicit accountable owner + responsibility map',
+        'This is where work gets dropped',
+      ],
+    },
+    {
+      criterion: 'Regulated / audited process',
+      cells: [
+        'Documented roles with named authorities',
+        'You must prove who was responsible',
+      ],
+    },
+    {
+      criterion: 'On-call / incident response',
+      cells: [
+        'Single accountable role per shift (e.g. incident commander)',
+        'Crises cannot wait for committee decisions',
+      ],
+    },
+  ]}
+/>
 
 Default stance: **one accountable owner per outcome, always; formal
 responsibility mapping only where work crosses boundaries or stakes are high.**

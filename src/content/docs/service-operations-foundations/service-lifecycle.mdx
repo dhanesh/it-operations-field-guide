@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 The service lifecycle is the arc a service travels from idea to retirement:
@@ -82,6 +85,103 @@ The decision is *where to invest next given the stage*. Symptoms by stage:
 | Newly live and unstable | Design warranty | Hardening: availability, performance, resilience |
 | Long-lived and degrading | Improvement | Targeted reinvestment, or a retirement decision |
 | Low-value but still running | Retirement | An exit plan and consumer migration |
+
+<CompareMatrix
+  client:visible
+  caption="Where to invest next, by lifecycle symptom"
+  columns={['Under-investment usually is…', 'Invest in…']}
+  rows={[
+    {
+      criterion: 'About to launch',
+      cells: [
+        'Transition & early-life support',
+        'A go-live support plan, runbooks, knowledge transfer',
+      ],
+    },
+    {
+      criterion: 'Newly live and unstable',
+      cells: ['Design warranty', 'Hardening: availability, performance, resilience'],
+    },
+    {
+      criterion: 'Long-lived and degrading',
+      cells: ['Improvement', 'Targeted reinvestment, or a retirement decision'],
+    },
+    {
+      criterion: 'Low-value but still running',
+      cells: ['Retirement', 'An exit plan and consumer migration'],
+    },
+  ]}
+/>
+
+Walk the symptom to the investment interactively:
+
+<DecisionTree
+  client:visible
+  caption="Which lifecycle investment does this service need?"
+  root={{
+    question: 'What best describes the service right now?',
+    branches: [
+      {
+        label: 'About to launch',
+        next: {
+          leaf: {
+            recommendation: 'Fund transition & early-life support',
+            detail:
+              'Budget a go-live support plan, runbooks, and knowledge transfer before go-live — this stage is chronically underfunded and is where the chaotic first month comes from.',
+          },
+        },
+      },
+      {
+        label: 'Newly live and unstable',
+        next: {
+          leaf: {
+            recommendation: 'Invest in design warranty (hardening)',
+            detail:
+              'Recurring early incidents usually trace to under-designed warranty. Harden availability, performance, and resilience; treat it as design rework, not just firefighting.',
+          },
+        },
+      },
+      {
+        label: 'Long-lived and degrading',
+        next: {
+          question: 'Can you name a consumer who still depends on it?',
+          branches: [
+            {
+              label: 'Yes — it still delivers value',
+              next: {
+                leaf: {
+                  recommendation: 'Targeted reinvestment (improve)',
+                  detail:
+                    'Refine the service against its outcome with focused improvement work rather than letting it drift.',
+                },
+              },
+            },
+            {
+              label: 'No — nobody owns the outcome',
+              next: {
+                leaf: {
+                  recommendation: 'Make a retirement decision',
+                  detail:
+                    'A service nobody can name a consumer for is a zombie consuming budget and on-call load. Plan an exit and migrate any stragglers.',
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        label: 'Low-value but still running',
+        next: {
+          leaf: {
+            recommendation: 'Plan retirement',
+            detail:
+              'Build an exit plan and consumer migration. Retirement is part of the lifecycle precisely to force this decision instead of hoarding dead services.',
+          },
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **fund transition and retirement deliberately — they are the
 two stages teams reflexively skip, and skipping them is where cost and risk

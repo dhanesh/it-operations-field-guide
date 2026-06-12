@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Error control is the back half of problem management: taking a known error — a
@@ -87,6 +89,28 @@ assuming a shipped fix worked.
 | Ship the fix directly or via change control? | Always via change control | Never bypass — even an "obvious" fix is a change with risk |
 | Close on deploy or on verified recurrence drop? | On verified recurrence drop over a watch window | Never close on deploy alone |
 | Re-open an accepted risk? | Leave accepted if frequency/impact unchanged | Frequency or impact has grown → re-decide |
+
+<WhenWhyTabs
+  client:visible
+  caption="Remediate vs accept-the-risk — when each is the right outcome"
+  tabs={[
+    {
+      label: "Remediate when",
+      content:
+        "Fix the cause when recurrence × impact is high — the problem hurts often, hurts hard, or both. A frequently-applied or risky workaround is itself a reason: the recurring cost justifies spending change capacity to eliminate the cause. An unsustainable workaround (manual, fragile, carrying data-drift risk or masking a worse failure) means fix it soon. Route every remediation through change enablement and close only on an observed recurrence drop over a watch window — never on \"fix deployed\".",
+    },
+    {
+      label: "Accept the risk when",
+      content:
+        "Accept when the cure costs more than the disease — a rare, low-impact problem with a cheap workaround. Acceptance is a first-class error-control outcome, not a failure. But it must be explicit, owned, dated, and scheduled for review — never a silent default. An undocumented accept is indistinguishable from neglect, and an accepted risk whose frequency or impact later grows is due for re-decision.",
+    },
+    {
+      label: "Why prioritise this way",
+      content:
+        "The backlog is never empty — there are always more known errors than capacity to fix them. The two failures that bracket good error control are fixing everything (burning scarce change capacity on trivial causes that should have been accepted) and fixing nothing (RCA documents pile up, no change is ever funded). The middle path is an explicitly prioritised backlog where every item carries a decision — fix, accept, or wait — and none are silently ignored.",
+    },
+  ]}
+/>
 
 Default stance: **prioritise ruthlessly by recurrence × impact, treat
 accept-the-risk as a first-class outcome rather than a failure, and refuse to

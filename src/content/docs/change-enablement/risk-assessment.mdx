@@ -88,6 +88,92 @@ whether the risk was mis-judged or merely unlucky.
 The core trade-off is **rigour versus speed**, and reversibility is the lever that
 resolves most of it:
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="What risk band is this change, and where does it route?"
+  root={{
+    question: 'Is this a first run on an unfamiliar system, or subtly different from the proven procedure?',
+    branches: [
+      {
+        label: 'Yes — novel or different this time',
+        next: {
+          leaf: {
+            recommendation: 'Bump one band up — assess deliberately',
+            detail:
+              'Novelty carries its own risk; do not let frequency-of-similar fool you. Re-run the assessment treating this as new, and route to the heavier authority the bumped band implies.',
+          },
+        },
+      },
+      {
+        label: 'No — well-understood, proven procedure',
+        next: {
+          question: 'Is the change fast and cleanly reversible — a tested rollback or staged behind a flag?',
+          branches: [
+            {
+              label: 'Yes — tested, reversible',
+              next: {
+                question: 'Is the blast radius narrow (one internal service, not a consumer-facing critical path)?',
+                branches: [
+                  {
+                    label: 'Narrow blast radius',
+                    next: {
+                      leaf: {
+                        recommendation: 'Low — standard model or peer review',
+                        detail:
+                          'Narrow impact plus a tested rollback and a proven procedure is the honestly-earned "low" band. Route to a standard model or peer review.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Wide blast radius',
+                    next: {
+                      leaf: {
+                        recommendation: 'Medium — peer review, rollback plan mandatory',
+                        detail:
+                          'Weight reversibility above blast radius: a wide-impact change you can undo in thirty seconds is operationally safer than a narrow one you cannot. Peer review with a mandatory rollback plan.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'No — weak or irreversible rollback',
+              next: {
+                question: 'Is the blast radius also wide?',
+                branches: [
+                  {
+                    label: 'Wide blast radius too',
+                    next: {
+                      leaf: {
+                        recommendation: 'High — board, back-out plan, scheduled carefully',
+                        detail:
+                          'Wide impact and weak reversibility is the genuine high-risk tail. Route to a board, require a back-out plan, and schedule against the change calendar to avoid collisions.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Narrow blast radius',
+                    next: {
+                      leaf: {
+                        recommendation: 'Medium–High — board or senior review; stage if possible',
+                        detail:
+                          'Irreversibility alone lifts the band even at narrow impact — the dimension teams most under-weight. Stage it behind a flag or canary to make failure reversible, which lets you gate it more lightly.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 | Situation | Risk band | Route to |
 | --- | --- | --- |
 | Narrow blast radius, tested rollback, proven procedure | Low | Standard model, or peer review |

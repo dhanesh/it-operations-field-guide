@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Stakeholder communication during an incident is the deliberate, paced flow of
@@ -87,6 +89,45 @@ source of truth so they stop improvising their own.
 | How often to update? | On a fixed cadence by severity; send "no change" updates too |
 | Speculate on cause? | No — state what's confirmed and what you're doing |
 | Security/legal exposure? | Coordinate the message with security/legal before sending |
+
+Work a specific incident through the same questions to decide whether — and how —
+to communicate right now:
+
+<DecisionTree
+  client:visible
+  caption="Should you send a stakeholder update, and what should it say?"
+  root={{
+    question: "Is the impact consumer-visible and confirmed?",
+    branches: [
+      {
+        label: "No — low-impact internal blip only",
+        next: { leaf: { recommendation: "Don't broadcast", detail: "A P4 on one internal tool doesn't need a stakeholder bulletin. Over-communicating trivia trains audiences to ignore the channel, so the update that matters gets missed." } },
+      },
+      {
+        label: "Yes — users are affected",
+        next: {
+          question: "Does the incident have security or legal exposure?",
+          branches: [
+            {
+              label: "Yes",
+              next: { leaf: { recommendation: "Coordinate the message with security/legal first", detail: "Detail that aids an attacker, or a premature public statement, can do more harm than a short delay. Agree the wording before sending — then still commit to a cadence." } },
+            },
+            {
+              label: "No",
+              next: {
+                question: "Do you have a genuine, confirmed restore ETA?",
+                branches: [
+                  { label: "Yes, a real one", next: { leaf: { recommendation: "Share impact + workaround + the ETA, via the comms lead", detail: "Route it through the dedicated comms lead, never the engineers fixing it. Tailor per audience: impact + workaround for consumers, business impact + ownership for leadership." } } },
+                  { label: "No — cause/ETA still unknown", next: { leaf: { recommendation: "Commit to a next-update time, not a fix-time", detail: "State what's confirmed and what you're doing; promise when you'll next update (e.g. every 15–30 min for a major), and hold that cadence even when the update is 'no change, still investigating'. Never speculate on cause or a fix-time you don't have." } } },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **commit to a cadence, promise next-update times not fix-times,
 and route all stakeholder traffic through a dedicated comms lead.** The cadence

@@ -87,6 +87,84 @@ board is busy, that is usually a sign too much is being routed to it.
 
 ## Decision guidance
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="Which authority should approve this change?"
+  root={{
+    question: 'Is it a pre-approved standard change, or an emergency (service down)?',
+    branches: [
+      {
+        label: 'Standard — pre-approved model',
+        next: {
+          leaf: {
+            recommendation: 'No approval needed',
+            detail:
+              'A standard change is pre-authorised by definition. The approval happened once, when the change model was sanctioned — re-approving each instance contradicts its type.',
+          },
+        },
+      },
+      {
+        label: 'Emergency — service is down',
+        next: {
+          leaf: {
+            recommendation: 'Expedited authority',
+            detail:
+              'A pre-named approver (or small group) gives a fast go/no-go. The control is "a second person agreed this is a real emergency and the fix is sane," with full review completed afterwards.',
+          },
+        },
+      },
+      {
+        label: 'Neither — a normal change to assess',
+        next: {
+          question: 'Does it carry wide blast radius, weak/irreversible rollback, regulatory exposure, or need many teams to coordinate timing?',
+          branches: [
+            {
+              label: 'Yes — high risk or high coordination',
+              next: {
+                leaf: {
+                  recommendation: 'Advisory board',
+                  detail:
+                    'The board exists for the small tail where a mistake is expensive and hard to undo, or where cross-team collision avoidance is the real need. If staged rollouts / canaries / feature flags apply, the mechanism carries much of the safety — drop a tier.',
+                },
+              },
+            },
+            {
+              label: 'No — moderate risk',
+              next: {
+                question: 'Does it cross team boundaries or touch a shared dependency someone is accountable for?',
+                branches: [
+                  {
+                    label: 'Yes — shared dependency / cross-team',
+                    next: {
+                      leaf: {
+                        recommendation: 'Service owner / lead',
+                        detail:
+                          'The approver needs the authority to speak for the affected service and carries the consequences of the impact.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — low risk, reversible, single team',
+                    next: {
+                      leaf: {
+                        recommendation: 'Peer review',
+                        detail:
+                          'Fast, contextual, and sufficient. For changes shipping through a pipeline, the pull-request review IS the approval — no separate ceremony. This is the default; a board is the exception you must justify.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 | Change profile | Authority | Why |
 | --- | --- | --- |
 | Low risk, reversible, single team | Peer review | Fast, contextual, sufficient |

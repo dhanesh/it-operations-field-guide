@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Prioritisation is how you decide which incident gets attention, how fast, and at
@@ -67,6 +69,20 @@ engineer would.
    | **High** | P1 | P2 | P3 |
    | **Medium** | P2 | P3 | P4 |
    | **Low** | P3 | P4 | P4 |
+
+   The same grid, read as a comparison of the three urgency columns — isolate one
+   to see exactly which priority each impact level lands on:
+
+   <CompareMatrix
+     client:visible
+     caption="Priority from impact × urgency"
+     columns={["High urgency", "Medium urgency", "Low urgency"]}
+     rows={[
+       { criterion: "High impact", cells: ["P1", "P2", "P3"] },
+       { criterion: "Medium impact", cells: ["P2", "P3", "P4"] },
+       { criterion: "Low impact", cells: ["P3", "P4", "P4"] },
+     ]}
+   />
 
 4. **Map priority to response.** Each band carries a target response and restore
    time, a paging rule, and an escalation expectation — e.g. P1: page on-call

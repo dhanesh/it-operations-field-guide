@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Problems enter your backlog two ways. **Reactive** problem management starts from
@@ -46,6 +48,28 @@ Reach for **proactive** problem management when:
 - **You are about to depend more heavily on a fragile component** — a known-weak
   subsystem is about to take more load; find and fix its causes before the volume
   exposes them.
+
+<WhenWhyTabs
+  client:visible
+  caption="Reactive vs proactive at a glance"
+  tabs={[
+    {
+      label: "Reactive — when",
+      content:
+        "Starts from incidents that already happened. Reach for it when an incident recurs (same or related symptom more than once, or a workaround restored service but the cause was never found); when a major incident closes (hand off a problem record regardless of predicted recurrence — one more occurrence is too costly to gamble on); or when a cluster of incidents shares a signature (independent-looking tickets that share a component, dependency, or change window).",
+    },
+    {
+      label: "Proactive — when",
+      content:
+        "Goes looking before anything breaks. Reach for it when trend analysis surfaces a rising failure rate before it crosses an incident threshold (budget burning, a slow memory leak, a queue growing week over week); when near-misses accumulate (events that almost became incidents are free intelligence); or when you are about to depend more heavily on a fragile component — find and fix its causes before the load exposes them.",
+    },
+    {
+      label: "Why the split matters",
+      content:
+        "Both feed the same downstream machinery (RCA, known-error records, remediation) — they differ only in what trips the trigger. The reason to name the distinction is funding: reactive work is easy to justify and easy to over-invest in (it is always shouting), while proactive work is easy to skip and the first thing cut under load. Teams that only do reactive problem management never escape the firefighting treadmill. Ring-fence a protected slice of capacity for proactive work that load cannot raid.",
+    },
+  ]}
+/>
 
 ## When NOT to use it
 

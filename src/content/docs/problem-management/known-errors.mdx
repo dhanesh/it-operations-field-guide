@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 A **known error** is a problem whose root cause is understood but not yet
@@ -22,6 +24,46 @@ because it needs a funded change). In the gap between the two, the known error
 keeps incidents cheap. The danger lives in that same gap — a workaround that
 restores service relieves the pressure to ever do the permanent fix, so known
 errors that should be temporary calcify into permanent operating procedure.
+
+<CompareMatrix
+  client:visible
+  caption="Known error vs workaround — two parts of one record"
+  columns={["Known error", "Workaround"]}
+  rows={[
+    {
+      criterion: "What it captures",
+      cells: [
+        "A problem whose root cause is understood but not yet permanently fixed",
+        "The vetted, repeatable action that restores service when the error recurs",
+      ],
+    },
+    {
+      criterion: "Answers the question",
+      cells: ["What is this, and why does it happen?", "How do I make it go away right now?"],
+    },
+    {
+      criterion: "Requires",
+      cells: [
+        "A validated cause from RCA — without it, it's not a known error",
+        "Tested steps plus any noted risk (data loss, masking a worse failure)",
+      ],
+    },
+    {
+      criterion: "Exit / endpoint",
+      cells: [
+        "A linked remediation ticket or a dated, owned accept-the-risk decision",
+        "Retired once the permanent fix is verified — not before",
+      ],
+    },
+    {
+      criterion: "Failure mode",
+      cells: [
+        "Cause-free record — a workaround masquerading as a known error",
+        "The permanent workaround — a \"temporary\" fix that becomes standard procedure",
+      ],
+    },
+  ]}
+/>
 
 ## When to use it
 

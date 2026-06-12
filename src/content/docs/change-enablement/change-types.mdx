@@ -89,6 +89,74 @@ emergency defers the documentation; normal does it all in order.
 
 How to choose the type:
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
+<DecisionTree
+  client:visible
+  caption="Which change type does this change belong to?"
+  root={{
+    question: 'Is it urgent — service is down or a critical vulnerability is live right now?',
+    branches: [
+      {
+        label: 'Yes — genuine, active urgency',
+        next: {
+          leaf: {
+            recommendation: 'Emergency change',
+            detail:
+              'Use the expedited path: a single empowered approver gives a fast go/no-go, the fix runs immediately, and the full risk assessment, documentation, and review are completed retrospectively — deferred, not skipped. If you are reaching for this because the normal queue is slow, fix the lead time instead.',
+          },
+        },
+      },
+      {
+        label: 'No — it can follow the planned cycle',
+        next: {
+          question: 'Does it match an existing pre-approved change model, with no novelty (same system, same dependencies, procedure unchanged)?',
+          branches: [
+            {
+              label: 'Yes — proven, repeatable, conforms to the model',
+              next: {
+                question: 'Is it genuinely low-risk — narrow blast radius AND a tested rollback?',
+                branches: [
+                  {
+                    label: 'Yes — low blast radius and proven rollback',
+                    next: {
+                      leaf: {
+                        recommendation: 'Standard change',
+                        detail:
+                          'Pre-authorised by the model — no per-instance approval. Log it, execute (ideally automatically), and record it. Its safety lives in the model, not a reviewer.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — wide blast radius or weak rollback',
+                    next: {
+                      leaf: {
+                        recommendation: 'Normal change',
+                        detail:
+                          'Frequency alone never qualifies a change as standard. A frequent change with a wide blast radius or a weak rollback still needs per-instance assessment and approval.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'No — novel, or touches something new',
+              next: {
+                leaf: {
+                  recommendation: 'Normal change',
+                  detail:
+                    'Novelty voids pre-authorisation — a different system, a changed dependency, or a first run after a procedure update all flip a "standard" change to normal. Assess for risk and impact, route to the appropriate authority by risk, schedule it, execute, and verify.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
 | Test | Standard | Normal | Emergency |
 | --- | --- | --- | --- |
 | Is it urgent (service down / live threat)? | No | No | Yes |

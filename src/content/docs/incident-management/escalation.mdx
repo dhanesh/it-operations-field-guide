@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Escalation is the act of bringing additional people into an incident when the
@@ -97,6 +99,49 @@ Swarm instead of tiering when:
 | Routine P3, one domain, just need a senior look | Functional handoff, no swarm |
 | Bounced three times, still no owner | Declare/assign a single commander; stop tiering |
 | First sign of difficulty, runbook untried | Don't escalate — work the runbook first |
+
+Walk the same logic to a recommendation — what kind of help (if any) does this
+incident actually need, and should it tier or swarm:
+
+<DecisionTree
+  client:visible
+  caption="Escalate functionally, hierarchically, or swarm?"
+  root={{
+    question: "Have you worked the runbook / exhausted your own hypotheses?",
+    branches: [
+      {
+        label: "No — first sign of difficulty",
+        next: { leaf: { recommendation: "Don't escalate yet", detail: "Work the first-line runbook first; escalating now wastes scarce expert time and trains specialists to ignore your pages." } },
+      },
+      {
+        label: "Yes — genuinely stuck",
+        next: {
+          question: "Is the gap expertise, or authority?",
+          branches: [
+            {
+              label: "Need different expertise (another domain)",
+              next: {
+                question: "High-priority, time-critical, and spanning multiple domains?",
+                branches: [
+                  { label: "Yes", next: { leaf: { recommendation: "Swarm", detail: "Convene the needed people simultaneously — handoff latency between tiers now costs more than the coordination overhead. Name one coordinator so the swarm isn't a leaderless scrum." } } },
+                  { label: "No — routine, single domain", next: { leaf: { recommendation: "Functional handoff down a tier", detail: "Hand off cleanly to the owning domain with full context: symptom, what's been tried, current hypothesis, and what you need." } } },
+                ],
+              },
+            },
+            {
+              label: "Need a decision / authority",
+              next: { leaf: { recommendation: "Hierarchical escalation", detail: "Escalate to someone empowered to decide — take a system offline, authorise emergency spend, invoke vendor severity-1, or own external comms. If it's heading to a major incident, name a commander." } },
+            },
+            {
+              label: "Already bounced 3+ times, still no owner",
+              next: { leaf: { recommendation: "Stop tiering — assign a single owner", detail: "The problem is unclear ownership, not insufficient escalation. Declare a major incident or name one commander to hold it end-to-end." } },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **tier the routine, swarm the critical.** Tiered escalation is
 efficient for the common case because it conserves specialist attention; it

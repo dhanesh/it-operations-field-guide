@@ -92,6 +92,52 @@ human effort with a reliable, observable, reversible system.
 
 ## Decision guidance
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
+<CompareMatrix
+  client:visible
+  caption="Encoded control (modelled standard change) vs human gate (board-reviewed normal change)"
+  columns={['Modelled standard change', 'Board-reviewed normal change']}
+  rows={[
+    {
+      criterion: 'Where the safety lives',
+      cells: [
+        'In the procedure — encoded steps, built-in checks, automated rollback',
+        'In a one-time human glance at review',
+      ],
+    },
+    {
+      criterion: 'When approval happens',
+      cells: [
+        'Once, when the model is sanctioned; covers every conforming instance',
+        'Per instance, before each run',
+      ],
+    },
+    {
+      criterion: 'Lead time per instance',
+      cells: ['Near-zero — no review wait', 'Days — waits for the board cadence'],
+    },
+    {
+      criterion: 'Consistency across runs',
+      cells: ['High — same proven path every time', 'Variable — depends who runs it'],
+    },
+    {
+      criterion: 'Best fit',
+      cells: [
+        'Recurring, stable, deterministic changes with a tested rollback',
+        'Novel, irreversible, or high-coordination changes',
+      ],
+    },
+    {
+      criterion: 'Failure if misapplied',
+      cells: [
+        'Automates a half-understood or drifted procedure faster',
+        'Bottleneck and rubber-stamping when routine work is routed to it',
+      ],
+    },
+  ]}
+/>
+
 | Question | If yes | If no |
 | --- | --- | --- |
 | Does this change recur? | Candidate for a model | Run as normal/emergency |

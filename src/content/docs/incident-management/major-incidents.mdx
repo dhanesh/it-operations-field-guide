@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A major incident is the rare, high-impact event that the normal incident flow
@@ -42,6 +44,16 @@ Declare a major incident when one or more is true:
 The bias on the threshold is deliberately toward **declaring early.** It is
 cheap to stand down a major incident that turned out smaller than feared;
 it is expensive to spin one up forty minutes late.
+
+<WhenWhyTabs
+  client:visible
+  caption="Declare a major incident — or not?"
+  tabs={[
+    { label: "Declare when", content: "A critical service is fully down or severely degraded for a large share of consumers; impact is at your top priority band (P1) and meets documented criteria; the blast radius is unknown or spreading; it crosses multiple teams/domains; there's regulatory, financial, safety, or serious reputational exposure; or restoration needs authority decisions (take systems offline, invoke vendor severity-1, engage leadership/legal)." },
+    { label: "Why declare early", content: "The asymmetry of cost favours over-declaring. Standing down a major incident that turned out smaller than feared is cheap; spinning one up forty minutes late is expensive — you lose the coordination, the commander, and the comms cadence during the exact window they'd have helped most. When in genuine doubt at the top band, declare." },
+    { label: "Don't declare when", content: "It's a routine incident — a single-user outage or a degraded non-critical service doesn't need a commander and war room; the overhead is real. Don't declare major just to get faster attention (fix the slow standard process instead, don't abuse the declaration as a queue-jump). And don't keep a major running once it's contained: the moment impact drops below threshold and the path to restore is clear and owned, de-escalate." },
+  ]}
+/>
 
 ## When NOT to use it
 

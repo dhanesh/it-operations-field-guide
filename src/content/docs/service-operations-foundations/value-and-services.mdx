@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A service is a way of delivering value to consumers by helping them achieve an
@@ -31,6 +34,28 @@ Adopt explicit service framing when:
   a defined service as the unit of account.
 - **Ownership is contested** — naming a service forces the question "who is
   accountable for this outcome?"
+
+<WhenWhyTabs
+  client:visible
+  caption="Service framing at a glance"
+  tabs={[
+    {
+      label: 'When to use',
+      content:
+        'Multiple teams consume what you run; you must justify spend in value rather than inputs; demand outpaces budget and you need to prioritise by outcome; you are introducing chargeback, showback, or SLAs; or ownership of an outcome is contested.',
+    },
+    {
+      label: 'Why',
+      content:
+        'It shifts the conversation from outputs (servers, tickets, features) to outcomes the consumer can now achieve. That makes the cost, risk, and value of running technology explicit and negotiable instead of buried in an infrastructure budget nobody can connect to business results.',
+    },
+    {
+      label: 'Why NOT',
+      content:
+        'It is wasted overhead for a one-off or short-lived experiment, for an internal component whose only consumer is also its producer, when "service" is being used as a synonym for "microservice", or when the organisation will not honour the contract you define.',
+    },
+  ]}
+/>
 
 ## When NOT to use it
 
@@ -79,6 +104,33 @@ spectrum a given piece of work belongs.
 | Internal component used only by its builders | Not a formal service | Ceremony with no consumer benefit |
 | Short-lived experiment | A project | Promote to service only if it persists |
 | Regulatory or contractual obligation attached | A service with explicit warranty terms | The warranty (availability, security, continuity) is the obligation |
+
+<CompareMatrix
+  client:visible
+  caption="How to frame a piece of work, by situation"
+  columns={['Frame it as', 'Why']}
+  rows={[
+    {
+      criterion: 'Shared capability, multiple consumers, ongoing',
+      cells: ['A managed service', 'Value/cost must be negotiable across stakeholders'],
+    },
+    {
+      criterion: 'Internal component used only by its builders',
+      cells: ['Not a formal service', 'Ceremony with no consumer benefit'],
+    },
+    {
+      criterion: 'Short-lived experiment',
+      cells: ['A project', 'Promote to service only if it persists'],
+    },
+    {
+      criterion: 'Regulatory or contractual obligation attached',
+      cells: [
+        'A service with explicit warranty terms',
+        'The warranty (availability, security, continuity) is the obligation',
+      ],
+    },
+  ]}
+/>
 
 Default stance: **frame work as a service the moment there is a consumer
 distinct from the producer and the relationship is ongoing.** It flips back to

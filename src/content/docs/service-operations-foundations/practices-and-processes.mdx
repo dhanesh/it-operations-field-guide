@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A **process** is a defined sequence of steps that turns specific inputs into a
@@ -35,6 +38,28 @@ Frame work as a broader **practice** when:
 - You need to **combine multiple processes and skills** fluidly toward an
   outcome rather than march through one fixed path.
 - The environment **changes faster than you can revise a rigid procedure**.
+
+<WhenWhyTabs
+  client:visible
+  caption="Strict process vs flexible practice"
+  tabs={[
+    {
+      label: 'When to codify a process',
+      content:
+        'The work is high-frequency and repetitive, so consistency pays off; auditability or compliance requires you to prove each step happened; the cost of a missed step is high (an access grant or deployment that causes outages or breaches); or you are onboarding people fast and need them productive without years of context.',
+    },
+    {
+      label: 'When to frame a practice',
+      content:
+        'The work is judgement-heavy and context-dependent and no two instances look alike (major incident handling, architecture review); you need to combine multiple processes and skills fluidly toward an outcome rather than march through one fixed path; or the environment changes faster than you can revise a rigid procedure.',
+    },
+    {
+      label: 'Why it matters',
+      content:
+        'The choice decides how much of your operating model is locked into fixed workflows versus left to skilled judgement. Get it wrong and you either drown in bureaucracy or operate on tribal knowledge that evaporates when people leave.',
+    },
+  ]}
+/>
 
 ## When NOT to use it
 
@@ -81,6 +106,22 @@ The decision is **how much to codify**. Use this test per piece of work:
 | Compliance/audit need | Yes | Usually no |
 | Cost of a missed step | High (outage, breach) | Low / self-correcting |
 | Dependence on expert judgement | Low | High |
+
+<CompareMatrix
+  client:visible
+  caption="How much to codify, trait by trait"
+  columns={['Lean process (codify steps)', 'Lean practice (capability + judgement)']}
+  rows={[
+    { criterion: 'Frequency', cells: ['High, repetitive', 'Low or highly variable'] },
+    { criterion: 'Variation between instances', cells: ['Low', 'High'] },
+    { criterion: 'Compliance/audit need', cells: ['Yes', 'Usually no'] },
+    {
+      criterion: 'Cost of a missed step',
+      cells: ['High (outage, breach)', 'Low / self-correcting'],
+    },
+    { criterion: 'Dependence on expert judgement', cells: ['Low', 'High'] },
+  ]}
+/>
 
 Default stance: **codify the repeatable core, leave the edges to judgement.**
 Most real work is a practice that *contains* a few processes — the routine 80%

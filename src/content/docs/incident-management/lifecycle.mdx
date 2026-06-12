@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 The incident lifecycle is the defined path every incident travels: from the
@@ -52,6 +54,16 @@ Run the formal lifecycle when:
   impact crosses your major-incident threshold, the standard flow is
   insufficient — escalate to the heavier [major incident](/incident-management/major-incidents/)
   process with a dedicated commander.
+
+<WhenWhyTabs
+  client:visible
+  caption="Is this the incident lifecycle's job?"
+  tabs={[
+    { label: "Run the lifecycle", content: "Something consumers depend on is unexpectedly degraded or down — partially or fully, for one user or thousands. The unplanned-interruption test is what makes it an incident. Run it when the work needs a record (handoff, trend analysis, or because the outage will be asked about), when more than one person may touch the response, or when you need staged timestamps to measure detection and restoration." },
+    { label: "Not an incident", content: "A standard, pre-approved request (password reset, laptop provision) is request fulfilment — nothing is broken. A planned change behaving as designed is change work, even if it caused an announced brief outage — unless it goes wrong. A trivial, self-resolving blip that auto-recovered before anyone acted can be auto-closed rather than hand-walked through every stage." },
+    { label: "Why the line matters", content: "Routing requests and expected change-outages through the incident process inflates your incident counts and trains responders to treat the queue as noise — so the real incident gets the same tired shrug. Keeping the lifecycle for genuine unplanned interruptions keeps the signal sharp and your metrics honest." },
+  ]}
+/>
 
 ## How it works
 

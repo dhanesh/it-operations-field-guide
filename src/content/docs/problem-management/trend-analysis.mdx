@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Trend and pattern analysis is the practice of mining incident and telemetry data
@@ -91,6 +93,90 @@ because nobody owns looking at the data in aggregate.
 | Trust the trend, or is it a data artifact? | Trust only if categorisation is reliable | Inconsistent tagging → fix data quality before acting on patterns |
 | Act on a small sample? | Wait for enough recurrence to rule out coincidence | A single occurrence is catastrophic-impact → treat as a candidate immediately |
 | Treat near-misses as seriously as incidents? | Yes — they are the cheapest early signal | Never down-weight them just because nobody got hurt this time |
+
+<DecisionTree
+  client:visible
+  caption="Is this pattern worth raising as a problem?"
+  root={{
+    question: "Is the incident categorisation reliable enough to trust the pattern?",
+    branches: [
+      {
+        label: "No — inconsistent or sloppy tagging",
+        next: {
+          leaf: {
+            recommendation: "Fix data quality first",
+            detail:
+              "Trend analysis is only as good as the records it reads. On unreliable data the \"trend\" is an artifact — fix categorisation before raising problems for patterns that don't exist.",
+          },
+        },
+      },
+      {
+        label: "Yes — categorisation is reliable",
+        next: {
+          question: "Could a single occurrence here be catastrophic?",
+          branches: [
+            {
+              label: "Yes — catastrophic-impact signature",
+              next: {
+                leaf: {
+                  recommendation: "Raise it now on impact alone",
+                  detail:
+                    "A high-impact signature justifies a problem record even at low frequency. Don't wait for recurrence to rule out coincidence when one occurrence is unacceptable.",
+                },
+              },
+            },
+            {
+              label: "No — ordinary impact",
+              next: {
+                question: "Is there enough recurrence to rule out coincidence?",
+                branches: [
+                  {
+                    label: "No — tiny sample",
+                    next: {
+                      leaf: {
+                        recommendation: "Wait — don't over-fit",
+                        detail:
+                          "Two incidents sharing a tag are not yet a trend. Reading causation into small samples produces spurious problems and erodes trust. Demand more recurrence first.",
+                      },
+                    },
+                  },
+                  {
+                    label: "Yes — real recurrence",
+                    next: {
+                      question: "Can you state a plausible, testable causal mechanism?",
+                      branches: [
+                        {
+                          label: "No — correlation only",
+                          next: {
+                            leaf: {
+                              recommendation: "Form a hypothesis before committing",
+                              detail:
+                                "A pattern without a mechanism is a coincidence until proven otherwise. Correlation suggests; mechanism justifies. Pair the pattern with a testable hypothesis before spending RCA effort.",
+                            },
+                          },
+                        },
+                        {
+                          label: "Yes — recurrence × impact high and mechanism plausible",
+                          next: {
+                            leaf: {
+                              recommendation: "Raise a ranked problem record",
+                              detail:
+                                "Link the contributing incidents and feed it to RCA. Falling recurrence on the signature later confirms the fix worked, closing the loop.",
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **run trend analysis on a fixed cadence as a deliberate review,
 and gate problem-raising on recurrence × impact paired with a testable causal

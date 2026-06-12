@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A core vocabulary is the small, agreed set of terms a team uses precisely and
@@ -29,6 +32,28 @@ Invest in a shared vocabulary when:
   because key terms carry different meanings on each side.
 - **You're writing runbooks, SLAs, or policy** where an imprecise term creates
   real ambiguity about what must happen.
+
+<WhenWhyTabs
+  client:visible
+  caption="Investing in a shared vocabulary"
+  tabs={[
+    {
+      label: 'When to invest',
+      content:
+        'Multiple teams collaborate and you hear recurring "wait, what do you mean by X?" moments; you are onboarding people who bring conflicting vocabularies; a handoff keeps going wrong because key terms carry different meanings on each side; or you are writing runbooks, SLAs, or policy where an imprecise term creates real ambiguity.',
+    },
+    {
+      label: 'Why',
+      content:
+        'Most cross-team friction in operations is not technical disagreement but definitional — two people using "incident", "service", or "priority" to mean different things and arguing past each other. A shared vocabulary is the cheapest reliability investment available: it removes a whole class of miscommunication before it becomes a missed handoff or a mis-prioritised outage.',
+    },
+    {
+      label: 'When NOT to',
+      content:
+        'Do not build an exhaustive enterprise glossary nobody reads — a 300-term document is a graveyard. Do not police vocabulary in a small, fluent team that already shares meanings. Do not let the glossary fossilise; an unmaintained one misleads more than it helps. And do not import a framework\'s branded term list wholesale — define terms in your own words, for your context.',
+    },
+  ]}
+/>
 
 ## When NOT to use it
 
@@ -100,6 +125,27 @@ The decision is *how much vocabulary to formalise*.
 | Cross-team friction on a few terms | Pin down *those* terms only |
 | Regulated / contractual work | Define terms precisely where ambiguity has cost |
 | Large, multi-team org | A short canonical list (10–20 terms), actively maintained |
+
+<CompareMatrix
+  client:visible
+  caption="How much vocabulary to formalise, by situation"
+  columns={['Recommendation']}
+  rows={[
+    { criterion: 'Small, fluent team', cells: ["Keep it informal; don't write a glossary"] },
+    {
+      criterion: 'Cross-team friction on a few terms',
+      cells: ['Pin down those terms only'],
+    },
+    {
+      criterion: 'Regulated / contractual work',
+      cells: ['Define terms precisely where ambiguity has cost'],
+    },
+    {
+      criterion: 'Large, multi-team org',
+      cells: ['A short canonical list (10–20 terms), actively maintained'],
+    },
+  ]}
+/>
 
 Default stance: **maintain the shortest glossary that removes real confusion —
 add a term only when its ambiguity has demonstrably cost you, retire terms that
