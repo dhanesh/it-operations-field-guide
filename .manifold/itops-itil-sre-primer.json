@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/dhanesh/manifold/main/install/manifold-structure.schema.json",
   "schema_version": 3,
   "feature": "itops-itil-sre-primer",
-  "phase": "ANCHORED",
+  "phase": "GENERATED",
   "domain": "software",
   "created": "2026-06-11T00:00:00Z",
   "constraints": {
@@ -110,90 +110,91 @@
     "required_truths": [
       {
         "id": "RT-1",
-        "status": "NOT_SATISFIED",
+        "status": "SATISFIED",
         "maps_to": ["T1", "T5", "O3"],
         "evidence": [
-          { "id": "E1", "type": "file_exists", "path": "package.json", "status": "PENDING" },
-          { "id": "E2", "type": "test_passes", "path": "astro build", "status": "PENDING" }
+          { "id": "E1", "type": "file_exists", "path": "package.json", "status": "VERIFIED" },
+          { "id": "E2", "type": "test_passes", "path": "astro build", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-2",
-        "status": "SPECIFICATION_READY",
+        "status": "SATISFIED",
         "maps_to": ["B3", "B2", "U2"],
         "evidence": [
-          { "id": "E3", "type": "manual_review", "path": "cluster map approved", "status": "PENDING" },
-          { "id": "E4", "type": "file_exists", "path": "src/content/docs/", "status": "PENDING" }
+          { "id": "E3", "type": "manual_review", "path": "cluster map approved (Scope A)", "status": "VERIFIED" },
+          { "id": "E4", "type": "file_exists", "path": "src/clusters.ts", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-3",
-        "status": "SPECIFICATION_READY",
+        "status": "SATISFIED",
         "maps_to": ["B1", "S2"],
         "evidence": [
-          { "id": "E5", "type": "file_exists", "path": "src/content/docs/standards-landscape", "status": "PENDING" },
-          { "id": "E6", "type": "content_match", "path": "src/content/docs/", "status": "PENDING" }
+          { "id": "E5", "type": "file_exists", "path": "src/content/docs/standards-landscape.mdx", "status": "VERIFIED" },
+          { "id": "E6", "type": "test_passes", "path": "scripts/check-no-itil-branding.mjs", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-4",
-        "status": "NOT_SATISFIED",
+        "status": "SATISFIED",
         "maps_to": ["T3", "U3", "T4"],
         "evidence": [
-          { "id": "E7", "type": "test_passes", "path": "scripts/check-a11y-nojs.mjs", "status": "PENDING" }
+          { "id": "E7", "type": "test_passes", "path": "scripts/check-a11y-nojs.mjs", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-5",
-        "status": "SPECIFICATION_READY",
+        "status": "SATISFIED",
         "maps_to": ["T2", "O1"],
         "evidence": [
-          { "id": "E8", "type": "content_match", "path": "src/content.config.ts", "status": "PENDING" },
-          { "id": "E9", "type": "test_passes", "path": "scripts/check-content-frontmatter.mjs", "status": "PENDING" }
+          { "id": "E8", "type": "content_match", "path": "src/content.config.ts", "pattern": "volatility", "status": "VERIFIED" },
+          { "id": "E9", "type": "test_passes", "path": "scripts/check-content-frontmatter.mjs", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-6",
-        "status": "NOT_SATISFIED",
+        "status": "SATISFIED",
         "maps_to": ["O2", "U4"],
         "evidence": [
-          { "id": "E10", "type": "file_exists", "path": "scripts/", "status": "PENDING" },
-          { "id": "E11", "type": "test_passes", "path": "npm run verify", "status": "PENDING" }
+          { "id": "E10", "type": "file_exists", "path": "scripts/check-freshness.mjs", "status": "VERIFIED" },
+          { "id": "E11", "type": "test_passes", "path": "npm run verify", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-7",
-        "status": "NOT_SATISFIED",
+        "status": "SATISFIED",
         "maps_to": ["T6", "O3"],
         "evidence": [
-          { "id": "E12", "type": "content_match", "path": "astro.config.mjs", "status": "PENDING" },
-          { "id": "E13", "type": "test_passes", "path": "scripts/check-internal-links.mjs", "status": "PENDING" }
+          { "id": "E12", "type": "content_match", "path": "astro.config.mjs", "pattern": "rehypeBaseLinks", "status": "VERIFIED" },
+          { "id": "E13", "type": "test_passes", "path": "scripts/check-internal-links.mjs", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-8",
-        "status": "SPECIFICATION_READY",
+        "status": "SATISFIED",
         "maps_to": ["U1", "U4", "B2"],
         "evidence": [
-          { "id": "E14", "type": "test_passes", "path": "scripts/check-pages-skeleton.mjs", "status": "PENDING" }
+          { "id": "E14", "type": "test_passes", "path": "scripts/check-pages-skeleton.mjs", "status": "VERIFIED" },
+          { "id": "E19", "type": "manual_review", "path": "content depth reviewed (final reviewer APPROVED)", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-9",
-        "status": "SPECIFICATION_READY",
+        "status": "SATISFIED",
         "maps_to": ["B4", "O4"],
         "evidence": [
-          { "id": "E15", "type": "file_exists", "path": "src/content/docs/roadmap", "status": "PENDING" },
-          { "id": "E16", "type": "manual_review", "path": "nav exposes only verified clusters", "status": "PENDING" }
+          { "id": "E15", "type": "file_exists", "path": "src/content/docs/roadmap.mdx", "status": "VERIFIED" },
+          { "id": "E16", "type": "test_passes", "path": "astro build (sidebar derives from published; fails closed on missing topic)", "status": "VERIFIED" }
         ]
       },
       {
         "id": "RT-10",
-        "status": "PARTIAL",
+        "status": "SATISFIED",
         "maps_to": ["S1", "S3"],
         "evidence": [
-          { "id": "E17", "type": "content_match", "path": "no analytics/third-party scripts in repo", "status": "PENDING" },
-          { "id": "E18", "type": "file_exists", "path": "package-lock.json", "status": "PENDING" }
+          { "id": "E17", "type": "content_match", "path": "no analytics/third-party scripts in repo", "status": "VERIFIED" },
+          { "id": "E18", "type": "file_exists", "path": "package-lock.json", "status": "VERIFIED" }
         ]
       }
     ],
@@ -210,6 +211,48 @@
       { "tension_id": "TN4", "status": "CONFIRMED", "by_option": "C's fresh content.config.ts includes the volatility field (RT-5)" }
     ]
   },
+  "generation": {
+    "option": "C",
+    "scope": "Scaffold + architecture + 2 proof clusters (binding-constraint-first). Remaining 14 clusters authored via the self-prompting loop.",
+    "timestamp": "2026-06-12T00:00:00Z",
+    "binding_constraint_first": "RT-2 (src/clusters.ts) generated in task T1",
+    "review": "Per-task combined manifold+code-quality reviews; whole-diff final reviewer APPROVED (2 Important + 3 Minor findings all fixed before phase close).",
+    "verification": "astro build green; npm run verify 10/10 gates pass (fail-closed behavior tested on B1, freshness, RT-2/B4 sidebar chain).",
+    "artifacts": [
+      { "path": "package.json", "type": "code", "satisfies": ["RT-1"], "status": "generated", "artifact_class": "structural" },
+      { "path": "astro.config.mjs", "type": "code", "satisfies": ["RT-1", "RT-2", "RT-7"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/clusters.ts", "type": "code", "satisfies": ["RT-2", "RT-9"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/content.config.ts", "type": "code", "satisfies": ["RT-5"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/components/useHydrated.ts", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/components/ErrorBudgetCalculator.tsx", "type": "code", "satisfies": ["RT-4", "T4"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/components/CompareMatrix.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/components/DecisionTree.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/components/WhenWhyTabs.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "scripts/check-no-itil-branding.mjs", "type": "test", "satisfies": ["RT-3", "RT-6"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "scripts/check-freshness.mjs", "type": "test", "satisfies": ["RT-5", "RT-6"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "scripts/check-a11y-nojs.mjs", "type": "test", "satisfies": ["RT-4", "RT-6"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "scripts/check-pages-skeleton.mjs", "type": "test", "satisfies": ["RT-8", "RT-6"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "scripts/check-internal-links.mjs", "type": "test", "satisfies": ["RT-7", "RT-6"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "templates/topic.mdx", "type": "doc", "satisfies": ["RT-8"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/content/docs/standards-landscape.mdx", "type": "doc", "satisfies": ["RT-3"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/content/docs/roadmap.mdx", "type": "doc", "satisfies": ["RT-9"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/content/docs/service-operations-foundations/", "type": "doc", "satisfies": ["RT-2", "RT-8"], "status": "generated", "artifact_class": "substantive" },
+      { "path": "src/content/docs/slo-error-budgets/", "type": "doc", "satisfies": ["RT-2", "RT-8", "RT-4"], "status": "generated", "artifact_class": "substantive" }
+    ],
+    "coverage": {
+      "required_truths_satisfied": 10,
+      "required_truths_total": 10,
+      "percentage": 100,
+      "clusters_published": 2,
+      "clusters_total": 16,
+      "note": "All 10 required truths (the SYSTEM) are satisfied and verified. Content coverage is 2/16 clusters published; the remaining 14 are authored by the self-prompting loop, each gated by the same green verify suite + B4 publish gate."
+    }
+  },
+  "reversibility_log": [
+    { "action_step": 1, "description": "Scaffold + verify suite + components (Option C clean starter)", "reversibility": "TWO_WAY" },
+    { "action_step": 2, "description": "Author + publish 2 proof clusters to nav", "reversibility": "TWO_WAY" },
+    { "action_step": 3, "description": "git init + feat/primer-scaffold branch", "reversibility": "TWO_WAY" }
+  ],
   "draft_required_truths": [
     { "id": "DRT-1", "seed_from": ["B1", "S2"], "confidence": "high", "draft_statement": "A documented original-wording authoring standard and a trademark/non-affiliation disclaimer must exist." },
     { "id": "DRT-2", "seed_from": ["T3", "U3", "T4"], "confidence": "high", "draft_statement": "Every interactive island must have a verified static fallback for the no-JS accessibility gate to hold." },
@@ -253,10 +296,21 @@
       "by_status": { "SATISFIED": 0, "PARTIAL": 1, "NOT_SATISFIED": 4, "SPECIFICATION_READY": 5 },
       "solution_options": 3,
       "selected_option": "Option C"
+    },
+    {
+      "number": 4,
+      "phase": "generate",
+      "timestamp": "2026-06-12T00:00:00Z",
+      "result": "Generated Option C: scaffold + architecture + 2 proof clusters (binding-constraint RT-2 first), via 6 sequential generator tasks each with combined manifold+code-quality review, plus a whole-diff final review (APPROVED, all findings fixed). astro build green; npm run verify 10/10 fail-closed gates pass. All 10 required truths SATISFIED and evidence VERIFIED. Content coverage 2/16 clusters published; remaining 14 deferred to the self-prompting loop.",
+      "by_status": { "SATISFIED": 10, "PARTIAL": 0, "NOT_SATISFIED": 0, "SPECIFICATION_READY": 0 },
+      "artifacts_generated": 41,
+      "clusters_published": 2,
+      "selected_option": "Option C"
     }
   ],
   "convergence": {
-    "status": "IN_PROGRESS"
+    "status": "IN_PROGRESS",
+    "note": "All required truths satisfied (the system is correct and verified). Convergence remains IN_PROGRESS until content coverage completes (2/16 clusters published; 14 remain via the authoring loop)."
   },
   "constraint_graph": {
     "version": 1,
