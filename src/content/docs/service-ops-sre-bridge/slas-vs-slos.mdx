@@ -1,0 +1,173 @@
+---
+title: SLAs vs SLOs
+description: Decide how the contractual reliability promise and the internal engineering target should stack — why they must never be the same number, and how an error budget sits between them as the working margin.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+These are the most dangerous false friends in the whole bridge: two reliability
+numbers that sound alike and are constantly confused, with expensive
+consequences. A **service level agreement** is a *contractual* promise to a
+customer — miss it and credits, penalties, or refunds are triggered. A **service
+level objective** is an *internal engineering* target — the number the team
+commits to itself and operates against day to day. This topic is about how the
+two layer: the SLO is set *tighter* than the SLA so that ordinary bad days never
+breach the contract, and the gap between them — together with the gap between the
+SLO and 100% — is the **error budget**, the team's working margin of permitted
+unreliability. Get the stacking right and reliability becomes a layered system of
+promises, each with headroom over the one below. Get it wrong and you either pay
+penalties on every normal fluctuation or fly blind into them.
+
+## When to use it
+
+You need this distinction sharp when:
+
+- **You're about to sign or renew a customer reliability commitment** and need to
+  set the contractual number relative to what you can actually engineer.
+- **You're standing up an internal reliability target** and need to decide how
+  much tighter it should be than any external promise.
+- **Someone proposes making the SLA and SLO the same number** — the single most
+  common and most damaging mistake here.
+- **A breach keeps happening on ordinary variance** — a sign your internal target
+  has no headroom over the contract.
+- **You're connecting the engineering and commercial sides** of reliability and
+  need them to speak about the same service without collapsing the two
+  instruments.
+
+## When NOT to use it
+
+- **Don't manufacture an SLA where there's no contract.** Plenty of internal or
+  best-effort services have an SLO and no SLA at all, and that's correct — there's
+  no customer promise to back. Inventing a contractual layer adds penalty exposure
+  for nothing.
+- **Don't set an SLO just to mirror an SLA.** The SLO should be driven by what
+  users actually need and what's worth engineering, then set comfortably tighter
+  than any contract — not derived by copying the contract number.
+- **Don't over-engineer reliability past what the SLA needs *and* what users
+  notice.** Chasing nines beyond the point users can perceive burns money and
+  velocity for no benefit; the error budget exists precisely so you *don't* aim
+  for 100%.
+- **Don't treat the SLA as your operating target.** Operating to the contract
+  number means you breach the moment anything goes slightly wrong. The SLO, not
+  the SLA, is what the team steers by.
+
+## How it works
+
+The three numbers form a nested stack, each looser as you move outward:
+
+1. **Pick the SLI.** Choose what you measure — the proportion of good events
+   (successful requests, fast-enough responses). Everything else is built on this
+   measured ratio (/slo-error-budgets/).
+2. **Set the SLO inside what users need.** Choose an internal target that reflects
+   real user expectations — say 99.95% over 30 days. This is the engineering line
+   between "reliable enough" and "not".
+3. **Derive the error budget.** The budget is `1 − SLO`. A 99.95% SLO grants a
+   0.05% budget — about 22 minutes of permitted unreliability over 30 days. This is
+   the team's spendable account: spend it on shipping speed and experiments while
+   it lasts; stop and stabilise when it's gone.
+4. **Set the SLA *looser* than the SLO.** The contractual number — say 99.9% —
+   sits *outside* the SLO, with deliberate slack. That slack is your safety margin:
+   you can blow through your internal target on a bad month and *still* not breach
+   the contract or owe a penalty.
+5. **Operate to the SLO, report against the SLA.** Day to day the team steers by
+   the SLO and its budget. The SLA is the external scorecard and the consequence
+   line.
+
+The stack, plainly: **100% > … > internal SLO > contractual SLA**, with the error
+budget being the space between 100% and the SLO, and a second buffer existing
+between the SLO and the SLA. You always promise outward *less* than you target
+internally. (This is the engineering complement to the OLA/UC decomposition in
+service-level management — /service-level-management/.)
+
+## Decision guidance
+
+First, *which instrument is which*:
+
+| Property | SLA | SLO | Error budget |
+| --- | --- | --- | --- |
+| Audience | External customer | Internal engineering | Internal engineering |
+| Consequence of missing | Credits / penalties / refunds | Trigger to slow down and stabilise | Drained = stop shipping risk |
+| Who sets it | Negotiated commercially | Chosen by the team | Derived: `1 − SLO` |
+| Tightness | Loosest | Tighter than the SLA | The gap from the SLO to 100% |
+| Steer day to day by it? | No | Yes | Yes |
+
+Second, *how much headroom between SLO and SLA*:
+
+| Situation | SLO vs SLA gap |
+| --- | --- |
+| Stable, mature service | Modest — a clear gap, not enormous |
+| New or volatile service | Generous — promise well inside what you target |
+| Heavy penalty / revenue exposure | Generous + redundancy — never operate near the contract edge |
+
+Default stance: **never let the SLA and SLO be the same number, and always operate
+to the SLO while reporting against the SLA.** The SLO-tighter-than-SLA rule is
+what converts ordinary variance from a contractual event into a non-event you
+absorb internally. The gap widens when the service is new, volatile, or carries
+heavy penalty exposure; it narrows only when you have redundancy and a long track
+record. But it never closes to zero — a zero gap means every bad day is a breach.
+
+## Common failure modes
+
+- **SLA equals SLO.** *Symptom:* you owe penalties on perfectly ordinary
+  fluctuations. *Cause:* the contract number and the internal target were set to
+  the same value, leaving no buffer. *Fix:* loosen the SLA (or tighten the SLO)
+  until there's deliberate headroom between them.
+- **Operating to the contract.** *Symptom:* the team treats the SLA as its target,
+  so any wobble is a crisis. *Cause:* no internal SLO, or the SLO was never made
+  the working number. *Fix:* set an SLO tighter than the SLA and steer by it; let
+  the SLA be the external scorecard only.
+- **No error budget, so 100% becomes the goal.** *Symptom:* every minute of
+  downtime is treated as a failure, velocity grinds down, and ops and product are
+  at war. *Cause:* reliability framed as all-or-nothing instead of a spendable
+  budget. *Fix:* derive the budget from the SLO and use it to license risk while
+  it lasts.
+- **SLA promised past engineering capability.** *Symptom:* you breach whenever a
+  dependency has a normal incident. *Cause:* a commercial number signed without
+  checking it sits inside what the system and its suppliers can deliver. *Fix:*
+  decompose the promise against real capability before signing
+  (/service-level-management/).
+- **Budget exhausted but shipping continues.** *Symptom:* the budget's gone yet
+  risky releases keep going out, then a breach lands. *Cause:* the budget is a
+  number nobody acts on. *Fix:* a pre-agreed policy that pauses risk when the
+  budget is spent (/slo-error-budgets/).
+
+## Signals & metrics
+
+- **Error-budget adherence** — how the team is tracking against its budget over
+  the window, and whether budget-exhaustion actually changes behaviour. The
+  central operating signal.
+- **SLO attainment vs SLA attainment** — both measured, side by side. The SLO line
+  should sit comfortably tighter than the SLA line; if they converge, your
+  headroom has evaporated.
+- **SLA breach count and penalty exposure** — how often the *contract* is missed
+  and what it costs. *Good:* near zero, because the SLO buffer absorbs ordinary
+  variance.
+- **Burn rate** — how fast the budget is draining. The leading indicator that
+  drives alerting and the budget-gate decision before a breach happens
+  (/slo-error-budgets/).
+- **SLO/SLA headroom** — the measured margin between the internal target and the
+  contractual promise. Shrinking headroom is an early warning that the promise is
+  drifting toward the edge.
+
+Avoid gaming: don't declare the SLO "met" on a measurement window or scope chosen
+to exclude the worst periods — that just hides the burn until it surfaces as an
+SLA breach. And don't set a meaninglessly slack SLO to guarantee adherence; an SLO
+looser than what users actually need is a number that protects the team while
+failing the customer.
+
+## Related practices
+
+- **Mapping the two vocabularies** — establishes SLA and SLO as the headline false
+  friend this topic resolves in full.
+- **SLAs, OLAs & underpinning contracts** (/service-level-management/) — the
+  contractual-layer decomposition the SLA sits at the top of.
+- **SLOs & error budgets** (/slo-error-budgets/) — the engineering toolkit that
+  defines the SLO and the budget this topic stacks against the SLA.
+- **Change enablement vs release engineering**
+  (/service-ops-sre-bridge/change-vs-release/) — where the error budget becomes a
+  release gate.
+- **A unified operating picture** (/service-ops-sre-bridge/unified-operating-picture/)
+  — how the contractual and engineering reliability layers report into one view.

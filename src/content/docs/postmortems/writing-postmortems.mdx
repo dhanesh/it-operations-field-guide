@@ -1,0 +1,153 @@
+---
+title: Writing a postmortem
+description: Decide when an incident warrants a written postmortem, then reconstruct an honest timeline and structure the document so it produces fixes rather than filing a story.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A postmortem document is the written record of an incident: what happened, when,
+why it was possible, what was done, and — most importantly — what will change as
+a result. Its purpose is to make the failure legible to people who were not in
+the war room, and to anchor the action items that prevent a repeat. A good
+postmortem reads like an honest reconstruction a stranger could learn from; a bad
+one reads like a press release. The document is a vehicle for learning and
+follow-through, not an end in itself.
+
+Two things make a postmortem worth the hours it costs: an accurate **timeline**,
+and a clear-eyed account of the **contributing factors**. Everything else in the
+template serves those two.
+
+## When to use it
+
+Write a full postmortem when an incident clears a trigger bar. Common,
+pre-agreed triggers:
+
+- **Severity / customer impact.** Any incident at or above your "major" severity
+  threshold — a measurable outage, data loss, or breach of a key service target.
+- **Blast radius.** Many customers affected, a core dependency down, or impact
+  that crossed team boundaries.
+- **Duration.** An incident that ran past a time bar (e.g. > 30–60 minutes of
+  customer impact) regardless of how it's classified.
+- **Surprise.** Something failed in a way nobody predicted, or a "safe" change
+  caused an outage — high learning value even at low impact.
+- **Near-miss that almost wasn't.** A close call where luck, not design, averted
+  a major incident. These are the cheapest lessons available.
+- **Any data-loss or security event**, by default, regardless of size.
+
+## When NOT to use it
+
+- **Don't postmortem every blip.** A transient, self-healing event with no novel
+  cause and no customer impact does not justify hours of senior time. A one-line
+  log entry suffices.
+- **Don't write one purely to satisfy a process.** If the incident teaches
+  nothing — known cause, known fix already in flight — a full document is busywork
+  that devalues the ones that matter.
+- **Don't let the document become the deliverable.** A beautifully formatted
+  postmortem with no owned action items is theatre. If there's nothing to change,
+  there was probably nothing to learn, and you should question the write-up.
+- **Don't gate resolution on the document.** The postmortem is written *after*
+  the incident is mitigated. Never delay recovery to "get the timeline right."
+
+## How it works
+
+A workable structure, in order:
+
+1. **Summary.** Two or three sentences: what broke, who was affected, how long,
+   how it ended. Written for an executive who reads only this.
+2. **Impact.** Quantified — users affected, requests failed, revenue or budget
+   consumed, service target / error budget burned. Numbers, not adjectives.
+3. **Timeline.** The spine of the document. A timestamped sequence from first
+   cause through detection, response, and resolution. Reconstruct it from primary
+   sources — chat logs, alert timestamps, deploy logs, dashboards — not memory.
+   Capture detection time, time-to-acknowledge, and time-to-mitigate explicitly.
+4. **Contributing factors.** Not a single root cause — the chain of conditions
+   that each had to hold for the incident to occur (see contributing factors).
+5. **What went well / what went poorly / where we got lucky.** The honest
+   self-assessment, including the near-misses within the incident.
+6. **Action items.** Owned, dated, verifiable changes (see action items). This is
+   the payload.
+7. **Lessons / supporting data.** Links to graphs, queries, and anything a future
+   reader needs.
+
+Reconstructing the timeline:
+
+- **Pull from logs first, memory second.** Human recollection of timing is
+  unreliable; reconcile it against timestamps.
+- **Distinguish event time from detection time.** The gap between "it started
+  failing" and "we noticed" is itself a key finding.
+- **Record decisions and their rationale**, not just actions — "we rolled back
+  rather than fix-forward because X" is a learnable choice.
+
+## Decision guidance
+
+The first decision is *whether to write one at all*; the second is *how heavy*.
+
+| Incident profile | Treatment |
+| --- | --- |
+| Below severity bar, known cause, no impact | Log line; no postmortem |
+| Moderate impact, routine cause | Lightweight postmortem (summary, timeline, 1–2 actions) |
+| At/above major-severity bar, or data/security event | Full postmortem + review meeting |
+| Novel failure or surprising near-miss, any impact | Full postmortem — high learning value |
+
+Default stance: **agree the trigger criteria in advance and apply them
+mechanically, so the decision to write one is never re-litigated under the social
+pressure of a specific incident.** Without a pre-agreed bar, the postmortem
+decision becomes political — embarrassing incidents get quietly skipped, and the
+program loses credibility. The stance flips toward writing one when in doubt:
+when a borderline incident has *any* novel learning, default to the lightweight
+template rather than nothing.
+
+On length: **optimise for being read, not for being complete.** A two-page
+postmortem that the whole team reads beats a twelve-page one nobody finishes. Put
+the action items where they cannot be missed.
+
+## Common failure modes
+
+- **The novel.** *Symptom:* a sprawling, narrative document nobody finishes.
+  *Cause:* completeness valued over readability. *Fix:* tight summary up top, push
+  detail to appendices, cap the core to what's actionable.
+- **Memory-based timeline.** *Symptom:* the timeline is vague or contradicts the
+  logs. *Cause:* reconstructed from recollection under time pressure. *Fix:*
+  rebuild from primary sources; treat memory as a hypothesis to verify.
+- **Postmortem as press release.** *Symptom:* every "what went poorly" is softened
+  into a "what we learned" with no edge. *Cause:* fear of looking bad. *Fix:*
+  blameless framing makes honesty safe; a facilitator presses for the real gaps.
+- **Skipped because embarrassing.** *Symptom:* the worst incidents mysteriously
+  get no postmortem. *Cause:* no enforced trigger, or social pressure to bury it.
+  *Fix:* mechanical trigger criteria plus a visible tracker of qualifying
+  incidents and their postmortem status.
+- **Document with no actions.** *Symptom:* a finished postmortem and an empty
+  action list. *Cause:* treating the write-up as the goal. *Fix:* a review that
+  refuses to close without at least examining what would prevent a repeat.
+
+## Signals & metrics
+
+- **Postmortem coverage** — *% of qualifying incidents that actually got a
+  postmortem.* The headline program-health metric. *Good:* approaching 100% of
+  incidents over the trigger bar. *Bad:* a coverage gap concentrated on the
+  highest-severity incidents (the ones most likely to be buried).
+- **Time-to-publish** — calendar days from incident resolution to published
+  postmortem. *Good:* within a few business days, while memory and logs are
+  fresh. *Bad:* weeks — by then the timeline is unrecoverable and momentum is gone.
+- **Read / engagement rate** — does anyone beyond the authors actually read it?
+  Low engagement means the learning isn't spreading.
+- **Detection and response intervals captured** — time-to-detect,
+  time-to-acknowledge, time-to-mitigate, pulled from the timeline. These feed
+  trend analysis across incidents.
+
+Avoid gaming: don't let "time-to-publish" pressure produce thin, fill-in-the-blank
+postmortems. Speed matters, but a fast empty document defeats the purpose — track
+coverage and action-item quality alongside it.
+
+## Related practices
+
+- **Blameless culture** — the precondition that lets the timeline be honest.
+- **Contributing factors & systems thinking** — what the "causes" section must
+  actually contain.
+- **Action items & follow-through** — the payload the rest of the document exists
+  to support.
+- **Incident management** (service-ops cluster) — the live response whose facts
+  the postmortem reconstructs after the fact.

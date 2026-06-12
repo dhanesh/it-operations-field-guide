@@ -1,0 +1,63 @@
+---
+title: Problem Management
+description: How to stop the same incidents recurring — telling a problem from an incident, running root-cause analysis that holds up, managing known errors and workarounds, and driving causes to permanent fixes instead of re-fighting them every week.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Problem management is the discipline of finding and removing the underlying
+causes of incidents so they stop happening, rather than just restoring service
+each time they do. Where incident management asks "how do we make the symptom go
+away right now?", problem management asks "why does this keep happening, and what
+permanently kills it?" It is the practice that turns a recurring three-a-week
+outage into a one-time fix — or, when neglected, the reason your team spends
+every on-call shift firefighting the same five things.
+
+The single organising idea is **eliminate the cause, not just the symptom**. An
+incident is restored the moment service returns; a problem is closed only when
+the cause is understood and either removed or formally accepted. The two
+practices are deliberately separate because they run on different clocks and
+different mindsets: incident response is fast, time-boxed, and biased toward
+restoration; problem analysis is slower, evidence-driven, and biased toward
+understanding. Collapsing them — doing root-cause analysis live during an outage,
+or closing a problem the moment service is back — is the most common way both
+jobs get done badly.
+
+## What this cluster covers
+
+- **Reactive vs proactive** — the two ways problems enter your backlog: raised
+  after incidents that already hurt, and found by analysis before they do, and
+  how to balance effort across both.
+- **Root cause analysis** — the techniques (five-whys, fishbone, fault-tree) for
+  getting from a symptom to a cause you can actually act on, and which technique
+  fits which kind of failure.
+- **Known errors & workarounds** — capturing a documented cause-plus-workaround
+  so the next recurrence is a thirty-second lookup instead of a fresh
+  investigation, without letting the workaround become the permanent answer.
+- **Error control & remediation** — driving a known error to a permanent fix:
+  prioritising, funding the change, and verifying the cause is genuinely gone.
+- **Trend & pattern analysis** — mining incident data for the clusters and
+  recurrences that justify raising a problem in the first place.
+
+## How to read this cluster
+
+Every topic page follows the same fixed shape — **What it is → When to use it →
+When NOT to use it → How it works → Decision guidance → Common failure modes →
+Signals & metrics → Related practices** — so you can skim predictably. The
+decision sections are the point: when to raise a problem record versus just fix
+and move on, which analysis technique to reach for, and how to prioritise a
+backlog you will never fully clear.
+
+Read [reactive vs proactive](/problem-management/reactive-vs-proactive/) first —
+it frames where problems come from and how to split your limited analysis time.
+Then [root cause analysis](/problem-management/root-cause-analysis/), the core
+skill the rest of the practice depends on.
+
+## Topics in this cluster
+
+- [Reactive vs proactive](/problem-management/reactive-vs-proactive/) — the two sources of problems and how to balance them.
+- [Root cause analysis](/problem-management/root-cause-analysis/) — getting from symptom to actionable cause, and which technique fits.
+- [Known errors & workarounds](/problem-management/known-errors/) — documenting cause-plus-workaround so recurrences are cheap.
+- [Error control & remediation](/problem-management/error-control/) — driving known errors to permanent, verified fixes.
+- [Trend & pattern analysis](/problem-management/trend-analysis/) — finding the recurrences that justify raising a problem.

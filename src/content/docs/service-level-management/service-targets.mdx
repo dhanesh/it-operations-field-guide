@@ -1,0 +1,158 @@
+---
+title: Defining service targets
+description: Set a service target that's meaningful to the customer and achievable by the team — grounded in real performance, with headroom against your internal objective.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A service target is the specific, measurable number you commit to in an
+agreement — "99.5% availability over a calendar month", "95% of requests
+answered within four business hours". This topic is about *choosing that number
+well*: high enough that meeting it actually means good service, low enough that
+your team can sustain it through ordinary bad days, and always with deliberate
+headroom beneath your tighter internal objective. A target set by ambition or by
+copying a competitor's marketing is a target you'll spend the year apologising
+for.
+
+## When to use it
+
+Define a formal target when:
+
+- **You are about to write or renew an agreement** — an SLA, OLA, or request
+  fulfilment commitment — and need a defensible number.
+- **You have enough history to ground it.** Weeks of measured performance let
+  you set a target on evidence instead of hope.
+- **A customer is asking "how reliable is this?"** and you need an answer that's
+  both honest and survivable.
+- **An internal objective already exists** and you need to derive the looser,
+  customer-facing target that sits beneath it with headroom.
+- **A service has matured** to the point where "best effort" no longer satisfies
+  the people depending on it.
+
+## When NOT to use it
+
+- **Don't set a contractual target before you have measurement data.** A number
+  pulled from the air is either trivially easy (meaningless) or impossible
+  (a standing breach). Instrument first, commit second.
+- **Don't promise a target your underpinnings can't support.** If a supplier's
+  underpinning contract caps you at 99.9%, committing 99.95% externally is a
+  breach waiting for a quiet weekend.
+- **Don't match your external target to your internal objective.** They serve
+  different jobs; equal numbers erase your warning margin. The external target
+  should be the looser of the two.
+- **Don't over-specify early.** A young service doesn't need separate targets per
+  region, tier, and customer segment. One target per critical journey holds until
+  evidence demands more granularity.
+- **Don't set a target you can't measure the way the customer experiences it.**
+  A number you can only measure from inside the data centre will diverge from
+  what the customer actually feels.
+
+## How it works
+
+1. **Start from what the customer notices.** Identify the threshold at which the
+   customer actually perceives degradation — slower than *this*, unavailable
+   more than *that*. The target belongs at the edge of perception, not at the
+   edge of engineering pride.
+2. **Baseline against history.** Look at the relevant indicator over recent
+   weeks. A defensible target sits a little below your typical-good performance:
+   tight enough to be meaningful, loose enough to survive normal variance.
+3. **Respect the underpinnings.** Confirm the proposed target fits inside the
+   envelope of the OLAs and underpinning contracts beneath it. Never promise past
+   your weakest dependency.
+4. **Derive from the internal objective with headroom.** If the team runs to an
+   internal objective (say a 99.9% SLO), set the external target looser — e.g.
+   99.5% — so you breach the internal line and react well before the contractual
+   one costs money.
+5. **Choose the measurement and window deliberately.** Specify exactly what's
+   counted, what's excluded (planned maintenance?), the window (rolling vs
+   calendar), and from whose vantage point it's measured.
+6. **Pressure-test the cost.** Translate the target into permitted failure — for
+   an availability target, into minutes of downtime per window — and sanity-check
+   that the budget is enough to absorb a routine deploy plus an incident.
+7. **Review and adjust.** Beating it effortlessly every period means it's too
+   loose to be useful; missing it constantly means it's too tight or the service
+   needs investment.
+
+## Decision guidance
+
+The core trade-off is **strictness vs sustainability**, and the controlling rule
+is that the *external* target must leave headroom under the *internal* one. A
+worked example of the layering:
+
+| Layer | Typical number | Role |
+| --- | --- | --- |
+| Internal objective (SLO) | 99.9% / 30d | Drives deploy & risk decisions; meant to occasionally bite |
+| External target (SLA) | 99.5% / 30d | The customer promise; deliberately looser, rarely breached |
+| Underpinning ceiling (UC) | e.g. 99.9% supplier | Hard cap — external target must sit below this |
+
+Availability targets translate to roughly:
+
+| Monthly target | Permitted downtime / 30d | Fits when |
+| --- | --- | --- |
+| 99% | ~7.2 hours | Internal/best-effort services, early stage |
+| 99.5% | ~3.6 hours | Standard external commitment with comfortable headroom |
+| 99.9% | ~43 minutes | Important services with mature ops behind them |
+| 99.95% | ~21.6 minutes | Revenue-critical, with redundancy proven in practice |
+
+Default stance: **set the external target one clear step looser than your
+internal objective, grounded in at least a few weeks of measured performance,
+and never tighter than your underpinnings allow.** For a standard external
+service backed by a 99.9% internal objective, a 99.5% monthly SLA is a sound
+starting point — enough headroom to absorb a deploy and an incident without
+triggering credits. The stance flips toward a tighter external number only when
+downtime directly loses revenue *and* you have the redundancy to back it, and
+toward a looser one whenever a key dependency's underpinning contract is shaky.
+
+## Common failure modes
+
+- **The aspirational target.** *Symptom:* breached most periods; everyone's
+  stopped caring about the dashboard. *Cause:* set by ambition, not capability.
+  *Fix:* re-baseline against history and either invest in the service or relax
+  the number — a permanently-red target is worse than an honest one.
+- **No headroom against the internal objective.** *Symptom:* an internal breach
+  and a contractual breach happen at the same instant, with no warning gap.
+  *Cause:* external target equals the SLO. *Fix:* loosen the external target so
+  the internal one trips first.
+- **Inside-out measurement.** *Symptom:* the target reads green while customers
+  complain. *Cause:* measured from a vantage point the customer doesn't share.
+  *Fix:* move measurement toward the customer's edge (see measurement & reporting).
+- **Exclusion creep.** *Symptom:* the target is always met because more and more
+  is excluded from the count. *Cause:* defining away inconvenient failures.
+  *Fix:* keep the measured scope close to the customer's lived experience; if
+  maintenance is excluded, say so transparently and bound it.
+- **Frozen target.** *Symptom:* a number set three years ago that no longer
+  reflects the service or the customer's needs. *Cause:* no review cadence.
+  *Fix:* attach every target to a review date and renegotiate on evidence.
+
+## Signals & metrics
+
+- **SLA attainment %** — actual indicator vs the committed target over the
+  window. *Good:* consistently above target with margin; *bad:* riding the line.
+- **Target-to-objective margin** — the gap between the external target and the
+  internal SLO. *Good:* a real, deliberate buffer; *bad:* zero or negative
+  margin, leaving no early warning.
+- **Achievability ratio** — measured typical-good performance vs the target. Too
+  far above means the target is toothless; below means it's unrealistic.
+- **Customer-perceived vs measured** — the divergence between what the dashboard
+  records and what the customer reports. A wide, persistent gap means the target
+  measures the wrong vantage point.
+- **Target review currency** — how recently each target was reviewed against
+  reality. Stale targets drift out of relevance silently.
+
+Avoid gaming: don't quietly relax a target the moment it goes red, and don't
+narrow the measured scope to manufacture green. Targets change through review,
+with a written rationale.
+
+## Related practices
+
+- **SLAs, OLAs & underpinning contracts** — the instruments these targets live
+  inside, and the envelope a target must fit within.
+- **Measurement & reporting** — a target is only as honest as the measurement
+  behind it; design them together.
+- **Setting SLO targets** (/slo-error-budgets/) — the internal objective the
+  external target sits beneath, set with the same evidence-first discipline.
+- **Service reviews & improvement** — the cadence where targets get tested
+  against reality and renegotiated.

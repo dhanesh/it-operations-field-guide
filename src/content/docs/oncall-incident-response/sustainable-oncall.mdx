@@ -1,0 +1,174 @@
+---
+title: Sustainable on-call & toil load
+description: Decide how to keep on-call humane and durable — measuring load, setting limits, compensating fairly, and treating burnout as an operational risk rather than an individual failing.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Sustainable on-call is the practice of treating the human cost of carrying the
+pager as a first-class operational concern: measuring it, capping it, compensating
+it, and acting when it gets too high. The premise is that on-call is a finite,
+depletable resource — attention, sleep, and goodwill — and that a rotation which
+quietly exceeds what people can absorb doesn't just hurt morale, it degrades
+reliability, because tired and resentful responders miss signals and make worse
+decisions. This topic is the health-and-sustainability layer over the rest of the
+cluster: rotation shape, paging hygiene, and runbooks all feed into whether on-call
+is something people can do for years without breaking.
+
+## When to use it
+
+Attend to on-call sustainability when:
+
+- **You run any production on-call rotation.** This isn't an advanced concern to
+  add later; an unmonitored rotation drifts toward unhealthy by default.
+- **You see attrition or reluctance around on-call.** Engineers leaving the team,
+  declining to join the rotation, or dreading their shift are loud signals the
+  load is unsustainable.
+- **After-hours pages are frequent.** Overnight and weekend interruptions carry far
+  more health cost than daytime ones; when they're common, sustainability is
+  already at risk.
+- **The same people keep absorbing the load.** Hero patterns — one or two people
+  carrying most of the real response — are unsustainable for them and fragile for
+  you.
+- **On-call competes with project work invisibly.** When responders return a
+  shift's worth of toil with no recovery time and no acknowledgement, resentment
+  compounds.
+
+## When NOT to use it
+
+- **Don't use "sustainability" as a reason to under-cover real risk.** A service
+  with genuine off-hours impact needs off-hours coverage; the answer to a painful
+  rotation is to fix the *load* (fewer pages, more responders, automation), not to
+  stop covering incidents that matter. Sustainability means making necessary
+  coverage humane, not avoiding necessary coverage.
+- **Don't over-engineer compensation and policy for a near-silent rotation.** If
+  a rotation pages a couple of times a quarter, an elaborate comp scheme and
+  formal load caps are overhead. Match the apparatus to the actual burden.
+- **Don't treat individual resilience as the fix.** Telling people to "manage their
+  stress better" when the rotation is structurally overloaded is victim-blaming
+  that hides a system problem. The lever is the system (load, staffing,
+  automation), not the person.
+- **Don't blanket-apply one team's thresholds to another.** A rotation supporting a
+  latency-sensitive payments path has a different tolerable load than an internal
+  tool; the limits should be calibrated, not copy-pasted.
+
+## How it works
+
+Sustainability is run as a feedback loop with explicit limits and interventions:
+
+1. **Measure the real load.** Track pages per shift, after-hours page share,
+   interrupt time, and how much of a shift was spent firefighting vs. recoverable.
+   Load that isn't measured can't be managed.
+2. **Set limits.** Agree thresholds for what's acceptable — e.g. a ceiling on
+   after-hours pages per shift, or a rotation frequency floor (no more often than
+   one week in N). Make the limits explicit so breaching them is visible, not
+   normalised.
+3. **Tie load to action.** When the load crosses a limit, it triggers a response:
+   redirect engineering time to reliability work, pause feature work on the noisy
+   service, grow the rotation, or invest in automation. The limit is only real if
+   crossing it changes something.
+4. **Compensate and acknowledge.** Recognise on-call as work — through pay,
+   time-off-in-lieu, reduced project expectations during/after a heavy shift, or at
+   minimum visible appreciation. Unacknowledged on-call breeds the fastest
+   resentment.
+5. **Protect recovery.** A responder who was up half the night should not be
+   expected to deliver a full day of project work the next day. Build recovery into
+   the norm.
+6. **Close the loop on causes.** Heavy load is usually a symptom — a flappy service,
+   a missing runbook, un-automated toil. Feed the load data back into paging
+   hygiene, runbook, and automation work so the rotation gets *lighter* over time,
+   not just better tolerated.
+
+## Decision guidance
+
+The decisions that matter: **what load is acceptable, how to respond when it's
+exceeded, and how to compensate.**
+
+| Lever | Default stance | When it shifts |
+| --- | --- | --- |
+| After-hours page ceiling | A shift should allow most nights' sleep; chronic overnight paging is unacceptable | Tighten for latency/safety-critical services; a brief spike during a known incident is fine |
+| Rotation frequency floor | No more often than ~1 week in 6–8 | Looser only for very low-load rotations; never tighter without a recovery plan |
+| Response to breaching limits | Divert engineering effort to cut the load (fix, automate, staff) | Escalate to pausing feature work if the load persists across rotations |
+| Compensation | Explicit recognition: pay, TOIL, or reduced project load — never "free" | Formality scales with burden; near-silent rotations need only acknowledgement |
+| Recovery after heavy shift | Expected and normalised, not begrudged | — |
+
+Default stance: **measure on-call load, set explicit limits, and make exceeding
+those limits *automatically* convert into engineering time to reduce the load —
+with on-call compensated as the real work it is.** The single most important
+principle is that a heavy pager is a *system signal*, not a personal endurance
+test: the correct response to "on-call is painful" is to fix the things making it
+painful, funded by a real reallocation of effort. The stance loosens its apparatus
+(formal comp, hard caps) for genuinely light rotations, where simple
+acknowledgement and a healthy rotation size suffice. It tightens — to the point of
+halting feature delivery on the offending service — when load stays over the limit
+across multiple rotations, because at that point the team is borrowing against its
+people to ship features, which is unsustainable by definition.
+
+## Common failure modes
+
+- **Burnout.** *Symptom:* attrition, cynicism, declining response quality, people
+  refusing the rotation. *Cause:* sustained overload — too-frequent rotations,
+  too many after-hours pages, no recovery. *Fix:* treat it as a system failure;
+  cut load (hygiene + automation), grow the rotation, enforce recovery, and
+  acknowledge the cost.
+- **Hero culture.** *Symptom:* one or two people handle most real incidents and
+  "rescue" every rotation. *Cause:* uneven knowledge and an implicit reliance on
+  individuals. *Fix:* spread knowledge via runbooks and cross-training, rotate the
+  hard responses, and stop rewarding heroics over preventing the fires.
+- **Normalised overnight paging.** *Symptom:* "of course you get woken up, that's
+  on-call" is accepted as inevitable. *Cause:* after-hours load was never measured
+  or challenged. *Fix:* measure after-hours page %, set a ceiling, and treat
+  breaches as defects to fix — overnight pages should be rare, not routine.
+- **Invisible toil.** *Symptom:* on-call returns a heavy shift and is still
+  expected to ship full project work, with no acknowledgement. *Cause:* on-call
+  load isn't counted as work against capacity. *Fix:* budget on-call/toil into
+  capacity planning; protect recovery time; compensate explicitly.
+- **Limits with no teeth.** *Symptom:* the team has "targets" for on-call load that
+  are chronically blown with no consequence. *Cause:* limits aren't tied to any
+  action. *Fix:* wire breaches to a concrete response (effort reallocation, feature
+  pause) so the limit means something.
+- **Blaming the individual.** *Symptom:* an overloaded responder is coached on
+  "resilience". *Cause:* a system problem misframed as a personal one. *Fix:* point
+  the intervention at the rotation and the noise, not the person.
+
+## Signals & metrics
+
+- **Pages per shift / after-hours page %** — the core load measures; after-hours
+  share is the strongest burnout predictor. *Healthy:* low, and shifts that allow
+  normal sleep.
+- **On-call satisfaction** — a direct, recurring pulse ("was your shift
+  sustainable?"). Cheap to collect and the best leading indicator of trouble; a
+  declining trend precedes attrition.
+- **% of alerts actionable** — a low ratio means people are paying a health cost for
+  nothing; ties on-call health straight back to paging hygiene.
+- **Interrupt / firefighting time** — how much of a shift went to unplanned response
+  vs. recoverable time. High sustained firefighting load is unsustainable even if
+  individual pages seem fine.
+- **Rotation frequency** — how often each person is on-call; a fairness and
+  endurance measure.
+- **On-call-related attrition / reluctance** — the lagging, expensive indicator. By
+  the time it shows up, the leading signals were ignored.
+- **Escalation rate** — a rising rate can indicate primaries are too fatigued or
+  overloaded to handle their own pages.
+
+Avoid gaming: don't improve *satisfaction* or *pages per shift* by suppressing real
+alerts or quietly shifting load to an unmeasured partner team — that hides the cost
+rather than removing it. The only legitimate improvement is a genuinely lighter,
+fairer pager achieved by fixing causes.
+
+## Related practices
+
+- **On-call rotations & handoffs** — rotation shape (length, size, after-hours
+  exposure) is the primary structural input to sustainability.
+- **Alerting & paging hygiene** — page volume and actionability are the biggest
+  controllable drivers of on-call load.
+- **Runbooks & playbooks** — good runbooks lower the stress and skill barrier of a
+  shift; mechanical ones are toil to automate away.
+- **Toil & automation** ([cluster](/toil-automation/)) — automating the repetitive
+  load is the durable way to make on-call lighter rather than just more tolerable.
+- **Operating model & culture** ([cluster](/operating-model-culture/)) — fair
+  compensation, recovery norms, and treating on-call as real work are cultural and
+  operating-model decisions.

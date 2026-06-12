@@ -1,0 +1,152 @@
+---
+title: Instrumentation & telemetry
+description: Decide what to emit, at which layer, and with which signal type — so you collect the telemetry that answers real questions without a cardinality explosion or an unbounded logging bill.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Instrumentation is the work of making a system emit telemetry: adding the
+counters, timers, log lines and trace spans that produce the metrics, logs and
+traces you later query. Telemetry is the data that results. Good instrumentation
+is deliberate — it collects the signals that answer the questions you'll actually
+ask in an incident or a capacity review, measured at the right layer, with cost
+and cardinality kept under control. Bad instrumentation is either too sparse
+(you're blind when it matters) or indiscriminate (you log everything, pay for it
+all, and still can't find anything).
+
+## When to use it
+
+Invest in deliberate instrumentation when:
+
+- **You're building or onboarding a service** and need it observable from day one
+  rather than retrofitting telemetry during its first outage.
+- **An incident took too long to diagnose** because the data you needed didn't
+  exist — the classic "we had to add a log line and redeploy to debug".
+- **You're standardising across many services** and want consistent signal names,
+  labels and a shared correlation ID so on-call can read any service.
+- **Your telemetry bill is rising faster than your traffic** and you need to
+  re-instrument for cost, not just coverage.
+- **You're adopting auto-instrumentation** (framework/agent-level) and need to
+  decide where it suffices and where hand-written, domain-specific signals are
+  required.
+
+## When NOT to use it
+
+- **Don't instrument speculatively at high cardinality.** Adding a label "just in
+  case" — user ID, request path with embedded IDs, full URLs — onto metrics is
+  how you blow up the metrics backend. If you can't name the question a dimension
+  answers, don't add it to a metric.
+- **Don't hand-instrument what auto-instrumentation already covers.** Modern HTTP
+  frameworks, clients and runtimes emit RED-style signals and traces for free.
+  Re-implementing them by hand is wasted effort and a drift risk.
+- **Don't add debug logging to the hot path permanently.** Verbose per-request
+  logging that's useful during a launch becomes a cost and noise problem at
+  scale. Make it level-gated and sample-able, not always-on.
+- **Don't instrument for dashboards nobody reads.** Every signal has an ongoing
+  storage and cognitive cost. A metric that's never charted or alerted on is
+  pure liability — collect for a question, not for completeness.
+
+## How it works
+
+1. **Start from the questions.** List what you'll need to answer: "is the service
+   healthy?", "which dependency is slow?", "did this deploy regress latency?".
+   Each question implies a signal and a layer.
+2. **Instrument the golden signals first.** Rate, errors and duration at the
+   service edge, plus saturation of the binding resource. This is the
+   highest-value telemetry per unit of effort.
+3. **Choose the layer.** Measure as close to the user as practical for symptom
+   signals (load balancer / edge), and at the component for cause signals. The
+   same event measured at different layers answers different questions.
+4. **Pick the signal type per question** (see the metrics/logs/traces topic):
+   aggregate → metric, per-event detail → structured log, cross-service timing →
+   trace span.
+5. **Bound cardinality at the source.** Keep metric labels to a small, known set
+   of values. Push high-cardinality dimensions (IDs) into logs and trace
+   attributes where they're cheap.
+6. **Propagate a correlation ID** through the whole request path and stamp it on
+   every signal so you can pivot metric → trace → log.
+7. **Set retention and sampling per signal.** Long retention for cheap metrics,
+   shorter for voluminous logs, error-biased sampling for traces.
+8. **Prefer open, vendor-neutral instrumentation** (a standard telemetry SDK/
+   protocol) so you can change backends without re-instrumenting the code.
+
+## Decision guidance
+
+The core decisions are *where to measure*, *which signal type*, and *what to
+allow as a label*.
+
+| Concern | Default choice | Flip when |
+| --- | --- | --- |
+| Symptom signals (latency, errors) | Measure at the edge, closest to the user | A specific internal hop needs attribution → also measure there |
+| Cause signals (resource, dependency) | Measure at the component | — |
+| Auto vs hand instrumentation | Auto for framework/transport; hand for domain/business signals | Auto-instrumentation misses a question you must answer |
+| High-cardinality dimension | Put it in logs/traces | Never in metric labels |
+| Verbose logging | Level-gated + sampled | A regulated audit trail requires every event retained |
+
+Default stance: **lean on vendor-neutral auto-instrumentation for the
+transport-level golden signals and traces, then hand-write a small set of
+domain-specific signals for the business questions auto-instrumentation can't
+know about — and treat every metric label as a cardinality budget you must
+justify.** The bias is toward *fewer, well-chosen* signals over broad coverage:
+it's cheaper to add a signal when a real question appears than to carry hundreds
+of unused ones. The stance flips toward heavier, retained logging in audit- or
+compliance-driven contexts where per-event records are themselves a requirement
+rather than a debugging convenience.
+
+## Common failure modes
+
+- **Cardinality explosion.** *Symptom:* metrics ingestion lags or the backend
+  OOMs, often right after a deploy. *Cause:* an unbounded label value (user ID,
+  request ID, raw path) added to a metric. *Fix:* remove or bucket the label;
+  move the dimension to logs/traces; add a cardinality guard in CI/review.
+- **Retrofit-during-outage.** *Symptom:* every incident starts with "add a log
+  and redeploy". *Cause:* the service was shipped without the telemetry to debug
+  it. *Fix:* make golden-signal instrumentation part of the service template /
+  definition of done.
+- **Unbounded log growth.** *Symptom:* logging cost outpaces traffic growth.
+  *Cause:* always-on verbose/info logging on the hot path. *Fix:* gate by level,
+  sample successes, keep all errors; review the noisiest emitters quarterly.
+- **Telemetry without correlation.** *Symptom:* you have metrics, logs and traces
+  but can't connect them during an incident. *Cause:* no propagated trace/request
+  ID. *Fix:* inject and propagate a correlation ID across all hops and stamp it on
+  every signal.
+- **Instrumentation drift across services.** *Symptom:* every team's dashboard
+  reads differently; on-call relearns each one. *Cause:* no shared naming/label
+  convention. *Fix:* a small instrumentation standard (signal names, labels,
+  units) shared via libraries or templates.
+
+## Signals & metrics
+
+- **Golden-signal coverage** — fraction of services emitting rate, errors,
+  duration and saturation. *Healthy:* ~100% of production services; *bad:* blind
+  spots discovered only mid-incident.
+- **Metric cardinality per service and total** — distinct time-series count.
+  *Healthy:* bounded and stable; *bad:* runaway growth or a deploy-triggered
+  step change.
+- **Telemetry cost vs traffic** — observability spend indexed against request
+  volume. *Healthy:* roughly proportional; *bad:* cost growing faster than
+  traffic (usually logs).
+- **Time-to-instrument a new question** — how often an incident needs new
+  telemetry added before it can be debugged. *Healthy:* rare; *bad:* most
+  incidents start by adding instrumentation.
+- **Correlation coverage** — fraction of requests pivotable across all three
+  signal types via a shared ID.
+
+Avoid gaming: don't cut telemetry cost by dropping error logs or disabling trace
+error-capture to hit a budget — that saves money by removing exactly the data
+you'll need at 3am. Cut cost from successful-path verbosity, not from failures.
+
+## Related practices
+
+- **Metrics, logs & traces** — instrumentation is how you produce all three; the
+  signal-choice rules there drive what you emit.
+- **The four golden signals** — the highest-value things to instrument first.
+- **Dashboards & visualization** — instrumentation is upstream of every dashboard;
+  bad signals make good dashboards impossible.
+- **Cost & efficiency** (capacity cluster) — telemetry is a real cost centre that
+  instrumentation choices directly drive.
+- **Choosing good SLIs** (reliability cluster) — SLIs depend on the telemetry
+  this practice produces.

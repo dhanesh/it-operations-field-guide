@@ -1,0 +1,157 @@
+---
+title: Error control & remediation
+description: Decide how to drive a known error to a permanent, verified fix — prioritising a backlog you'll never fully clear, choosing fix versus accept-the-risk, routing the change safely, and proving the cause is actually gone.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Error control is the back half of problem management: taking a known error — a
+problem with an understood cause and an interim workaround — and driving it to a
+permanent outcome. That outcome is either **remediation** (a change that removes
+the cause for good) or an explicit, recorded **acceptance** of the risk when the
+cure costs more than the disease. It is the step where problem management actually
+pays off, because RCA that never leads to a fix or a conscious accept decision is
+just well-documented firefighting.
+
+The defining reality of error control is that the backlog is never empty. There
+are always more known errors than capacity to fix them, so the discipline is
+fundamentally about *prioritisation and follow-through*: choosing which causes to
+spend scarce change capacity on, getting the fix delivered safely, and — the part
+teams skip — proving afterward that the cause is genuinely gone rather than
+assuming a shipped fix worked.
+
+## When to use it
+
+- **A known error exists with a frequently-applied or risky workaround** — the
+  recurring cost or risk justifies spending change capacity to eliminate the cause.
+- **Recurrence × impact is high** — the problem hurts often, hurts hard, or both;
+  these are the backlog items that earn remediation first.
+- **A workaround is unsustainable** — manual, fragile, or carrying its own risk
+  (data drift, masking a worse failure). The workaround buying time is itself a
+  reason to fix the cause soon.
+- **An accept-the-risk decision is due for review** — previously-tolerated risks
+  whose frequency or impact has since grown need re-deciding.
+
+## When NOT to use it
+
+- **Don't remediate when accepting the risk is genuinely cheaper.** Some causes
+  cost more to eliminate than to tolerate — a rare, low-impact problem with a
+  cheap workaround. The correct error-control outcome there is a *recorded,
+  owned, dated accept decision*, not a fix. Pretending every known error must be
+  fixed wastes capacity that higher-value problems need.
+- **Don't ship a remediation that hasn't been through change control.** A fix is a
+  change; an unreviewed "fix" deployed straight to production to kill a problem is
+  how you cause the next incident. Route it through change enablement.
+- **Don't remediate before RCA has validated the cause.** Fixing a guessed cause
+  produces motion without effect — the symptom recurs and you've spent capacity
+  for nothing. Error control acts on *validated* causes only.
+- **Don't close on "fix deployed."** Deployment is not verification. Closing a
+  problem before confirming the recurrence actually stopped is the most common way
+  problems re-open as "new" incidents weeks later.
+
+## How it works
+
+1. **Prioritise the backlog.** Score open known errors by **recurrence ×
+   impact**, weighted by workaround cost and risk. This is the core triage: with
+   more causes than capacity, the score decides what gets remediated now, later,
+   or accepted.
+2. **Decide fix vs accept.** For each prioritised item, choose remediation or a
+   formal accept-the-risk decision. Acceptance is a legitimate outcome — but it
+   must be explicit, owned, dated, and revisitable, never a silent default.
+3. **Design the remediation.** Specify the change that removes the cause. Tie it
+   back to the validated RCA finding so you're fixing the leverage point, not the
+   symptom.
+4. **Route through change enablement.** Assess risk, get the right authorisation,
+   schedule it, and prepare a back-out plan — a remediation is a change like any
+   other and carries its own risk of going wrong (see
+   [change enablement](/change-enablement/)).
+5. **Deploy.** Ship the fix through the normal release path.
+6. **Verify the cause is gone.** This is the step that distinguishes real error
+   control from hopeful error control. Confirm by *observing the recurrence rate
+   fall to zero over a watch window* — not by the fix building cleanly. Where you
+   can, reproduce the original failure conditions and confirm they no longer
+   trigger it.
+7. **Retire the known error and remove the workaround.** Once verified, close the
+   problem, retire the known-error record, and remove the now-unnecessary
+   workaround so it doesn't linger as dead operating procedure.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Fix the cause or accept the risk? | Fix when recurrence × impact is high | Cost to eliminate clearly exceeds cost to tolerate → explicit, dated accept |
+| Which known error to remediate first? | Highest recurrence × impact, weighted by workaround cost/risk | A lower-scored item is a cheap, high-leverage quick win → take it |
+| Ship the fix directly or via change control? | Always via change control | Never bypass — even an "obvious" fix is a change with risk |
+| Close on deploy or on verified recurrence drop? | On verified recurrence drop over a watch window | Never close on deploy alone |
+| Re-open an accepted risk? | Leave accepted if frequency/impact unchanged | Frequency or impact has grown → re-decide |
+
+Default stance: **prioritise ruthlessly by recurrence × impact, treat
+accept-the-risk as a first-class outcome rather than a failure, and refuse to
+close anything on "fix deployed" alone.** The two failures that bracket good error
+control are *fixing everything* (burning capacity on trivial causes that should
+have been accepted) and *fixing nothing* (RCA documents pile up, no change is ever
+funded). The middle path is an explicitly prioritised backlog where every item has
+a decision — fix, accept, or wait — and none are silently ignored.
+
+## Common failure modes
+
+- **Problems never closed.** *Symptom:* a large backlog of open problems, none
+  moving toward resolution. *Cause:* RCA isn't connected to funded remediation;
+  there's no owner or capacity for the fix. *Fix:* allocate change capacity to
+  remediation explicitly, assign each prioritised known error an owner, and track
+  closure rate — an open problem with no path forward is a managed risk, not a
+  filed-and-forgotten one.
+- **Fix-and-forget.** *Symptom:* a problem is closed when the fix deploys, then
+  the same incident returns weeks later as a "new" one. *Cause:* closure on
+  deployment, with no verification. *Fix:* close only after observing the
+  recurrence rate stay at zero through a watch window.
+- **Over-remediation.** *Symptom:* scarce change capacity spent eliminating rare,
+  trivial causes while high-frequency problems wait. *Cause:* a culture that every
+  problem must be fixed, with no accept-the-risk option. *Fix:* make acceptance a
+  first-class, recorded outcome; prioritise strictly by recurrence × impact.
+- **Silent acceptance.** *Symptom:* a problem just... stops being worked, with no
+  decision recorded. *Cause:* an implicit "we'll live with it" that nobody owns or
+  revisits. *Fix:* require accept decisions to be explicit, dated, owned, and
+  scheduled for review — an undocumented accept is indistinguishable from neglect.
+- **Bypassed change control.** *Symptom:* a remediation aimed at killing one
+  problem causes a fresh incident. *Cause:* the fix skipped risk assessment and
+  back-out planning. *Fix:* route every remediation through change enablement, no
+  exceptions for "small" fixes.
+
+## Signals & metrics
+
+- **Problem closure rate / backlog burn-down** — known errors permanently resolved
+  per period versus opened. *Good:* backlog stable or shrinking with high-priority
+  items moving; *bad:* monotonic growth means remediation isn't funded.
+- **Repeat-incident rate** — the ultimate outcome metric: if error control works,
+  the share of incidents that are recurrences falls over time. *Bad:* a flat or
+  rising rate despite "closed" problems points straight at fix-and-forget.
+- **Recurrence-after-fix rate** — problems whose symptom returns after remediation
+  shipped. *Good:* near zero; *bad:* high means fixes are wrong or verification is
+  skipped.
+- **Mean age of open known errors** — how long causes sit unremediated. *Good:*
+  high-priority ones are young; *bad:* an aging high-priority backlog signals a
+  capacity or prioritisation failure.
+- **Accept-decision review compliance** — share of accepted risks reviewed on
+  schedule. *Bad:* low compliance means "accepted" has quietly become "ignored."
+
+Avoid gaming: don't flatter the closure rate by closing problems on deployment
+without verification — that just relocates the cost into the repeat-incident and
+recurrence-after-fix rates. Read closure rate alongside repeat-incident rate; only
+both moving the right way means error control is real.
+
+## Related practices
+
+- [Known errors & workarounds](/problem-management/known-errors/) — the upstream
+  records that error control consumes and ultimately retires.
+- [Root cause analysis](/problem-management/root-cause-analysis/) — supplies the
+  validated cause every remediation must target.
+- [Change enablement](/change-enablement/) — the mandatory route for delivering a
+  remediation safely, with risk assessment and back-out.
+- [Release & deployment management](/release-deployment-management/) — the pipeline
+  the fix actually ships through.
+- [Incident management](/incident-management/) — whose recurrence rate is the truest
+  measure of whether error control is removing causes.

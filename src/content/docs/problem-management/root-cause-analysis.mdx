@@ -1,0 +1,172 @@
+---
+title: Root cause analysis
+description: Decide how deep to dig and which technique to reach for when getting from a symptom to a cause you can actually remove — five-whys, fishbone, or fault tree — without sliding into theatre or stopping one cause short.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Root cause analysis (RCA) is the structured work of getting from an observed
+symptom to the underlying condition whose removal stops the symptom recurring.
+"Root" is a useful word and a dangerous one: most non-trivial failures have not
+one cause but a chain or a web of contributing conditions, and the goal is to
+find the cause (or causes) you can actually act on — the leverage point — not to
+crown a single villain. RCA is what turns "the service went down again" into
+"the connection pool exhausts under retry storms because retries have no
+backoff," which is a thing you can fix.
+
+RCA is the core skill of problem management. Everything downstream — known-error
+records, remediation, verifying a fix worked — depends on having correctly
+identified what to act on. Done well it ends recurrence; done as theatre it
+produces a tidy document and changes nothing.
+
+## When to use it
+
+- **After a recurrence** — the same symptom has happened more than once, which is
+  strong evidence of a stable underlying cause worth finding.
+- **After a major or high-cost incident** — even a first occurrence justifies RCA
+  when one more would be expensive.
+- **When an incident was restored by a workaround** — service is back but the
+  cause is unknown by definition; RCA is how you convert the workaround into a
+  permanent fix.
+- **When proactive trend analysis flags a degrading signal** — get ahead of the
+  cause before it crosses the incident threshold.
+
+Match the *depth* to the stakes: a five-minute five-whys for a low-impact
+recurrence, a full fault-tree for a safety- or money-critical failure.
+
+## When NOT to use it
+
+- **Not during the live incident.** RCA is a restoration-killer mid-outage; the
+  job during an incident is to restore service, not to understand it. Capture a
+  timeline and hand off to RCA afterwards. The one exception: when a *restore
+  action is irreversible* and you must understand impact before acting.
+- **Not on a one-off with an obvious, non-recurring cause.** If the cause is
+  already plainly understood and remediated by the incident fix, a formal RCA is
+  ceremony. RCA earns its cost on recurrence and high impact.
+- **Not as a way to assign blame.** RCA that terminates at "operator error"
+  almost always stopped one why too early — the real cause is the system that let
+  a single human action cause the failure. If your analysis ends at a person, keep
+  going.
+- **Not when the data to support it doesn't exist.** RCA on a poorly logged
+  incident with no timeline and no telemetry produces confident fiction. If you
+  can't reconstruct what happened, the finding is to fix the observability gap.
+
+## How it works
+
+The general flow, technique-independent:
+
+1. **Define the problem precisely.** State the symptom, scope, frequency, and
+   impact in concrete terms. A vague problem statement guarantees a vague cause.
+2. **Gather evidence.** Timelines, logs, metrics, traces, change records, the
+   incident record. RCA is evidence-driven; assertions without data are guesses.
+3. **Analyse** with a technique suited to the failure (below).
+4. **Identify actionable cause(s).** A cause is "root enough" when acting on it
+   would prevent recurrence and you have the means to act. Stop there — not at the
+   first plausible answer, not at the philosophical origin of all things.
+5. **Validate.** Where possible, confirm the cause by reproducing the failure,
+   correlating with the evidence, or reasoning that removing it would have
+   prevented each observed occurrence.
+6. **Hand off** to a known-error record and remediation.
+
+The three techniques to reach for, in your own words:
+
+- **Five-whys.** Start at the symptom and ask "why?" repeatedly, each answer
+  becoming the next question, until you reach a cause you can act on. Fast and
+  cheap; best for fairly linear cause chains. Its weakness is tunnel vision — it
+  follows a single thread and can miss parallel contributing causes, and "five" is
+  a rule of thumb, not a target (stop at the actionable cause, whether that's
+  three whys or seven).
+- **Fishbone (cause-and-effect) analysis.** Put the effect at the head and branch
+  out the candidate cause *categories* — people, process, technology, environment,
+  inputs, measurement — brainstorming contributing factors under each. Best when
+  the cause is genuinely multi-factor or unknown and you want breadth before depth,
+  so you don't latch onto the first thread. Its weakness is that it enumerates
+  *candidates* without proving which actually fired — it's a structuring tool, not
+  a verdict.
+- **Fault-tree analysis.** Start from the top-level failure and decompose it
+  downward through logic gates (this failure happened because A *and* B, or because
+  C *or* D), building a tree of the combinations of conditions that produce it.
+  Best for complex, high-stakes failures where several conditions must coincide and
+  you need to reason about combinations rigorously. Its weakness is cost — it is the
+  heaviest technique and overkill for routine problems.
+
+## Decision guidance
+
+| Situation | Reach for | Why |
+| --- | --- | --- |
+| Simple, fairly linear recurrence | Five-whys | Fast, cheap, enough for a single causal thread |
+| Cause unknown or clearly multi-factor | Fishbone | Forces breadth across categories before you commit |
+| High-stakes failure needing combinations of conditions | Fault tree | Rigorous about "A and B" vs "C or D" logic |
+| You suspect a single human action "caused" it | Five-whys, but keep going past the person | The system that allowed it is the real cause |
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| How deep to go? | To the first cause you can both act on *and* afford to remove | Stakes are high → push past the cheap fix to the systemic cause |
+| One cause or several? | Assume several until evidence says otherwise | A linear chain is clearly supported by the data |
+| Accept current finding or dig further? | Stop when acting prevents recurrence | The finding is a person, or the cause can't yet be validated |
+
+Default stance: **pick the lightest technique that fits the failure's shape and
+stakes, and judge "root enough" by actionability, not philosophy.** The two
+opposite failures are stopping too early (blaming the operator, fixing the
+symptom) and digging forever (chasing causes you can never remove). The discipline
+is to stop at the leverage point — the cause whose removal you can actually fund
+and that would have prevented the occurrences you have evidence for.
+
+## Common failure modes
+
+- **RCA theatre.** *Symptom:* a polished analysis document exists for every
+  problem, yet recurrence rates don't move. *Cause:* RCA is run to satisfy a
+  process, not to drive a fix; findings have no path to remediation. *Fix:* judge
+  RCA by outcomes (did recurrence stop?), not by document completion; require
+  every RCA to produce an owned remediation action or an explicit accept-the-risk
+  decision.
+- **Stopping at the operator.** *Symptom:* the cause is recorded as "human error"
+  and the fix is "be more careful." *Cause:* the analysis halted at the last human
+  in the chain. *Fix:* treat "error" as a starting point — ask what made the error
+  possible and easy, and fix that system.
+- **Single-thread tunnel vision.** *Symptom:* a five-whys named one cause, it was
+  fixed, the incident still recurs. *Cause:* a multi-factor failure was forced into
+  a linear technique. *Fix:* switch to fishbone or fault tree when the failure
+  resists a single clean chain.
+- **Confident fiction.** *Symptom:* a clean root cause asserted with no supporting
+  evidence. *Cause:* analysis ran ahead of the data. *Fix:* require each causal
+  claim to be backed by a log, metric, or timeline entry; where it can't be, the
+  finding is the observability gap.
+- **The everlasting investigation.** *Symptom:* a problem stays open for months
+  while analysis continues. *Cause:* "root cause" treated as a perfectable ideal.
+  *Fix:* time-box analysis by priority; ship the best actionable fix and reopen if
+  recurrence proves it incomplete.
+
+## Signals & metrics
+
+- **Mean time to RCA** — elapsed time from problem raised to validated cause
+  identified. *Good:* short and proportionate to priority; *bad:* a long tail of
+  problems stuck in analysis. Watch it *per priority band*, not blended.
+- **Recurrence-after-fix rate** — share of problems where the symptom returns
+  after the RCA's fix shipped. The truest quality signal for RCA: a high rate means
+  causes are being misidentified or under-fixed.
+- **Share of RCAs producing an owned action** — RCAs that result in a funded
+  remediation or an explicit accept decision, versus those that just produce a
+  document. *Bad:* a low share is the fingerprint of theatre.
+- **"Human error" termination rate** — fraction of RCAs whose stated cause is an
+  operator action. *Bad:* a high rate means analyses are stopping one why short.
+
+Avoid gaming: don't optimise mean-time-to-RCA by rushing to a shallow cause —
+that just moves the cost into the recurrence-after-fix rate. The two metrics are a
+matched pair; read them together.
+
+## Related practices
+
+- [Incident management](/incident-management/) — the upstream practice that hands
+  off to RCA *after* restoration, never during.
+- [Known errors & workarounds](/problem-management/known-errors/) — where a
+  validated cause is recorded so recurrences are cheap.
+- [Error control & remediation](/problem-management/error-control/) — the
+  downstream home of the fix the RCA identifies.
+- [Postmortems](/postmortems/) — the SRE-side practice for learning from incidents,
+  sharing RCA's evidence-driven, blameless spirit.
+- [Monitoring & observability](/monitoring-observability/) — supplies the evidence
+  RCA runs on; gaps here cap how good your analysis can be.

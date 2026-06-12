@@ -1,0 +1,160 @@
+---
+title: Ways of working
+description: Decide how operational work actually flows between teams — the interfaces, rituals, and authority boundaries that make a chosen ownership model function day to day, or quietly strangle it.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Ways of working are the concrete interfaces, rituals, and authority rules that
+turn a topology on paper into a function that runs. A topology says *who owns
+what*; ways of working say *how the work moves between them* — how a team asks
+another for something, how on-call and change and improvement actually happen
+each week, who can decide what without asking, and how the service-management
+discipline (tickets, change records, request flows) meshes with reliability
+engineering (on-call, automation, error budgets). The outcome of getting this
+right is flow: work moves to where it can be done with minimal queuing,
+hand-wringing, and meetings. The outcome of getting it wrong is an org chart
+that looks sensible and a daily reality of blocked work, endless escalations, and
+rituals nobody finds useful.
+
+## When to use it
+
+Design ways of working deliberately when:
+
+- **You've set or changed a topology** — the interfaces are the other half of the
+  decision; ownership without defined interfaces just relocates the confusion.
+- **Work keeps stalling at team boundaries.** Tickets bouncing between groups,
+  changes waiting weeks for an approval no one owns, "who do I even ask?" being a
+  common question.
+- **Two operating cultures are colliding.** A service-management side built on
+  tickets and approvals meeting a reliability side built on automation and error
+  budgets, with no agreed translation between them.
+- **Rituals have multiplied without pruning.** Standups, reviews, and ceremonies
+  accreting until the calendar is full and the work isn't moving.
+- **Authority is ambiguous under pressure.** Incidents or urgent changes stalling
+  because no one is sure who's allowed to decide.
+
+## When NOT to use it
+
+- **Don't over-engineer interfaces for a team that fits in one room.** A
+  small, co-located group coordinates by talking. Formal request queues, RACI
+  matrices, and ceremony for five people is overhead that slows them down and
+  signals distrust.
+- **Don't add a ritual to fix a problem a conversation would solve.** A recurring
+  meeting is an expensive, permanent answer to what may be a one-off
+  misalignment. Try the cheap fix first.
+- **Don't formalise an interface you'll route around anyway.** A heavyweight
+  request process people bypass under deadline is worse than none — it trains the
+  org that the official path is theatre.
+- **Don't impose uniform ways of working across teams with genuinely different
+  needs.** A platform team and a product team have different rhythms; forcing one
+  cadence on both optimises neither.
+
+## How it works
+
+The components of a working operating model, assembled:
+
+1. **Define team interfaces as contracts.** For each team, make explicit how
+   others consume what it provides: a request channel, a clear "definition of
+   ready" for incoming work, expected response/turnaround, and an escalation path.
+   Treat internal services like products with documented interfaces.
+2. **Place authority with the accountable.** Spell out what each role can decide
+   alone versus what needs sign-off. The default should be that the person on the
+   hook can act; approvals are reserved for genuinely high-risk, irreversible
+   moves (see [change enablement](/change-enablement/) for change authority).
+3. **Bridge the two vocabularies.** Map the service-management artifacts (tickets,
+   change records, request items) onto the reliability artifacts (alerts,
+   on-call, error budgets) so a single event isn't tracked twice in two languages.
+   The [service ops ↔ SRE bridge](/service-ops-sre-bridge/) cluster is the
+   translation layer.
+4. **Keep a lean ritual set, each with a purpose.** A small standing rhythm —
+   typically an operational review, an on-call handoff, an incident review cadence,
+   and an improvement check-in — where every ritual has a named output. Kill any
+   ritual that can't say what decision it produces.
+5. **Make handoffs explicit.** On-call handoffs, shift changes, and cross-team
+   handovers each need a defined ritual and artifact so context doesn't evaporate
+   at the boundary.
+6. **Review the interfaces themselves.** Periodically ask which interfaces are
+   creating queues or friction and adjust — the operating model is a product that
+   needs maintenance, not a one-time settlement.
+
+## Decision guidance
+
+The core decision is *how much formality each interface needs* — enough to make
+work flow predictably, not so much that it ossifies.
+
+| Signal | Lean / informal | Formal / contracted |
+| --- | --- | --- |
+| Team size & proximity | Small, co-located | Large, distributed |
+| Request volume across the boundary | Occasional | High, steady |
+| Risk of the work crossing it | Low, reversible | High, irreversible |
+| Frequency of "who do I ask?" confusion | Rare | Common |
+| Audit / compliance requirement | None | Required |
+
+Default stance: **make authority sit with accountability, keep interfaces as
+lightweight as the volume and risk allow, and add formality only where the
+absence of it is demonstrably causing queues or mistakes.** Lightweight wins by
+default because every layer of process is a tax on flow and a place for work to
+queue. The stance flips toward formality when volume is high (informal
+coordination doesn't scale), when the work is high-risk or irreversible (an
+approval gate earns its cost), or when regulation demands an auditable trail.
+Resist the urge to standardise rhythms across teams that genuinely differ —
+consistency is a means to flow, not an end in itself.
+
+## Common failure modes
+
+- **Approval theatre.** *Symptom:* changes wait days for sign-offs that are always
+  granted and catch nothing. *Cause:* an approval gate added for control that
+  reviews nothing real. *Fix:* convert low-risk changes to standard/pre-approved
+  flows; reserve human approval for changes where a reviewer can actually catch
+  something.
+- **Ritual sprawl.** *Symptom:* the calendar is full of meetings and the work
+  still doesn't move. *Cause:* ceremonies added over time, none ever removed.
+  *Fix:* require every standing meeting to name its output; cancel any that can't.
+- **Authority vacuum under pressure.** *Symptom:* incidents and urgent changes
+  stall while people hunt for who's allowed to decide. *Cause:* decision rights
+  were never made explicit. *Fix:* pre-assign decision authority (incident
+  commander, change owner) so the answer is known before the pressure hits.
+- **Two-system double-entry.** *Symptom:* the same incident lives as a ticket in
+  one system and an alert/on-call event in another, tracked twice and reconciled
+  never. *Cause:* the service-management and reliability worlds were never
+  bridged. *Fix:* define one source of truth per event type and a mapping between
+  the vocabularies.
+- **Routed-around process.** *Symptom:* there's an official request path and
+  everyone uses a back channel instead. *Cause:* the official path is too heavy
+  for the work. *Fix:* lighten it until the official path is the easiest path;
+  process people bypass is process that doesn't exist.
+
+## Signals & metrics
+
+Measure flow and clarity, not activity:
+
+- **Lead time across boundaries** — how long work waits at each team interface.
+  *Good:* short, predictable queues. *Bad:* work aging at handoffs (a flow
+  metric; see also deployment lead time in
+  [metrics & maturity](/operating-model-culture/metrics-and-maturity/)).
+- **Escalation rate for decisions** — how often routine work has to escalate to
+  find someone with authority. *Good:* rare. *Bad:* constant, a sign authority is
+  misplaced or undefined.
+- **Approval cycle time and pass-through rate** — if approvals are slow *and*
+  approve nearly everything, the gate is pure cost. Tighten or remove it.
+- **Ritual usefulness** — periodically ask attendees which standing meetings
+  produce a decision they value. Low-value rituals are flow tax.
+- **Handoff defect rate** — incidents or work items where context was lost at a
+  shift change or team handover. Rising values mean the handoff ritual is weak.
+
+Avoid gaming: don't measure ways of working by *number of processes documented*
+or *meetings held* — both reward activity over flow. A team can have a thick
+process binder and a frozen pipeline. Measure whether work moves and whether
+people know who decides.
+
+## Related practices
+
+- **Team topologies & ownership** — ways of working are the interfaces that make a
+  chosen topology actually function; design them together.
+- **Change enablement vs release engineering** ([service ops ↔ SRE bridge](/service-ops-sre-bridge/)) — the change/approval interface is where the two operating cultures most often collide.
+- **On-call & incident response** ([on-call & incident response](/oncall-incident-response/)) — handoffs and incident-command authority are ways-of-working in their sharpest form.
+- **Continual improvement** — the operating model is itself a product that the improvement loop should keep refining.

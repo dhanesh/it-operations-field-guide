@@ -1,0 +1,161 @@
+---
+title: Trend & pattern analysis
+description: Decide which recurrences and clusters in your incident data justify raising a problem — reading frequency, correlation, and weak signals to find latent causes before they become major incidents, without drowning in spurious patterns.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Trend and pattern analysis is the practice of mining incident and telemetry data
+for the recurrences, clusters, and slow-moving signals that point to an
+underlying cause worth removing. It is the engine that feeds proactive problem
+management: instead of waiting for the same outage to hurt three times, you read
+the data and raise the problem on the strength of the pattern. It also serves
+reactive work, by detecting that several incidents which looked independent
+actually share a signature.
+
+The job is to separate *signal* (a real recurring cause) from *noise* (incidents
+that happen to look similar but share no cause). Done well, it converts a stream
+of individual tickets into a ranked list of candidate problems — "these five
+incidents this month all trace to the same dependency; that's one problem, not
+five." Done badly, it generates spurious correlations that send analysts chasing
+patterns that aren't there, or — more commonly — it doesn't happen at all,
+because nobody owns looking at the data in aggregate.
+
+## When to use it
+
+- **On a regular cadence** — trend analysis is most valuable as a scheduled,
+  recurring review, not a one-off. The whole point is catching slow-building
+  causes before they cross a threshold.
+- **When incident volume is high enough to hide patterns** — past a certain ticket
+  rate, recurrences are invisible at the individual level and only emerge in
+  aggregate.
+- **After a major incident** — check whether its signature appeared as smaller,
+  ignored incidents or near-misses beforehand; that history often reveals the
+  real scope of the problem.
+- **When an error budget or reliability metric is degrading steadily** — a trend
+  in the aggregate is exactly the kind of weak signal this practice exists to act
+  on before it becomes an outage.
+
+## When NOT to use it
+
+- **Not on unreliable data.** Trend analysis is only as good as the records it
+  reads. If incidents are inconsistently categorised, mis-tagged, or missing
+  timestamps, the "trends" are artifacts of bad data. Fix categorisation and data
+  quality first; otherwise you'll raise problems for patterns that don't exist.
+- **Not as a substitute for raising the obvious.** If a problem is already plainly
+  recurring and painful, you don't need a statistical study to justify acting —
+  raise it. Trend analysis earns its keep on the *non-obvious* patterns, not as a
+  gate in front of obvious ones.
+- **Don't over-fit small numbers.** Two incidents that share a tag are not yet a
+  trend. Reading causation into tiny samples produces spurious problems and erodes
+  trust in the practice. Demand enough recurrence before committing analysis
+  capacity.
+- **Don't analyse in a vacuum.** A pattern in the data without a plausible causal
+  mechanism is a coincidence until proven otherwise. Pair every candidate pattern
+  with a hypothesis you can test, not just a correlation.
+
+## How it works
+
+1. **Aggregate the data.** Pull incident records, near-misses, and relevant
+   telemetry into one view. The unit of analysis is the population of incidents,
+   not the single ticket.
+2. **Group by signature.** Cluster incidents by shared attributes — affected
+   service or component, error type, time-of-day, preceding change, upstream
+   dependency, customer segment. Consistent categorisation upstream is what makes
+   this possible; this is where bad data bites.
+3. **Look for the patterns that matter:**
+   - **Frequency / recurrence** — the same symptom repeating, the clearest
+     trigger for a problem.
+   - **Correlation** — incidents clustering around a component, a deploy window, a
+     dependency, or a time pattern (every Monday 9am, every month-end batch).
+   - **Trend over time** — a failure rate rising gradually, a latency creeping up,
+     a queue growing — the slow burns that become major incidents.
+   - **Near-misses** — events that almost became incidents; free intelligence
+     about latent causes, and usually under-reviewed.
+4. **Form a hypothesis.** For each candidate pattern, state the plausible
+   underlying cause. A pattern without a mechanism is a coincidence.
+5. **Rank candidates** by recurrence × impact and raise the strongest as problem
+   records, linking the contributing incidents.
+6. **Feed the loop.** Raised problems go to RCA; over time, falling recurrence on
+   previously-identified signatures confirms the upstream fixes worked, closing
+   the feedback loop.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Is this pattern worth a problem record? | Raise when recurrence × impact is high *and* a causal mechanism is plausible | A high-impact signature appears even at low frequency → raise on impact alone |
+| Trust the trend, or is it a data artifact? | Trust only if categorisation is reliable | Inconsistent tagging → fix data quality before acting on patterns |
+| Act on a small sample? | Wait for enough recurrence to rule out coincidence | A single occurrence is catastrophic-impact → treat as a candidate immediately |
+| Treat near-misses as seriously as incidents? | Yes — they are the cheapest early signal | Never down-weight them just because nobody got hurt this time |
+
+Default stance: **run trend analysis on a fixed cadence as a deliberate review,
+and gate problem-raising on recurrence × impact paired with a testable causal
+hypothesis.** The two failures are *not doing it* (so slow-burning causes ambush
+you as major incidents) and *over-fitting* (raising problems for every spurious
+correlation until the backlog is noise). The discipline that avoids both is
+demanding both a real pattern *and* a plausible mechanism before you commit
+analysis capacity — correlation suggests, mechanism justifies.
+
+## Common failure modes
+
+- **No aggregate view.** *Symptom:* the same cause causes incidents for months and
+  nobody connects them; each is handled in isolation. *Cause:* no one owns looking
+  at incidents in aggregate. *Fix:* schedule a recurring trend review with a named
+  owner; make "is this a recurrence?" a closure-time question on every incident.
+- **Pattern-blind major incidents.** *Symptom:* a major incident that, in
+  hindsight, the data clearly forecast. *Cause:* trends and near-misses weren't
+  reviewed. *Fix:* treat steadily degrading metrics and accumulating near-misses
+  as triggers, not background noise.
+- **Garbage-in trends.** *Symptom:* analysis surfaces "patterns" that turn out to
+  be categorisation quirks. *Cause:* inconsistent or sloppy incident tagging. *Fix:*
+  invest in consistent categorisation upstream; the value of trend analysis is
+  capped by the quality of the records it reads.
+- **Spurious-correlation chasing.** *Symptom:* analysts burn time investigating
+  patterns with no real cause. *Cause:* reading causation into coincidence and
+  small samples. *Fix:* require a plausible, testable mechanism for every candidate
+  before committing RCA effort.
+- **Analysis without action.** *Symptom:* trend reports are produced and filed,
+  problems never raised. *Cause:* analysis disconnected from the problem backlog.
+  *Fix:* every confirmed pattern produces a ranked, owned problem record — the
+  report is an input, not the output.
+
+## Signals & metrics
+
+- **Repeat-incident rate** — the share of incidents that are recurrences of a known
+  signature. Trend analysis exists to drive this down by catching recurrences
+  early; *bad:* high or rising.
+- **Proactively-detected problem share** — problems raised from trend analysis
+  before an incident threshold was crossed, versus reactively after the fact.
+  *Good:* a meaningful, protected fraction; *bad:* near zero means the practice
+  isn't really running.
+- **Lead time from first occurrence to problem raised** — how long a recurring
+  signature festers before it's recognised and acted on. *Good:* short; *bad:* a
+  long lag means patterns are being missed until they hurt.
+- **Near-miss capture rate** — how many near-misses are recorded and reviewed at
+  all. *Bad:* low capture means you're flying without your cheapest early signal.
+- **Spurious-problem rate** — problems raised from trends that RCA finds had no
+  real shared cause. *Bad:* high means you're over-fitting; demand stronger
+  patterns and mechanisms before raising.
+
+Avoid gaming: don't pump the proactively-detected share by raising weak
+speculative problems — that inflates the number while raising the spurious-problem
+rate and clogging the backlog. The honest read is proactive share *up* while
+repeat-incident rate falls and spurious-problem rate stays low.
+
+## Related practices
+
+- [Reactive vs proactive](/problem-management/reactive-vs-proactive/) — trend
+  analysis is the primary engine of the proactive path.
+- [Root cause analysis](/problem-management/root-cause-analysis/) — the downstream
+  step the strongest candidate patterns feed into.
+- [Monitoring & observability](/monitoring-observability/) — the telemetry source
+  that makes trend and weak-signal detection possible.
+- [Incident management](/incident-management/) — supplies the incident population
+  that is the raw material for pattern detection.
+- [Configuration & asset management](/configuration-asset-management/) — the
+  component and dependency data that lets you group incidents by shared signature
+  accurately.

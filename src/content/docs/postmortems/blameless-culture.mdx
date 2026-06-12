@@ -1,0 +1,139 @@
+---
+title: Blameless culture
+description: Decide how to run reviews that surface the truth about a failure — keeping blame out of the room without letting "blameless" slide into "no accountability".
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Blameless culture is the operating norm that incident reviews focus on *how the
+system allowed a failure*, not *who to punish for it*. The core premise is that
+the people involved in an incident were, almost always, acting reasonably given
+the information and tools they had at the moment. So the productive question is
+never "who screwed up?" but "what about our systems, processes, and context made
+this the natural thing to do?" The payoff is honesty: when admitting a mistake
+does not end a career, people tell you what really happened, and you get an
+accurate model of the failure instead of a defensive fiction.
+
+Blameless does not mean consequence-free or standards-free. It means
+*separating learning from judgment*: the review exists to understand and improve,
+and is deliberately walled off from performance management.
+
+## When to use it
+
+Run reviews blamelessly when:
+
+- **You want accurate timelines.** Any incident where the truth depends on
+  people candidly reporting what they did and saw — which is nearly all of them.
+- **A human action is in the causal chain.** Someone ran the wrong command,
+  approved the bad change, misread the dashboard. This is exactly when blame is
+  tempting and exactly when it destroys learning.
+- **You are building or running a postmortem program at all.** Blamelessness is
+  the precondition; without it the rest is theatre.
+- **Repeat incidents suggest people are hiding near-misses.** A blame culture
+  drives near-misses underground; making reviews safe brings them back into
+  view, where they are cheap lessons instead of expensive outages.
+
+## When NOT to use it
+
+- **Don't use "blameless" as cover for genuine misconduct.** Blamelessness
+  assumes good-faith action. Deliberate sabotage, gross negligence, or knowingly
+  bypassing a safety control is a conduct matter, not a learning one — handle it
+  through the appropriate channel, separately. Conflating the two erodes trust in
+  both directions.
+- **Don't let blameless become accountability-free.** Systems still need owners,
+  and action items still need people on the hook to deliver them. "No blame for
+  the trigger" must not mean "no ownership of the fix."
+- **Don't perform blamelessness while signalling blame.** A review that says all
+  the right words but whose subtext is "we know whose fault this was" is worse
+  than honest blame — it teaches people the safety is fake.
+- **Don't apply the full ritual to trivial events.** A self-resolving blip with
+  no learning doesn't need a formal blameless review; it needs a one-line note.
+
+## How it works
+
+1. **Set the frame explicitly.** Open every review by stating the purpose:
+   understand and improve, not assign fault. Say it out loud each time; it resets
+   the room.
+2. **Use neutral, system-oriented language.** Replace "Priya deleted the table"
+   with "the deploy tooling allowed a destructive migration to run without a
+   confirmation step." Same fact, different question it provokes.
+3. **Assume reasonable action under local conditions.** For each human action,
+   ask what made it look correct *at the time* — what the dashboards showed, what
+   the runbook said, what pressure existed.
+4. **Wall off performance management.** Postmortem content is not evidence in
+   reviews or ratings. Make this an explicit, known policy, or candour evaporates.
+5. **Model it from the top.** Leaders publicly owning their own contributing
+   mistakes is the strongest possible signal that the safety is real.
+6. **Separate the conduct question, if any, into its own track.** On the rare
+   occasion misconduct is suspected, take it out of the postmortem and handle it
+   privately through the proper process.
+
+## Decision guidance
+
+The core decision is *how to frame each human action in the causal chain* so the
+review extracts a system fix rather than a scapegoat.
+
+| Situation | Blameful framing (avoid) | Blameless framing (use) |
+| --- | --- | --- |
+| Wrong command run | "X ran a destructive command" | "Tooling let a destructive command run with no guard or dry-run" |
+| Bad change approved | "Y rubber-stamped it" | "The approval step had no checklist that would have caught this" |
+| Alert missed | "On-call ignored the page" | "The alert was one of 40 that shift; signal was buried in noise" |
+| Slow response | "Team was too slow" | "The runbook was stale and the right owner wasn't paged" |
+
+Default stance: **frame every trigger as a property of the system, and reserve
+named individuals only for owning fixes going forward, never for owning the
+fault.** The reframe is not a euphemism — it is where the actionable fix lives,
+because you can change tooling and process but you cannot patch "be more
+careful." The stance flips only for clear, deliberate misconduct, which leaves
+the blameless track entirely and goes to a conduct process.
+
+## Common failure modes
+
+- **Performative blamelessness.** *Symptom:* the language is neutral but everyone
+  knows whose fault it "really" was; people stay guarded. *Cause:* the leadership
+  subtext contradicts the stated frame. *Fix:* leaders model owning their own
+  mistakes; enforce the no-performance-management wall visibly.
+- **Blame creep.** *Symptom:* reviews gradually drift from "what" to "who" as
+  pressure rises. *Cause:* an executive wants a throat to choke after a bad
+  outage. *Fix:* a facilitator who re-frames in real time and an explicit policy
+  that protects the review from that pressure.
+- **Accountability vacuum.** *Symptom:* "blameless" becomes an excuse — nobody
+  owns anything, action items have no driver. *Cause:* conflating no-blame-for-
+  trigger with no-ownership-of-fix. *Fix:* separate the two explicitly; every
+  action item still gets a named owner.
+- **The misconduct loophole.** *Symptom:* someone hides behind "but we're
+  blameless" after genuinely reckless behaviour. *Cause:* applying the good-faith
+  assumption where it doesn't hold. *Fix:* state up front that blamelessness
+  covers good-faith action, and route real misconduct elsewhere.
+
+## Signals & metrics
+
+- **Near-miss / self-reported-error rate** — *leading indicator of safety.* When
+  reviews are genuinely blameless, people *report more* small mistakes and
+  near-misses. *Good:* a healthy, rising stream of self-reported near-misses.
+  *Bad:* near-zero self-reports despite incidents — a sign people are hiding.
+- **Participation candour** — do the people closest to the incident speak freely,
+  or do they go quiet and defensive? Qualitative, but the facilitator can feel it.
+- **Review attendance and voluntariness** — do engineers show up willingly, or do
+  they dodge being named? Avoidance signals the safety is not believed.
+- **Repeat-from-hidden-cause rate** — incidents recurring from a factor someone
+  knew about but didn't surface. A blame culture's fingerprint.
+
+Avoid gaming: do not turn "number of postmortems with no individual named" into a
+target — it is trivially satisfied with euphemism while the real blame happens in
+the hallway. Measure whether people *report* mistakes, not whether documents
+*omit* names.
+
+## Related practices
+
+- **Writing a postmortem** — blamelessness is the precondition that makes the
+  written timeline honest.
+- **Contributing factors & systems thinking** — the natural product of asking
+  "what about the system?" instead of "who?".
+- **Incident management** (service-ops cluster) — the response phase whose facts
+  the blameless review reconstructs.
+- **On-call & incident response** (SRE cluster) — the people doing the responding
+  are the ones a blame culture would most damage.

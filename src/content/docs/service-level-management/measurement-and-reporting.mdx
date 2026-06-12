@@ -1,0 +1,140 @@
+---
+title: Measurement & reporting
+description: Measure service quality the way the customer actually experiences it, and report attainment honestly — so the dashboard and the customer's memory tell the same story.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A target is only as trustworthy as the measurement behind it. This topic is
+about *how* you measure attainment against an agreement and *how* you report it
+— choosing a vantage point that matches the customer's lived experience,
+defining precisely what counts as good and bad, and presenting the result
+without the spin that makes a green dashboard sit next to an angry customer. The
+goal is a number that survives the customer checking it: measured reality and
+customer perception pointing the same way.
+
+## When to use it
+
+Put deliberate measurement and reporting in place when:
+
+- **You have committed to a target** and now need to prove, periodically,
+  whether you met it.
+- **Customers dispute your numbers** — "your report says 99.9% but we were down
+  for an hour" usually means the vantage point or the definition is wrong.
+- **You're entering a service review cadence** that depends on credible
+  attainment data to drive decisions.
+- **A breach carries a penalty** and the measurement has to stand up to scrutiny,
+  possibly contractual or legal.
+- **Multiple teams or tools each report their own slice** and you need one
+  end-to-end, agreed figure rather than five contradictory ones.
+
+## When NOT to use it
+
+- **Don't build heavyweight reporting for a best-effort internal tool.** If no
+  agreement and no consequence ride on the number, a lightweight health check is
+  enough; formal attainment reporting is overhead.
+- **Don't measure from a vantage point you chose for convenience.** Server-side
+  success counts are easy to collect and routinely lie about what the customer
+  saw — don't adopt them just because they're available.
+- **Don't report a precision you can't justify.** Quoting "99.973%" off noisy or
+  sampled data is false confidence; round to what the measurement actually
+  supports.
+- **Don't add metrics nobody acts on.** A report packed with numbers that never
+  change a decision trains everyone to ignore it, including the ones that matter.
+
+## How it works
+
+1. **Pick the vantage point that matches the promise.** Measure as close to the
+   customer's experience as you can — synthetic checks from the customer's
+   region, real-user telemetry, or client-side success signals — rather than from
+   deep inside your own infrastructure where failures hide.
+2. **Define good and bad precisely.** State exactly what counts as a success and
+   a failure: which status codes, which latency threshold, which endpoints, what
+   happens during partial degradation. Ambiguity here is where disputes are born.
+3. **Fix the window and the exclusions.** Agree the measurement window (rolling
+   or calendar), and *transparently* state any exclusions (planned maintenance)
+   with bounds — exclusions are where honest reports quietly turn dishonest.
+4. **Reconcile the sources.** If several tools measure pieces of the journey,
+   define one end-to-end figure and how the pieces combine, so there's a single
+   authoritative number.
+5. **Compute attainment.** Express the result as attainment against target over
+   the window, with the raw good/total counts available for audit.
+6. **Report with context, not just colour.** Pair the headline number with
+   trend, the incidents that drove it, the customer-perceived view alongside the
+   measured one, and what's being done about any gap. A bare green light is not a
+   report.
+
+## Decision guidance
+
+The central choice is **where you measure from**, because it determines whether
+your number matches the customer's memory:
+
+| Vantage point | Pros | Cons | Use when |
+| --- | --- | --- | --- |
+| Server-side (app/infra logs) | Cheap, always available, fine-grained | Misses client/network failures; flatters you | Diagnostics only — not the attainment figure |
+| Synthetic / probes | Customer-region, consistent, catches full-stack outages | Doesn't reflect real traffic mix or real users | Availability targets, baseline coverage |
+| Real-user monitoring | Closest to actual experience, real traffic | Noisier, needs client instrumentation | The headline customer-facing number |
+| Composite (RUM + synthetic) | Real experience plus consistent coverage | More to build and reconcile | Mature, high-stakes external SLAs |
+
+Default stance: **measure the attainment figure from as close to the customer as
+you can afford — real-user data backed by synthetic probes — and reserve
+server-side counts for diagnosis, never for the headline number.** Report the
+measured figure *and* a customer-perceived view side by side; when they diverge,
+treat the gap itself as the finding, not as noise to smooth away. The stance
+flips toward heavier composite measurement as the stakes and penalty exposure
+rise, and toward lightweight synthetic-only when the service is internal and
+nobody's paying on the result.
+
+## Common failure modes
+
+- **Watermelon metrics.** *Symptom:* the report is green on the outside while
+  customers are unhappy on the inside. *Cause:* the measurement aggregates away
+  real pain — an outage during one customer's peak hour vanishes in a monthly
+  average. *Fix:* measure from the customer's vantage point, report the
+  worst-affected segment alongside the average, and surface the perception gap.
+- **Inside-out measurement.** *Symptom:* dashboard says up, customer says down.
+  *Cause:* measured from inside infrastructure that was healthy while the network
+  path to the customer was not. *Fix:* move the probe to the customer's edge.
+- **Exclusion laundering.** *Symptom:* attainment is always met no matter what
+  broke. *Cause:* an ever-growing list of "doesn't count" carve-outs. *Fix:* cap
+  and publish exclusions; if maintenance is excluded, bound and disclose it.
+- **Aggregation hiding.** *Symptom:* a severe short outage disappears in the
+  monthly number. *Cause:* averaging over a long window dilutes acute pain.
+  *Fix:* report tail and worst-window figures, not just the mean.
+- **Report nobody reads.** *Symptom:* a monthly PDF that lands and is ignored.
+  *Cause:* numbers with no narrative, trend, or action. *Fix:* lead with what
+  changed, why, and what's being done — context over colour.
+
+## Signals & metrics
+
+- **SLA attainment %** — the headline: measured indicator vs target over the
+  window. The number the whole report exists to produce.
+- **Customer-perceived vs measured availability** — the gap between what users
+  report experiencing and what the dashboard records. *Good:* small and stable;
+  *bad:* wide or growing — a sign the vantage point is wrong.
+- **Reporting accuracy** — how often a reported figure later has to be corrected
+  after a dispute or audit. Frequent corrections mean the measurement or
+  definitions are shaky.
+- **Worst-segment / worst-window attainment** — the figure for the most-affected
+  customer or busiest hour, alongside the average, to catch watermelon hiding.
+- **Exclusion share** — proportion of the window or events excluded from the
+  count. Creeping upward is a red flag the number is being defined into health.
+
+Avoid gaming: don't pick the vantage point or window that flatters you, don't
+let exclusions grow unbounded, and never report a precision the data can't bear.
+
+## Related practices
+
+- **Defining service targets** — measurement and the target must be designed
+  together; the definition of "good" lives in both.
+- **Breach handling & penalties** — the measurement is what determines whether a
+  breach occurred and what consequence triggers.
+- **Service reviews & improvement** — reports feed the review; the review acts on
+  what the reports reveal.
+- **Monitoring & observability** (/monitoring-observability/) — the telemetry
+  layer that supplies the raw signals this measurement is built on.
+- **Choosing good SLIs** (/slo-error-budgets/) — the engineering-side discipline
+  of picking indicators that reflect real user experience.

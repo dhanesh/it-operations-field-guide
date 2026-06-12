@@ -1,0 +1,156 @@
+---
+title: Load & stress testing
+description: Decide how to prove a system holds under realistic load and where it breaks under abuse — so you discover the ceiling and the failure mode in a test, not in a 3am incident.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Load and stress testing is the practice of driving synthetic traffic at a system
+to learn two different things. *Load testing* asks "does it perform acceptably at
+the demand we expect?" — it validates the capacity plan at and around forecast
+peak. *Stress testing* asks "where and how does it break?" — it pushes past the
+expected peak until something gives, to find the true ceiling and observe the
+failure mode. Together they replace assumptions ("a node should handle 5,000
+req/s") with measured facts, and they surface the things that only appear under
+concurrency: lock contention, connection-pool exhaustion, tail-latency blowups,
+and cascading failures that no single-request test will ever reveal.
+
+## When to use it
+
+Run load/stress tests when:
+
+- **You've made a capacity plan and want to validate it** — testing turns the
+  planned per-unit capacity from an assumption into a measurement.
+- **A known high-load event is coming** — a launch or sale you can't afford to
+  meet for the first time in production.
+- **You changed something that affects throughput** — a new dependency, a schema
+  change, a rewrite of a hot path, a different instance type.
+- **You don't know your breaking point** — you're flying blind on how much
+  headroom you actually have above current peak.
+- **Tail latency degrades under load and you need to know where** — to find the
+  load at which p99 falls off a cliff.
+
+## When NOT to use it
+
+- **Don't run a full load campaign against an unrepresentative environment.** A
+  test against a scaled-down staging cluster with a tiny dataset and no realistic
+  traffic mix produces confident, wrong numbers — it'll pass loads production
+  would fail. If you can't make the test realistic, a smaller honest test beats a
+  big misleading one.
+- **Don't stress-test in production without guardrails.** Driving abusive load at
+  live systems can cause the very outage you're trying to prevent; if you test in
+  production, do it with strict limits, a kill switch, and off-peak timing.
+- **Don't load-test trivially-elastic, low-stakes services on a schedule.** A
+  best-effort internal tool that autoscales doesn't need a quarterly load
+  campaign; spot-check it when something material changes.
+- **Don't test the average and call it done.** A flat, even request rate at mean
+  load tells you nothing about the spiky, bursty, mixed traffic that actually
+  breaks things.
+
+## How it works
+
+1. **Define the goal and the pass/fail line.** Decide which question you're
+   answering (validate peak, or find the ceiling) and the SLO-aligned threshold
+   that counts as failure — e.g. "p99 under 300 ms and error rate under 0.1% at
+   forecast peak".
+2. **Build a realistic workload model.** Mirror the production traffic mix —
+   endpoint distribution, read/write ratio, payload sizes, think-time, cache
+   hit rate. Use representative data volumes; small datasets hide the problems.
+3. **Match the environment.** Test against production-like capacity and
+   topology, or scale results carefully and label the uncertainty. Note what
+   differs.
+4. **Ramp, don't slam.** For load testing, climb to target and hold (soak) to
+   catch leaks and slow degradation. For stress testing, keep climbing past peak
+   until a failure appears.
+5. **Watch the system, not just the client.** Capture server-side saturation
+   (CPU, memory, connections, queue depth) and the golden signals alongside
+   client-observed latency and errors. The bottleneck shows up server-side first.
+6. **Find the knee and the failure mode.** Identify the load where latency or
+   errors turn sharply upward, and observe *how* it fails — graceful shedding or
+   a cascading collapse. The failure mode matters as much as the number.
+7. **Feed results back.** Update the per-unit capacity number, the headroom plan,
+   and the bottleneck backlog.
+
+## Decision guidance
+
+The core decisions are *which kind of test* and *where to run it*.
+
+| Goal | Test type | What you learn |
+| --- | --- | --- |
+| Validate the capacity plan | Load test at/around forecast peak | Does it meet SLO at expected demand? |
+| Find the true ceiling | Stress test past peak | Where does it break, and how? |
+| Catch leaks / slow rot | Soak test (hold for hours) | Memory leaks, resource exhaustion over time |
+| Survive sudden surges | Spike test (instant jump) | Does autoscaling react fast enough? |
+
+Where to run it:
+
+| Environment | Fidelity | Risk | Use when |
+| --- | --- | --- | --- |
+| Prod-like staging | High if data/topology match | Low | Default for most campaigns |
+| Production (guarded) | Highest | High — can cause outage | Only with limits + kill switch, off-peak |
+| Scaled-down staging | Low — extrapolation needed | Low | Quick directional checks only |
+
+Default stance: **load-test before any event you can't afford to meet for the
+first time live, against an environment as production-like as you can make it,
+and always watch tail latency and server-side saturation — not just average
+throughput.** The deliverable of a good test isn't "it handled X req/s", it's
+"p99 stays under threshold up to X, and beyond X it fails by shedding load
+gracefully rather than collapsing." The stance flips toward lighter or skipped
+testing only for elastic, low-consequence services where being wrong is cheap
+and recoverable.
+
+## Common failure modes
+
+- **Testing in unrealistic conditions.** *Symptom:* the test passes, production
+  fails at the same load. *Cause:* a tiny dataset, an even traffic pattern, a
+  scaled-down environment, or a missing dependency made the test easier than
+  reality. *Fix:* match data volume, traffic mix, and topology to production, or
+  label the uncertainty honestly.
+- **Measuring throughput, ignoring the tail.** *Symptom:* "we hit 10,000 req/s"
+  but a slice of users saw multi-second responses. *Cause:* the test reported
+  average throughput and latency, hiding the p99 blowup. *Fix:* make tail latency
+  a first-class pass/fail metric.
+- **Open-loop overload artefact.** *Symptom:* wildly pessimistic latency numbers
+  that don't match real user experience. *Cause:* the load generator kept firing
+  regardless of responses, queuing requests no real client would send. *Fix:*
+  model realistic client behaviour (closed-loop, think-time, timeouts).
+- **No soak.** *Symptom:* passes the short test, falls over after hours in
+  production. *Cause:* a memory leak or slow resource exhaustion only appears over
+  time. *Fix:* add a sustained soak test.
+- **Client-side blind spot.** *Symptom:* the test reports the load generator's
+  limits, not the system's. *Cause:* the generator saturated first. *Fix:*
+  distribute load generation and confirm the bottleneck is server-side.
+
+## Signals & metrics
+
+- **p99 latency under load** — tail response time as load climbs; the headline
+  performance signal, because the tail is what users feel. Watch for the load at
+  which it turns sharply upward.
+- **Requests-per-second ceiling** — the maximum sustained throughput before the
+  SLO threshold breaks; this *is* the measured per-unit (or per-fleet) capacity.
+- **Utilisation / saturation at the knee** — which resource (CPU, memory,
+  connections, I/O) hits its limit first when the system breaks; names the
+  bottleneck.
+- **Error rate under load** — the rate of failures as load increases; a graceful
+  system sheds load with clean errors rather than timing out or crashing.
+- **Failure mode** — qualitative but critical: graceful degradation vs cascading
+  collapse. A system that sheds load cleanly at its ceiling is healthier than one
+  with a higher ceiling that falls over hard.
+
+Avoid gaming: don't quietly relax the workload model — smaller payloads, higher
+cache hit rates, fewer writes — until the test passes. That manufactures a green
+result by testing an easier system than the one customers use.
+
+## Related practices
+
+- **Capacity planning** — testing measures the true per-unit capacity that
+  planning assumed, closing the loop between plan and reality.
+- **Performance tuning** — a stress test names the bottleneck; tuning removes it,
+  and the next test confirms the higher ceiling.
+- **Demand forecasting** — the forecast peak sets the load level a load test must
+  validate against.
+- **The four golden signals** (monitoring cluster) — latency, traffic, errors,
+  and saturation are exactly what you instrument during a test.

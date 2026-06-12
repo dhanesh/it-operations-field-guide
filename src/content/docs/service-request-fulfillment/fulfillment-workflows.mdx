@@ -1,0 +1,155 @@
+---
+title: Fulfillment workflows
+description: Design the defined path each request type travels from submission to delivery — so fulfillment is consistent, measurable, and ready to automate, instead of improvised per ticket.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A fulfillment workflow is the defined sequence of tasks, hand-offs, and states a
+particular request type travels from submission to confirmed delivery. Where the
+[catalog entry](/service-request-fulfillment/request-catalog/) is the consumer's
+promise, the workflow is the operational machinery behind it: who does what, in
+what order, with what inputs, and what "done" means. Its purpose is to make
+fulfillment *repeatable and measurable* — so delivery doesn't depend on which
+agent picks it up, and so you can see where each request type actually loses time.
+
+A good workflow is the precondition for everything downstream. You cannot put a
+credible SLA on a request type whose path you haven't defined, and you certainly
+can't automate one. Defining the workflow is where vague "we just handle it"
+fulfillment becomes an engineered, improvable process.
+
+## When to use it
+
+Define an explicit workflow for a request type when:
+
+- **It's a real, repeating offering.** It earns a place in the catalog, so it
+  earns a defined path. High-volume types repay the design effort many times over.
+- **Fulfillment crosses hands or systems.** The moment more than one team, queue,
+  or target system is involved, an undefined path produces dropped hand-offs.
+- **You want to measure or improve cycle time.** You can't find the slow stage
+  without named states to timestamp.
+- **It's a candidate for automation.** Automation needs an explicit, deterministic
+  path to encode; defining the workflow is step one of automating it.
+- **Consistency matters.** Where every consumer must get the same result —
+  standard access, standard build — the workflow is how you guarantee it.
+
+## When NOT to use it
+
+- **Don't engineer a heavy workflow for a trivial single-step task.** If
+  fulfillment is one person doing one obvious action, a formal multi-state
+  workflow with hand-off gates is overhead. Keep it a single task with a clear
+  owner and an SLA; don't ceremonialise it.
+- **Don't build a workflow for a one-off.** A bespoke ask that won't recur doesn't
+  justify a reusable definition — handle it as ad-hoc work. Build the workflow
+  only once a genuine pattern of demand appears.
+- **Don't model a change as a request workflow.** If the path needs per-instance
+  risk assessment and change authority sign-off, it's a
+  [change](/change-enablement/), and forcing it through a lightweight request
+  workflow strips out the risk control that's the whole point.
+- **Don't over-specify a path that's still volatile.** If a new offering's
+  fulfillment is still being figured out, locking a rigid workflow too early bakes
+  in the wrong steps. Stabilise the path first, then formalise it.
+
+## How it works
+
+A fulfillment workflow typically composes these elements:
+
+1. **Trigger / submission.** The request arrives — via [self-service](/service-request-fulfillment/self-service/)
+   or assisted intake — with its structured inputs and the offering identified.
+2. **Validation.** Confirm eligibility, completeness, and that inputs are sane
+   before work starts. Catching a bad request here is far cheaper than mid-flight.
+3. **Approval (if required).** Route to the approver(s) the offering defines. Many
+   request types need none; see [approvals & SLAs](/service-request-fulfillment/approvals-and-sla/).
+4. **Fulfillment tasks.** The actual work — provisioning access, building and
+   shipping a device, granting a licence — as an ordered set of tasks, each with
+   an owner, possibly across teams or systems.
+5. **Hand-offs & dependencies.** Where the path crosses queues or waits on an
+   external party, model the wait explicitly so it's visible and timed, not a
+   black hole.
+6. **Delivery & verification.** The outcome is delivered and confirmed — ideally
+   by the consumer, not just marked done by the fulfiller.
+7. **Closure.** Record completion against the SLA, capture any rework, and close.
+
+Two design properties matter most. First, **explicit states** — a request should
+always be in a named state (submitted, awaiting approval, in fulfillment, awaiting
+consumer, done), because states are what you measure and what consumers see.
+Second, **clean hand-offs** — every transition between owners has a defined trigger
+and acceptance, so nothing falls into the gap between two teams.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Formal workflow or single task? | Single task for one-step, single-owner fulfillment | Multiple hands/systems or you need stage-level metrics → formal workflow |
+| Sequential or parallel tasks? | Parallelise independent fulfillment tasks to cut cycle time | A later task genuinely depends on an earlier one's output |
+| Model the external wait or hide it? | Model it as an explicit state | (Almost never hide it — hidden waits are where cycle time disappears) |
+| Reuse a generic workflow or build a specific one? | Reuse a shared template for similar request types | Steps/approvers/targets diverge enough that one template forces compromises |
+| Auto-close or consumer-confirm delivery? | Consumer-confirm for anything the consumer experiences | Genuinely invisible back-end fulfillment with reliable system verification |
+
+Default stance: **make every request visible in a named state, and parallelise
+ruthlessly.** The biggest cycle-time wins in fulfillment come not from doing tasks
+faster but from removing serial waits — running independent tasks at once and
+making hidden hand-off delays visible so they can be attacked. Resist the opposite
+temptation too: don't wrap a one-step task in workflow ceremony. Match the weight
+of the workflow to the actual complexity of the request type.
+
+## Common failure modes
+
+- **The dropped hand-off.** *Symptom:* requests stall silently between two teams,
+  each assuming the other has it. *Cause:* a transition with no defined trigger or
+  acceptance — an implicit hand-off. *Fix:* make every hand-off an explicit state
+  with an owner on each side; alert on requests sitting in a hand-off state too
+  long.
+- **The black-hole wait.** *Symptom:* cycle time is bad but no single stage looks
+  slow, because the real delay is an unmodeled wait on an external party. *Cause:*
+  hiding waits inside a generic "in progress" state. *Fix:* model external
+  dependencies as their own timed states so the wait is visible and attributable.
+- **Serial-by-default.** *Symptom:* a request that could finish in a day takes a
+  week because independent tasks run one after another. *Cause:* a workflow that
+  chains everything sequentially out of habit. *Fix:* identify genuinely
+  independent tasks and run them in parallel.
+- **Ceremony on the trivial.** *Symptom:* a one-action request crawls through
+  multiple approval and hand-off states for no reason. *Cause:* a heavyweight
+  template applied to a lightweight request. *Fix:* give simple request types a
+  simple path; reserve multi-state workflows for genuinely multi-step ones.
+- **Done-but-not-delivered.** *Symptom:* a request is marked complete but the
+  consumer never got a working result, surfacing later as a return or complaint.
+  *Cause:* closing on the fulfiller's say-so without verification. *Fix:* confirm
+  delivery with the consumer for anything they experience; track return rate.
+
+## Signals & metrics
+
+- **Request cycle time vs SLA** — submission to confirmed delivery, per request
+  type, compared against the offering's target. *Good:* within target with margin;
+  *bad:* chronically at or over the line for specific types.
+- **Stage-level dwell time** — time spent in each named state. This is the
+  diagnostic metric: it tells you whether time is lost in approval, in fulfillment
+  work, or in a hand-off/external wait, so you fix the right stage.
+- **Hand-off latency** — time a request sits in a transition state between owners.
+  *Bad:* a large share of cycle time spent in hand-offs rather than actual work.
+- **Reopen/return rate** — share of fulfilled requests returned, reopened, or
+  corrected per request type. *Good:* low single digits; *bad:* a rising rate
+  signals a broken workflow or a wrong offering definition.
+- **First-time-right rate** — share fulfilled correctly without rework. The
+  inverse health view of return rate; drive it up.
+
+Avoid gaming: don't improve "cycle time" by closing requests at delivery-marked
+rather than consumer-confirmed — it shaves the metric while pushing cost into a
+rising return rate. Measure to confirmed delivery, and watch cycle time and return
+rate together.
+
+## Related practices
+
+- **The request catalog** — defines which request types exist and warrant a
+  workflow.
+- **Approvals & request SLAs** — the approval steps embedded in the workflow and
+  the targets cycle time is measured against.
+- **Request automation** — an explicit, deterministic workflow is the prerequisite
+  for automating it.
+- **Self-service & portals** — the intake that feeds clean inputs into the
+  workflow.
+- **Change enablement** — where a request belongs when its path needs
+  per-instance risk assessment rather than a fixed workflow.

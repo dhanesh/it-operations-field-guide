@@ -1,0 +1,164 @@
+---
+title: Data accuracy & governance
+description: Decide how much accuracy is actually enough, who owns it, and what cadence keeps it true — so the configuration model stays trustworthy after launch instead of rotting into the fiction everyone quietly stops trusting.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Data accuracy and governance is the operating discipline that keeps the
+configuration and asset model true *after* it's built. It covers the things that
+decide whether the model is trusted in year two: who owns each record's accuracy,
+how accuracy is measured and audited, what target counts as "good enough", and the
+cadence of review and correction that catches drift before it becomes fiction.
+
+This is the most under-invested part of configuration management and the one that
+decides everything. Population is a project; accuracy is a *practice*. The model's
+entire value rests on a single property — that responders and change planners can
+act on it without verifying it first — and that property survives only if someone
+is accountable for it and it's measured continuously. **A stale model is worse
+than no model**, because no model forces verification while a stale one invites
+confident wrong action. Governance is what stops the stale model.
+
+## When to use it
+
+Stand up real governance when:
+
+- **The model has live consumers.** The moment incident impact analysis or change
+  risk assessment depends on the data, its accuracy has operational consequences
+  and needs an owner.
+- **Accuracy is unknown.** If no one can tell you how accurate the database is,
+  that *is* the problem — you're already flying blind and don't know it.
+- **Drift is visible.** Recurring "the CMDB said X but reality was Y" incidents are
+  a governance gap, not a one-off data error.
+- **Audit, security, or compliance relies on the records.** External obligations
+  raise the bar from "best effort" to "demonstrably accurate and owned".
+
+## When NOT to use it
+
+- **Don't impose heavyweight governance on a model nothing consumes.** If no
+  process queries the data, governance ceremony is cost with no return — and a
+  signal you may have built a model you didn't need. Fix the consumer gap first.
+- **Don't chase 100% accuracy across the whole estate.** Perfect accuracy
+  everywhere is unaffordable and unnecessary. The cost of accuracy rises steeply
+  near the top; spending it uniformly starves the critical records to perfect the
+  trivial ones.
+- **Don't govern by manual audit alone at scale.** Hand-auditing a large estate is
+  toil that never keeps pace; lean on [discovery](/configuration-asset-management/discovery/)
+  reconciliation as the continuous accuracy signal, reserving manual audit for
+  what discovery can't see.
+- **Don't add governance process without giving it teeth.** A policy nobody is
+  accountable to, with no consequence for drift, is theater — it consumes effort
+  and changes nothing.
+
+## How it works
+
+1. **Assign ownership.** Every CI and asset (or CI/asset *type*) gets a named
+   accountable owner for its accuracy. Unowned records are the seeds of rot; this
+   is the single most important governance act.
+2. **Set accuracy targets by criticality.** Define how accurate each tier must be
+   — high for the CIs that carry critical-service impact and change risk, lighter
+   for the periphery. Accuracy is a tiered target, not a uniform one.
+3. **Measure continuously.** Sample records against reality and against discovery
+   reconciliation to produce an ongoing accuracy figure per tier — not a once-a-
+   year audit that's stale on arrival.
+4. **Wire the feedback loops.** The two engines of decay-resistance are [change
+   enablement](/change-enablement/) (authorised changes update the records they
+   touch) and [discovery](/configuration-asset-management/discovery/) (continuous
+   reconciliation flags drift). Governance ensures both actually feed the model.
+5. **Run a correction cadence.** Reconciliation conflicts and audit findings go to
+   the accountable owner with an SLA to resolve. Drift that's surfaced but never
+   actioned is just slower rot.
+6. **Govern scope and lifecycle.** Retire records as their underlying items are
+   decommissioned; resist scope creep that adds CIs and attributes no decision
+   needs. Governance polices the over-modeling trap as much as the accuracy gap.
+
+The artifacts are the **ownership map**, the **tiered accuracy targets**, the
+**continuous accuracy measurement**, and the **correction backlog** with its
+resolution SLA.
+
+## Decision guidance
+
+The defining choice is **how much accuracy is enough, and where to spend the
+accuracy budget** — because accuracy is expensive and uniform perfection is the
+wrong goal.
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| What accuracy target? | High for critical-service CIs/edges; lighter for the periphery | A compliance/security obligation mandates a floor regardless of criticality |
+| Audit manually or via discovery? | Discovery reconciliation as the continuous signal; manual audit for the non-observable | The data isn't machine-observable (ownership, business context) → periodic manual audit |
+| Who owns accuracy? | A named owner per CI/asset type, accountable with teeth | Never leave records unowned — unowned is the definition of about-to-rot |
+| Govern this attribute at all? | Only if a decision depends on it being accurate | It's a vanity field no process reads → stop governing it (or delete it) |
+| Pursue higher coverage or higher accuracy? | Accuracy of what matters over coverage of everything | A specific audit needs breadth — but never at the cost of critical-tier accuracy |
+
+Default stance: **define accuracy as a tiered target tied to operational
+consequence, make a named owner accountable, and measure it continuously — then
+spend the accuracy budget where wrong data does the most damage.** "How much
+accuracy is enough?" is answered by the decisions the data feeds: enough that
+impact analysis and change risk assessment can be trusted *without re-verifying*.
+Below that bar the model is a liability; far above it on trivial records is wasted
+money.
+
+## Common failure modes
+
+- **No ownership.** *Symptom:* everyone uses the model, no one maintains it, and
+  it quietly decays. *Cause:* records with no accountable owner. *Fix:* assign a
+  named owner per CI/asset type with real accountability for accuracy; unowned
+  data has no future.
+- **CMDB rot.** *Symptom:* accurate at launch, fiction within a year, and
+  responders have quietly stopped trusting it. *Cause:* no feedback loops and no
+  continuous measurement, so decay is invisible until total. *Fix:* wire change
+  and discovery to feed the model, measure accuracy continuously, and act on the
+  correction backlog.
+- **The uniform-perfection trap.** *Symptom:* enormous effort spent perfecting
+  low-value records while critical-service data stays shaky. *Cause:* a flat
+  accuracy target instead of a criticality-tiered one. *Fix:* concentrate the
+  accuracy budget on the CIs and edges that carry impact and change risk.
+- **Governance theater.** *Symptom:* a documented policy and a steering forum, but
+  the data is still wrong. *Cause:* process with no teeth — no owner consequence,
+  no measurement, no enforced correction SLA. *Fix:* tie governance to measured
+  accuracy and accountable owners; kill ceremony that doesn't move the number.
+- **Drift surfaced but unactioned.** *Symptom:* reconciliation and audit findings
+  pile up unread. *Cause:* no correction cadence or SLA. *Fix:* route findings to
+  the accountable owner with a resolution SLA; an unread accuracy report is worth
+  nothing.
+
+## Signals & metrics
+
+- **CI / relationship accuracy %** — sampled records (and edges) matching reality,
+  reported *per criticality tier*, not blended. The master governance metric.
+  *Good:* meets the tier's target and is stable; *bad:* unmeasured, or a blended
+  average hiding shaky critical data.
+- **Stale-record age** — distribution of time since each record was last verified
+  by change or discovery. *Good:* a bounded ceiling; *bad:* a long tail last
+  touched at launch — the fingerprint of impending rot.
+- **Reconciliation error rate** — unresolved conflicts and duplicates from
+  discovery. A leading indicator of decaying accuracy; covered in
+  [discovery](/configuration-asset-management/discovery/).
+- **% incidents/changes that used the model** — the trust metric. If consumption
+  is high *and* accuracy is high, governance is working; high consumption with low
+  accuracy is an active hazard. *Bad:* near-zero consumption — an orphaned model
+  governance can't save.
+- **Unauthorized-asset count** — things running with no owned record. A direct
+  measure of governance blind spots and a security signal; drive it down.
+
+Avoid gaming: don't report a single blended accuracy figure — it lets perfect
+trivial records mask shaky critical ones, which is exactly backwards from what
+governance should protect. Report accuracy per tier, and always read it alongside
+the consumption metric: accuracy nobody relies on, and reliance on data nobody has
+verified, are both failures.
+
+## Related practices
+
+- **The CMDB & configuration items** — governance protects the accuracy that makes
+  these records worth keeping, and polices the over-modeling that erodes it.
+- **Discovery & reconciliation** — the continuous accuracy signal governance
+  depends on; its reconciliation report is governance's primary input.
+- **Asset lifecycle & inventory** — governance extends to inventory accuracy,
+  licence compliance, and verified disposal.
+- **Change enablement** — the upstream feedback loop: authorised changes keep
+  records current as a side effect of doing the change.
+- **Incident management** — the consumer whose trust is the ultimate test; accurate
+  impact analysis is what governance exists to make possible.

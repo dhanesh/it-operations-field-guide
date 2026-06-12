@@ -1,0 +1,152 @@
+---
+title: Dashboards & visualization
+description: Decide what belongs on a dashboard versus an alert, design views people actually read during an incident, and kill the dashboard sprawl that hides the one graph that matters.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A dashboard is a curated set of charts that lets a human see a system's state at
+a glance and start diagnosing when something's wrong. Visualization is the craft
+of choosing what to plot and how, so the signal is obvious and the noise
+recedes. A good dashboard answers a specific question for a specific audience —
+"is this service healthy right now?" or "where is the latency coming from?" — in
+seconds. A bad one is a wall of forty graphs nobody can read under pressure,
+built by accretion, that actively slows down the incident it was meant to help.
+Crucially, a dashboard is *not* an alert: dashboards are for humans actively
+looking; alerts are for telling humans to look.
+
+## When to use it
+
+Build or revisit a dashboard when:
+
+- **A service needs an at-a-glance health view** for on-call and owners — the
+  golden signals up top, in the same layout as every other service.
+- **An incident type recurs** and you want a purpose-built diagnostic view that
+  encodes the investigation path (symptom → suspected causes).
+- **You're reviewing capacity or trends** over weeks and need long-window charts,
+  not real-time blips.
+- **A dashboard has sprawled** past what anyone reads and needs pruning back to
+  the few graphs that drive decisions.
+- **You're onboarding a team to a service** and need a canonical "this is what
+  healthy looks like" reference.
+
+## When NOT to use it
+
+- **Don't use a dashboard as your alerting mechanism.** "Someone will watch the
+  graph" is not detection — it fails the moment nobody's looking. If a condition
+  must trigger action, it's an alert, not a chart. Dashboards detect nothing on
+  their own.
+- **Don't build a dashboard per metric.** A dashboard's value is curation; one
+  graph per signal with no narrative is just a metrics dump. If it has no
+  audience and no question, it shouldn't exist.
+- **Don't put everything on the on-call dashboard.** The primary incident
+  dashboard should be ruthlessly small — the golden signals and the top few
+  suspects. Bury the long tail of diagnostics on linked secondary dashboards.
+- **Don't make beautiful dashboards for vanity metrics.** A gorgeous chart of
+  cumulative signups or total requests served impresses in a review and tells
+  on-call nothing actionable. Pretty is not the same as useful.
+
+## How it works
+
+1. **Name the audience and question.** Every dashboard is for someone answering
+   something: on-call ("is it broken, where?"), capacity planner ("are we running
+   out?"), service owner ("are we meeting our targets?"). One dashboard, one job.
+2. **Lead with the golden signals.** The top row of any service dashboard is
+   rate, errors and duration (percentiles), in the same position every time so
+   on-call builds muscle memory.
+3. **Order top-down: symptom then cause.** Put user-facing symptoms at the top;
+   resource and dependency signals below, arranged so the eye flows from "what's
+   wrong" to "why".
+4. **Use consistent layout and time ranges.** Same colours for same meanings
+   (red = errors), aligned time axes so spikes line up across charts, and a
+   default window that fits the question (minutes for incidents, weeks for
+   capacity).
+5. **Annotate context.** Overlay deploys, config changes and known incidents so a
+   spike can be correlated with what changed.
+6. **Link, don't cram.** A small overview dashboard links to deeper diagnostic
+   dashboards rather than stacking everything on one page.
+7. **Prune on a schedule.** Dashboards rot — services change, charts go stale.
+   Review and delete unused ones periodically.
+
+## Decision guidance
+
+The two core decisions are *dashboard vs alert* and *what makes the cut on the
+primary view*.
+
+| The thing must… | Make it a… | Because |
+| --- | --- | --- |
+| Trigger human action when a condition is met | Alert | Watching a graph isn't detection |
+| Let a human explore state once they're looking | Dashboard | Exploration is interactive, not a trigger |
+| Show "is this service healthy now?" | Small overview dashboard | At-a-glance, golden signals only |
+| Encode a known investigation path | Diagnostic dashboard (linked) | Keeps the overview uncluttered |
+| Track a long-term trend | Capacity/trend dashboard | Different window, different audience |
+
+Default stance: **every service gets one small, consistent overview dashboard —
+golden signals first, symptom-over-cause ordering, deploy annotations — and
+everything deeper lives on linked diagnostic dashboards reached from it. Anything
+that must trigger action is an alert, never a graph someone is expected to
+watch.** The bias is aggressively toward fewer charts on the primary view: if
+on-call can't find the problem on the overview in under a minute, the dashboard
+is too busy, not too sparse. The stance flips toward richer single-page
+dashboards only for dedicated NOC/wall-display contexts where a human genuinely
+is watching continuously — and even then, that display is a supplement to
+alerting, not a replacement.
+
+## Common failure modes
+
+- **Dashboard sprawl.** *Symptom:* dozens of dashboards, most unowned and stale;
+  nobody knows which to open in an incident. *Cause:* dashboards created freely,
+  never pruned. *Fix:* designate a canonical per-service overview; archive the
+  rest; schedule periodic cleanup.
+- **Dashboard-as-alert.** *Symptom:* outages found late because "someone was
+  meant to be watching". *Cause:* relying on a human watching a graph for
+  detection. *Fix:* convert the watched condition into a real alert; the
+  dashboard becomes the place you go *after* the page.
+- **The wall of graphs.** *Symptom:* the incident dashboard has forty panels and
+  on-call can't spot the failing one. *Cause:* additive design, no curation.
+  *Fix:* cut to the golden signals + top suspects; push the rest to linked
+  diagnostics.
+- **Inconsistent layout.** *Symptom:* every service's dashboard reads differently;
+  responders waste time orienting. *Cause:* no shared template. *Fix:* a standard
+  layout (signal positions, colours, default windows) applied across services.
+- **Vanity panels.** *Symptom:* prominent charts of cumulative totals that never
+  inform a decision. *Cause:* optimising for impressiveness over actionability.
+  *Fix:* every panel must answer a question someone acts on; delete the rest.
+- **Average-only charts.** *Symptom:* latency looks fine on the dashboard while
+  users complain. *Cause:* plotting means instead of percentiles. *Fix:* chart
+  p50/p95/p99.
+
+## Signals & metrics
+
+- **Time-to-orient in an incident** — how long from opening the dashboard to
+  identifying the failing signal. *Healthy:* seconds on the overview; *bad:*
+  minutes of scanning panels.
+- **Dashboard count and ownership** — total dashboards and the fraction with a
+  named owner and recent views. *Healthy:* a curated, owned set; *bad:* sprawl of
+  stale, unowned pages.
+- **Panel utility** — fraction of panels that are charted *and* viewed during
+  real incidents. Unviewed panels are clutter.
+- **Layout consistency** — share of services using the standard overview layout.
+  Consistency directly lowers responder cognitive load.
+- **Stale-dashboard rate** — dashboards referencing dead metrics or last viewed
+  long ago. A maintenance backlog signal.
+
+Avoid gaming: don't measure dashboard "success" by how many you have or how
+pretty they look in a review. The only metric that matters is whether a responder
+finds the problem fast — optimise for time-to-orient, not panel count.
+
+## Related practices
+
+- **The four golden signals** — the mandatory top row of any service overview
+  dashboard.
+- **Metrics, logs & traces** — dashboards visualise mostly metrics; they should
+  link out to the traces and logs for deeper diagnosis.
+- **Instrumentation & telemetry** — dashboards can only be as good as the signals
+  feeding them.
+- **Alerting & paging hygiene** (on-call cluster) — the counterpart practice;
+  dashboards are for looking, alerts are for being told to look.
+- **Capacity planning** (capacity cluster) — trend dashboards are a primary input
+  to forecasting.

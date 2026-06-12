@@ -1,0 +1,161 @@
+---
+title: Reactive vs proactive
+description: Decide where your problem-analysis time goes — chasing causes after incidents that already hurt, or hunting them before they bite — and how to split limited effort between the two without starving either.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Problems enter your backlog two ways. **Reactive** problem management starts from
+incidents that have already happened: a recurring outage, a major incident, or a
+cluster of related tickets triggers an investigation into the underlying cause.
+**Proactive** problem management goes looking before anything breaks — mining
+telemetry, trends, weak signals, and near-misses to find latent causes and remove
+them while they are still cheap. Both feed the same downstream machinery (root
+cause analysis, known-error records, remediation); they differ only in what
+trips the trigger.
+
+The distinction matters because the two are funded and prioritised differently.
+Reactive work is easy to justify (the pain is visible and recent) and easy to
+over-invest in (it is always shouting). Proactive work is easy to skip (nothing
+is on fire) and the first thing cut under load — which is exactly why teams that
+only do reactive problem management never escape the firefighting treadmill.
+
+## When to use it
+
+Reach for **reactive** problem management when:
+
+- **An incident recurs** — the same or a closely related symptom has now happened
+  more than once, or a workaround was used to restore service and the real cause
+  was never found.
+- **A major incident closes** — any high-impact event should hand off a problem
+  record, regardless of whether it is "likely" to recur; the cost of one more
+  occurrence is too high to gamble on.
+- **A cluster of incidents shares a signature** — several tickets that look
+  independent turn out to share a component, dependency, or change window.
+
+Reach for **proactive** problem management when:
+
+- **Trend analysis surfaces a rising failure rate** before it crosses an incident
+  threshold — error budget burning steadily, a slow memory leak, a queue growing
+  week over week.
+- **Near-misses accumulate** — events that almost became incidents (a failover
+  that barely held, an alert that self-resolved suspiciously) are free intelligence.
+- **You are about to depend more heavily on a fragile component** — a known-weak
+  subsystem is about to take more load; find and fix its causes before the volume
+  exposes them.
+
+## When NOT to use it
+
+- **Don't raise a problem for a genuinely one-off, fully understood cause.** If an
+  incident's cause is already known, non-recurring, and remediated by the incident
+  fix itself (a one-time bad deploy already rolled back and the gap closed), a
+  problem record is pure overhead. Raise problems for *recurrence risk* or
+  *unknown cause*, not as a reflex on every ticket.
+- **Don't start proactive hunting before you have reliable incident data.** Proactive
+  analysis runs on trends; if your incident records are inconsistent, mis-categorised,
+  or missing, the "patterns" you find are noise. Fix data quality first.
+- **Don't let proactive work crowd out an unmanaged reactive backlog.** If the same
+  incidents keep recurring because nobody is closing their causes, speculative
+  hunting for *new* problems is premature. Stop the active bleeding first.
+- **Don't run heavyweight analysis on low-impact, low-frequency problems.** Some
+  causes are real but cost more to eliminate than to tolerate. Documenting a
+  workaround and accepting the risk is a legitimate, often correct, outcome.
+
+## How it works
+
+Both paths converge on the same lifecycle; they differ only at the entry point.
+
+1. **Trigger / detection.**
+   - *Reactive:* incident closure flags a problem (recurrence, workaround used,
+     major incident), or a duplicate-incident threshold fires.
+   - *Proactive:* scheduled trend and pattern analysis, near-miss review, or a
+     risk assessment surfaces a candidate.
+2. **Raise the problem record.** Open a record linked to the originating
+   incident(s). Capture symptoms, affected service, frequency, and impact — the
+   inputs that will let you prioritise it.
+3. **Investigate.** Run root-cause analysis to the depth the priority warrants
+   (see [root cause analysis](/problem-management/root-cause-analysis/)).
+4. **Document the known error.** Once cause is understood, record it with any
+   workaround so recurrences are cheap (see [known errors](/problem-management/known-errors/)).
+5. **Remediate or accept.** Drive a permanent fix through change enablement, or
+   make an explicit, recorded decision to tolerate the risk with a workaround in
+   place (see [error control](/problem-management/error-control/)).
+6. **Close and verify.** Confirm the cause is gone — ideally by observing the
+   recurrence rate drop, not just by shipping the fix.
+
+The split between paths is a budgeting decision, not a process difference: decide
+what fraction of analysis capacity each gets, and defend the proactive share.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Raise a problem, or just fix and move on? | Just fix if one-off and fully understood | Recurs, cause unknown, or restored via workaround → raise |
+| Reactive or proactive focus this quarter? | Whatever has the larger *recurring* incident cost | A latent risk threatens a step-change in impact → proactive |
+| How much capacity to proactive work? | A protected slice (a fixed % of analyst time) | Reactive backlog is growing uncontrolled → temporarily shift to reactive |
+| Investigate now or backlog it? | Prioritise by recurrence × impact | A major incident occurred → investigate regardless of predicted recurrence |
+
+Default stance: **run reactive problem management as a non-negotiable response to
+recurrence and major incidents, and ring-fence a fixed minority of capacity for
+proactive work that load cannot raid.** The failure mode is not "too much
+proactive work" — almost no team has that problem — it is letting reactive
+firefighting consume 100% of capacity so the causes never get removed and the
+fires never stop. Protect the proactive slice the way you would protect any
+investment that pays off later, because that is exactly what it is.
+
+## Common failure modes
+
+- **The firefighting treadmill.** *Symptom:* every shift fixes the same incidents;
+  the backlog of root causes never shrinks. *Cause:* 100% of capacity goes to
+  reactive restoration; no time is funded for elimination. *Fix:* ring-fence
+  problem-analysis capacity and treat repeat-incident rate as the metric that
+  justifies it.
+- **Reflexive problem records.** *Symptom:* a problem is raised for every closed
+  incident, the queue is enormous, and nothing in it gets worked. *Cause:* "raise
+  a problem" became a checkbox, not a judgement. *Fix:* gate problem creation on
+  recurrence risk or unknown cause; a one-off with a fully understood, remediated
+  cause does not need a record.
+- **Proactive theatre.** *Symptom:* a proactive program exists on paper but only
+  ever produces reports nobody acts on. *Cause:* findings have no path to funded
+  remediation. *Fix:* wire proactive findings into the same prioritised backlog
+  and remediation flow as reactive ones — a finding without an owner is noise.
+- **Trend-blindness.** *Symptom:* a slow-burning cause becomes a major incident
+  that "nobody saw coming," though the data showed it for weeks. *Cause:* no
+  proactive review of trends and near-misses. *Fix:* schedule recurring trend and
+  pattern analysis; review near-misses as seriously as incidents.
+
+## Signals & metrics
+
+- **Repeat-incident rate** — share of incidents that are recurrences of a known
+  symptom. The headline metric for whether problem management is working. *Good:*
+  low and falling; *bad:* high or rising means causes aren't being removed.
+- **Proactive vs reactive problem ratio** — fraction of problems originating from
+  proactive analysis. *Good:* a healthy, protected minority (it will never be the
+  majority); *bad:* near zero means you are purely firefighting.
+- **Problems-per-major-incident** — major incidents that produced a linked problem
+  record. *Good:* close to one-for-one; *bad:* below that means high-cost events
+  are closing without follow-through.
+- **Backlog age distribution** — how long open problems sit unworked. *Good:*
+  high-priority problems move; *bad:* a growing pile of stale records is a sign
+  records are being raised but not resourced.
+
+Avoid gaming: don't drive the proactive ratio up by raising trivial speculative
+problems that never get worked — that inflates the number while the treadmill
+keeps spinning. Tie the ratio to actual reductions in repeat-incident rate.
+
+## Related practices
+
+- [Incident management](/incident-management/) — the upstream source of reactive
+  problems and the practice problem management is deliberately separated from
+  (restore now vs eliminate the cause).
+- [Root cause analysis](/problem-management/root-cause-analysis/) — the shared
+  investigation step both reactive and proactive paths feed into.
+- [Trend & pattern analysis](/problem-management/trend-analysis/) — the engine
+  that surfaces proactive candidates and detects recurrence.
+- [Monitoring & observability](/monitoring-observability/) — the telemetry that
+  makes proactive detection possible at all.
+- [Postmortems](/postmortems/) — where major incidents are learned from; a strong
+  feeder of reactive problem records.

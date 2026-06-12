@@ -1,0 +1,68 @@
+---
+title: Release & Deployment Management
+description: The discipline of getting changes safely into production — planning what ships, choosing how it rolls out, and reducing the blast radius of every release so that deploying becomes routine instead of frightening.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is about the last mile of delivery: turning a tested change into
+running production behaviour without breaking the service. Most teams that
+struggle here have coupled two separate things into one terrifying event — the
+*deployment* (moving new code onto servers) and the *release* (exposing new
+behaviour to users) — and then do both at once, rarely, in a big batch, with no
+practised way to undo it. The result is the all-hands "release weekend": high
+stress, high risk, and a strong incentive to ship as little as possible, which
+ironically makes each release bigger and riskier still.
+
+The modern answer is to make releasing small, frequent, reversible, and boring.
+You separate deploy from release so code can sit in production, dark, until you
+decide to turn it on. You pick a rollout strategy — gradual, parallel,
+flag-gated — that limits how many users see a bad change before you catch it.
+And you treat the ability to back out as a first-class deliverable, designed and
+tested before the change ships, not improvised at 2am. Done well, this is the
+single biggest lever on change risk, which is why it bridges directly into
+[change enablement](/change-enablement/) and the reliability practices of
+[SLOs and error budgets](/slo-error-budgets/).
+
+## The two words that get conflated
+
+Keeping these distinct is the central insight of the whole cluster:
+
+- **Deployment** — the act of installing a new version of software onto
+  infrastructure. It is a technical event. New code is now *present* in
+  production.
+- **Release** — the act of making new functionality *available to users*. It is
+  a business event. Users can now *experience* the change.
+
+When deploy and release are the same moment, every code push is a customer-
+facing risk and rollback means redeploying old code. When they are decoupled —
+typically with feature flags — you can deploy continuously and release on a
+schedule, to a subset, or instantly off, all without touching the deployment
+pipeline. That decoupling is what turns "release" from an event into a dial.
+
+## Why this matters operationally
+
+- **It is the dominant control on change risk.** The majority of incidents are
+  triggered by changes. How you roll those changes out — all at once or
+  gradually, reversibly or not — determines whether a bad change is a blip or an
+  outage.
+- **Frequency and safety reinforce each other.** Small, frequent releases are
+  easier to reason about, faster to roll back, and lower-risk per release. Rare,
+  large releases are the opposite. The teams that deploy most often are usually
+  the *most* stable, not the least.
+- **It makes "undo" a design requirement.** A release plan without a tested
+  back-out plan is a one-way door. Treating reversibility as part of the
+  deliverable is what lets teams ship boldly.
+- **It connects engineering to operations.** Early-life support — the deliberate
+  heightened attention right after a release — is where deployment hands off to
+  run-the-service, and where a smooth handover prevents the new thing from
+  becoming a chronic source of incidents.
+
+## Topics in this cluster
+
+- [Release planning & policy](/release-deployment-management/release-planning/) — deciding what ships together, on what cadence, and under what rules, so releases are predictable rather than heroic.
+- [Deployment models](/release-deployment-management/deployment-models/) — blue-green, canary, rolling, and feature flags, and how to choose between them by risk, traffic, and statefulness.
+- [Build, test & release pipelines](/release-deployment-management/release-pipelines/) — the automated path from commit to production, and the quality gates that make it trustworthy.
+- [Rollback & back-out plans](/release-deployment-management/rollback-and-backout/) — designing reversibility before you ship, and choosing between rolling back and rolling forward when something breaks.
+- [Early-life support & handover](/release-deployment-management/early-life-support/) — the heightened-attention period after a release and the clean handoff from delivery to operations.

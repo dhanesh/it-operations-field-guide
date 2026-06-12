@@ -1,0 +1,177 @@
+---
+title: Deployment models
+description: Choose how a change reaches production — blue-green, canary, rolling, or feature-flagged — by matching the rollout strategy to the change's risk, the service's traffic, and how much state it carries.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A deployment model is the *strategy* for moving a new version into production and
+exposing it to traffic. The naive model — stop the old version, start the new one
+for everyone at once — maximises blast radius: if the new version is bad, every
+user feels it immediately and the only recovery is a full redeploy. The models
+below all exist to shrink that blast radius, by serving the new version to a
+*subset* of traffic, or in *parallel* with the old, or behind a *switch* you can
+flip off instantly. The model you pick is the single biggest knob on how much a
+bad change can hurt before you catch it.
+
+## When to use it
+
+Choosing a deliberate deployment model matters when:
+
+- **The change is user-facing and reversibility is slow** — a naive all-at-once
+  deploy means a bad change hits everyone before you can react.
+- **The service carries real traffic**, so a small percentage is a meaningful
+  sample to validate against without risking the whole user base.
+- **You want to validate in production** — some failures only show up under real
+  load, real data, and real traffic mix, which staging can't reproduce.
+- **Downtime is unacceptable**, so you need a model that keeps the service
+  serving throughout the switch.
+- **You want to separate deploy from release**, shipping code dark and turning it
+  on independently.
+
+## When NOT to use it
+
+- **Don't canary a service with trivial traffic.** A canary needs enough requests
+  through the new version to produce a statistically meaningful signal. At a few
+  requests a minute, the "canary" tells you nothing before you'd have promoted it
+  anyway — just deploy and watch.
+- **Don't blue-green a large stateful datastore casually.** Standing up a
+  parallel copy of a big stateful system (and keeping both in sync) can cost more
+  than it saves; data-layer changes usually want expand/contract migrations, not
+  a whole second environment.
+- **Don't add feature flags to changes that don't need toggling.** Every flag is
+  conditional logic that must eventually be removed; flags left in place become
+  permanent untested branches. Use them where independent release control earns
+  its keep, not by default.
+- **Don't reach for sophisticated rollout on an internal tool with five users.**
+  The machinery (traffic splitting, automated analysis, parallel environments)
+  has real cost; for low-stakes, low-traffic services a simple deploy with a
+  quick manual back-out is the right amount of engineering.
+
+## How it works
+
+The four common models, in plain terms:
+
+1. **Rolling.** Replace instances of the old version with the new one a few at a
+   time, until the whole fleet is upgraded. The service stays up throughout, and
+   for a window both versions run side by side. Cheap and the common default,
+   but mid-roll you have mixed versions live, and rolling *back* means rolling
+   the old version forward again — not instant.
+
+2. **Blue-green.** Run two complete environments: *blue* (current, live) and
+   *green* (new version, idle). Deploy and smoke-test green out of the traffic
+   path, then switch all traffic from blue to green at once. Rollback is
+   instant — switch back to blue. The cost is running two full environments, and
+   the difficulty of keeping shared state (databases, queues) consistent across
+   the cutover.
+
+3. **Canary.** Route a small slice of real traffic (say 1–5%) to the new version
+   while the rest stays on the old one. Watch the canary's error rate, latency,
+   and key business metrics; if it stays healthy, widen the slice in stages until
+   it's 100%; if it degrades, route the slice back and you've harmed only a few
+   percent of users. This is progressive delivery in its purest form — a
+   gradual, observed, reversible promotion.
+
+4. **Feature flags.** Deploy the new code *off* — wrapped in a conditional that
+   defaults to the old behaviour — then enable it independently: for everyone, a
+   percentage, specific cohorts, or instantly off again. This decouples
+   *deploying* the code from *releasing* the behaviour, so the code can sit dark
+   in production and the "release" becomes a config change, not a deploy.
+
+These compose: you can deploy via rolling or blue-green *and* gate the new
+behaviour behind a flag, then turn the flag on as a canary by percentage. The
+common thread is **progressive delivery** — expose change gradually, observe,
+and keep an instant path back.
+
+## Decision guidance
+
+Match the model to **risk, traffic, and statefulness**:
+
+| Model | Blast radius | Rollback speed | Best when |
+| --- | --- | --- | --- |
+| Rolling | Whole fleet, gradually | Slow (roll forward old) | Stateless services, routine low-risk changes, cost-sensitive |
+| Blue-green | Whole fleet at cutover | Instant (switch back) | Zero-downtime needed, fast undo critical, state manageable |
+| Canary | A few % of users | Fast (shrink the slice) | High traffic, risky change, want production validation |
+| Feature flags | Whatever cohort you enable | Instant (toggle off) | Decouple deploy from release, A/B, gradual behaviour rollout |
+
+Decision rules:
+
+- **Canary criteria:** use a canary when (a) traffic is high enough for a small
+  slice to produce a real signal, (b) the change is risky enough to warrant
+  gradual exposure, and (c) you have the observability to compare canary vs
+  baseline on error rate and latency. Missing any of the three? A canary is
+  ceremony — deploy and watch instead.
+- **When a flag beats a deploy:** prefer a feature flag when you want to release
+  on a *different schedule* than you deploy, ship something dark to test in prod,
+  turn a feature off without a rollback, or run an experiment. Prefer a plain
+  deploy when the change has no meaningful "off" state (a bug fix, a dependency
+  bump) — wrapping it in a flag just adds a dead branch.
+- **Statefulness is the constraint.** Stateless services accept any model freely.
+  The more durable state a change touches (schemas, persisted data, in-flight
+  messages), the more blue-green's "two environments" and canary's "two versions
+  live at once" cost you in consistency — there you lean on backward-compatible
+  expand/contract migrations so both versions can coexist safely.
+
+Default stance: **canary for risky changes on high-traffic services; rolling for
+routine changes; blue-green when instant rollback justifies the cost of a second
+environment; feature flags whenever deploy and release should move
+independently.** The stance flips toward simpler models as traffic, risk, and
+statefulness all drop.
+
+## Common failure modes
+
+- **Canary with no signal.** *Symptom:* the canary is "healthy" because almost no
+  traffic reached it. *Cause:* slice too small or service too quiet. *Fix:* size
+  the canary for statistical meaning, or skip it for low-traffic services.
+- **Mixed-version surprise.** *Symptom:* errors during a rolling deploy from old
+  and new code interacting. *Cause:* the new version isn't compatible with the
+  old running alongside it. *Fix:* make every change backward-compatible for the
+  overlap window; sequence breaking changes via expand/contract.
+- **Flag debt.** *Symptom:* hundreds of stale flags, nobody sure what's on.
+  *Cause:* flags added but never removed after rollout. *Fix:* treat flag removal
+  as part of "done"; set expiry dates; audit and prune regularly.
+- **State split-brain.** *Symptom:* data corruption or lost writes during a
+  blue-green cutover. *Cause:* both environments wrote to state that wasn't safely
+  shared. *Fix:* keep the data layer single and backward-compatible across the
+  cutover; never fork stateful stores casually.
+- **No automated canary analysis.** *Symptom:* a bad canary promoted because a
+  human eyeballed a dashboard and missed it. *Cause:* manual, subjective
+  promotion. *Fix:* define objective promotion criteria (error rate, latency,
+  business KPIs) and automate the go/no-go.
+
+## Signals & metrics
+
+- **Change failure rate** (DORA) — the share of releases that cause a degradation
+  or need remediation. The model's whole job is to drive this down; a good model
+  catches bad changes in the canary before they count as failures.
+- **Canary bake time** — how long the new version serves the canary slice before
+  promotion. Long enough to surface failures under real traffic; too short and
+  you promote blind, too long and you slow delivery.
+- **Rollback / abort rate** — how often a rollout is reversed. Some is healthy
+  (the model is catching problems); a *rising* trend points upstream to weak
+  testing.
+- **Blast radius on failure** — when a change does fail, what fraction of users
+  or requests were affected. A working canary keeps this to single-digit
+  percentages.
+- **Mean time to detect a bad rollout** — how fast canary analysis flags a
+  regression. Shorter detection means smaller blast radius.
+
+Avoid gaming: don't shrink the canary slice or bake time just to "pass" rollouts
+faster — that trades real safety for a green pipeline. The metric to optimise is
+*failures caught before full rollout*, not *rollouts completed*.
+
+## Related practices
+
+- **Rollback & back-out plans** — each model implies a different undo; the model
+  choice and the back-out plan are decided together.
+- **Build, test & release pipelines** — the pipeline orchestrates the rollout and
+  runs the canary analysis that gates promotion.
+- **Release planning & policy** — risk class from planning informs which model a
+  given change warrants.
+- **Monitoring & observability** — canary analysis and post-deploy verification
+  depend entirely on having the right signals instrumented.
+- **SLOs & error budgets** — the error budget tells you how much rollout risk you
+  can afford to take right now.

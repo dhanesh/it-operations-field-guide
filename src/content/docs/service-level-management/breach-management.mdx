@@ -1,0 +1,155 @@
+---
+title: Breach handling & penalties
+description: Decide what happens when you miss a target — detection, customer communication, credits or penalties, and the remediation that stops the same breach recurring.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A breach is a missed target — attainment fell below the committed number, or a
+response/resolution clock ran out. This topic is about having a *pre-agreed
+script* for that moment: how you detect the breach, how and when you tell the
+customer, what consequence (a service credit, a penalty, an escalation right)
+triggers, and how you make sure the same breach doesn't happen again. The point
+of the script is that a breach is a high-pressure, sometimes contractual,
+sometimes expensive event — and the worst time to invent your response is while
+it's unfolding with the customer watching.
+
+## When to use it
+
+Have a breach process ready when:
+
+- **An agreement carries consequences** — credits, penalties, escalation, or
+  termination rights tied to missing a target.
+- **You're approaching a breach threshold** and need to act before the line is
+  crossed, not after.
+- **A breach has occurred** and the consequence and communication have to be
+  handled correctly and promptly.
+- **A pattern of near-misses** suggests breaches are coming and you want the
+  response rehearsed.
+- **Penalty exposure is material** enough that getting the response wrong costs
+  real money or the relationship.
+
+## When NOT to use it
+
+- **Don't build a formal breach process for agreements with no consequence.** An
+  internal best-effort target that triggers nothing needs a note in the service
+  review, not a penalty workflow.
+- **Don't treat every dip as a breach event.** A momentary degradation that
+  recovers inside the window and doesn't cross the target isn't a breach —
+  invoking the full process cries wolf and exhausts everyone.
+- **Don't let the penalty become the whole response.** Paying the credit and
+  moving on, with no remediation, guarantees a repeat; the consequence is the
+  smaller half of breach handling.
+- **Don't improvise communication.** Ad-hoc, defensive, or delayed customer
+  messaging during a breach does more relationship damage than the breach itself
+  — if you have no agreed comms plan, that's the gap to fix first.
+
+## How it works
+
+1. **Detect early — ideally before the breach.** Alert on attainment approaching
+   the threshold and on the *rate* it's heading there, so you can act inside the
+   window rather than discover the breach in next month's report.
+2. **Confirm the breach against the definition.** Check it against the agreed
+   measurement, vantage point, window, and exclusions — the same definition that
+   set the target. A disputed breach usually traces to a fuzzy definition.
+3. **Communicate to the customer promptly and plainly.** Acknowledge it, state
+   impact and cause at the right level of detail, and say what you're doing.
+   Proactive honest contact beats the customer discovering it themselves.
+4. **Apply the agreed consequence.** Calculate and apply the credit or penalty
+   exactly as the agreement specifies — no more (you don't owe goodwill you
+   didn't sign), no less (silent non-payment poisons trust).
+5. **Remediate the cause.** Run the engineering follow-up (root cause, fix,
+   guardrail) so the breach doesn't recur. This is the part that actually
+   protects future attainment.
+6. **Feed it back into the review.** Record the breach, its consequence, and its
+   remediation; surface patterns at the service review so recurring breaches
+   drive a target or investment decision.
+
+## Decision guidance
+
+The first decision is *how to structure the consequence* in the agreement, which
+governs everything downstream:
+
+| Consequence model | How it works | Fits when |
+| --- | --- | --- |
+| Service credits | % of fee refunded per breach band | Standard external SLAs; predictable, capped exposure |
+| Tiered penalties | Escalating penalty by severity/duration | High-stakes services where prolonged breaches must hurt |
+| Escalation rights | Customer gains review/exec-escalation rights | Relationship-led deals where money isn't the lever |
+| Earn-back / no penalty | Breach noted, credit "earned back" by recovery | Partnership-style or internal agreements |
+
+The second decision is *when to communicate*:
+
+| Situation | Communication timing |
+| --- | --- |
+| Breach imminent (approaching threshold) | Proactive heads-up before the line is crossed |
+| Breach confirmed, customer-visible | Immediately, before they ask |
+| Breach confirmed, not customer-visible | At the next review, with context |
+| Disputed measurement | Pause penalty, reconcile definition jointly first |
+
+Default stance: **detect approaching breaches early enough to act inside the
+window, communicate proactively the moment a customer-visible breach is
+confirmed, apply the agreed consequence exactly, and always pair it with
+remediation — the credit without the fix is theatre.** Cap your penalty exposure
+in the agreement so a bad month can't become an existential one. The stance
+shifts toward heavier, faster, more formal handling as penalty exposure and
+customer visibility rise, and toward lightweight review-time notes for
+no-consequence internal targets.
+
+## Common failure modes
+
+- **No consequence at all.** *Symptom:* targets are breached routinely with zero
+  effect, so nobody takes them seriously. *Cause:* the agreement has a number but
+  no teeth. *Fix:* attach a real, capped consequence — credits or escalation —
+  so the target constrains behaviour.
+- **Penalty without remediation.** *Symptom:* the same breach recurs while you
+  keep paying credits. *Cause:* the consequence is treated as the whole response.
+  *Fix:* make root-cause remediation a mandatory, tracked part of every breach.
+- **Reactive, defensive comms.** *Symptom:* the customer finds the breach first
+  and you respond by minimising it. *Cause:* no agreed proactive comms plan.
+  *Fix:* pre-write the breach communication path; reach out before they do.
+- **Surprise breach.** *Symptom:* a breach appears in the monthly report that
+  nobody saw coming. *Cause:* attainment isn't monitored in-window. *Fix:* alert
+  on approaching-threshold and burn rate, not just end-of-period totals.
+- **Definition dispute.** *Symptom:* customer and provider disagree on whether a
+  breach even occurred. *Cause:* fuzzy measurement, vantage point, or exclusions.
+  *Fix:* pin the definition precisely up front (see measurement & reporting);
+  reconcile before applying any penalty.
+
+## Signals & metrics
+
+- **Breach count** — number of target breaches per period, by agreement. The
+  headline lagging indicator; a rising count demands a target or investment
+  decision.
+- **Penalty cost** — total credits/penalties paid per period. Translates
+  reliability gaps into money the business can weigh against remediation spend.
+- **Time-to-detect a breach** — interval from breach onset to it being known.
+  *Good:* detected in-window, before the customer; *bad:* discovered in the
+  report.
+- **Remediation closure rate** — share of breaches with completed root-cause
+  fixes. *Good:* near total; *bad:* breaches close with a credit and no fix.
+- **Repeat-breach rate** — proportion of breaches matching a prior cause. High
+  means remediation isn't sticking — the most damning signal here.
+- **Proactive-communication rate** — share of customer-visible breaches where you
+  reached out before the customer did.
+
+Avoid gaming: don't suppress a breach by quietly excluding the failure window, and
+don't dispute a clear breach to dodge a penalty — both convert a service problem
+into a trust problem.
+
+## Related practices
+
+- **Measurement & reporting** — defines what counts as a breach and supplies the
+  detection signal.
+- **Defining service targets** — the target whose miss constitutes the breach;
+  recurring breaches feed back into target renegotiation.
+- **Service reviews & improvement** — where breach patterns are examined and
+  turned into target or investment decisions.
+- **Incident management** (/incident-management/) — a customer-visible breach is
+  usually driven by an incident; the two responses run in parallel.
+- **Error-budget policy** (/slo-error-budgets/) — the engineering-side analogue:
+  pre-agreed actions triggered when the internal reliability budget runs out.
+- **Postmortems** (/postmortems/) — the remediation half of breach handling
+  borrows directly from blameless postmortem practice.

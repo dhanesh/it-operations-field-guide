@@ -1,0 +1,174 @@
+---
+title: Change models & automation
+description: Decide which changes to turn into pre-defined, pre-authorised models and pipelines — so the safe path is encoded once and repeated reliably, instead of being re-judged and hand-run every time.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A change model is a pre-defined, repeatable procedure for a recurring change:
+the exact steps, the pre-approved authorisation, the rollback, and the
+verification, captured once so every future instance follows the same proven path.
+Automation is what executes that model without hand-running it — a pipeline, a
+script, a self-service action. Together they are how a change becomes a
+[standard change](/change-enablement/change-types/): the model carries the
+assessment and the approval, so individual instances need neither.
+
+The purpose is to move safety *out of human memory and into the procedure*. A
+change that depends on an engineer remembering the right order of steps, the right
+rollback, and the right checks will eventually be run by someone who doesn't —
+under pressure, at 2 a.m., on their second week. A model encodes the safe path so
+it's followed consistently, and automation makes following it the default rather
+than a discipline. This is the mechanism that lets a mature organisation push the
+bulk of its change volume into the pre-approved, low-friction lane.
+
+## When to use it
+
+Build a change model when:
+
+- **A change recurs.** The same change happening repeatedly is the clearest signal:
+  the effort to encode it is amortised across every future run.
+- **The procedure is well-understood and stable.** You can write down the steps,
+  the rollback, and the success criteria with confidence, because they don't change
+  run to run.
+- **Consistency matters.** When the risk is in *doing it slightly differently each
+  time* — a deploy, a cert rotation, a scaling action — a model removes the
+  variance.
+- **You want to remove human latency from the routine.** Modelling and automating a
+  change is how you get same-day standard changes instead of a review queue.
+- **The change is a good automation candidate** — deterministic, with clear inputs,
+  observable success, and a clean rollback.
+
+## When NOT to use it
+
+- **Don't model a change you don't yet understand.** Encoding a half-understood
+  procedure just automates your mistakes faster. Run it as a normal change a few
+  times, learn it, *then* model it.
+- **Don't model genuinely novel or one-off changes.** A first-of-its-kind
+  migration or a bespoke cut-over carries its risk in its novelty — the value of a
+  model is repetition, which a one-off lacks. Assess and run it as a normal change.
+- **Don't automate a change without a tested rollback.** Automation runs a bad
+  change as efficiently as a good one; without an automated, *tested* back-out, you
+  have built a faster way to break production. The rollback is part of the model,
+  not an afterthought.
+- **Don't let models ossify.** A model is a *standing pre-authorisation*; if the
+  underlying system changes and the model doesn't, you're automating a procedure
+  that no longer fits. An un-owned, un-reviewed model is latent risk.
+- **Don't over-engineer rare changes.** Building a polished pipeline for a change
+  that runs twice a year rarely pays back — match the automation investment to the
+  frequency.
+
+## How it works
+
+1. **Identify the candidate.** Mine the [change log](/change-enablement/change-calendar/)
+   for frequent, low-risk, repeatable changes — these are your highest-leverage
+   modelling targets.
+2. **Assess it once, thoroughly.** Run a full
+   [risk assessment](/change-enablement/risk-assessment/) on the *procedure* (not
+   an instance): blast radius, reversibility, the conditions under which it's safe.
+   This assessment is what licenses the pre-authorisation.
+3. **Define the model.** Capture the trigger and pre-conditions, the ordered steps,
+   the rollback/back-out, the verification, and an owner with a review date. Get it
+   sanctioned once by the appropriate
+   [authority](/change-enablement/approval-and-authorities/) — that approval now
+   covers every conforming instance.
+4. **Automate the execution.** Encode the steps as a pipeline, script, or self-
+   service action, with the verification and rollback built in. Progressive-delivery
+   mechanisms belong here: staged rollout, canary, automated health checks, and
+   automatic rollback on failure are how the model stays safe at speed.
+5. **Run instances as standard changes.** Each conforming run is logged, executed
+   (ideally automatically), self-records on the calendar, and verifies itself. No
+   per-instance approval — the model already carries it.
+6. **Govern the catalogue.** Periodically re-validate each model against the
+   current system; retire or revise any whose assumptions have drifted. A standard
+   change is only as safe as the last time its model was confirmed true.
+
+The throughline: pre-pay the assessment and approval once, encode the safe path,
+and let the routine flow. This is the same instinct as
+[SRE's automation of toil](/service-ops-sre-bridge/) — replace fragile, repeated
+human effort with a reliable, observable, reversible system.
+
+## Decision guidance
+
+| Question | If yes | If no |
+| --- | --- | --- |
+| Does this change recur? | Candidate for a model | Run as normal/emergency |
+| Is the procedure stable and understood? | Model it | Learn it first as a normal change |
+| Is there a tested, automatable rollback? | Safe to automate | Don't automate yet — build the rollback |
+| Is it deterministic with observable success? | Strong automation fit | Keep a human in the loop |
+| Will the frequency repay the build? | Automate fully | Document the model; run it semi-manually |
+
+Default stance: **aggressively model and automate the routine; leave the novel to
+human judgement.** The strategic goal of change enablement is to grow the share of
+change flowing through pre-approved models, because that is what simultaneously
+raises safety (consistency, built-in rollback) and speed (no review latency) —
+the two things heavyweight approval normally trades off against each other. This is
+the resolution of the board-versus-progressive-delivery tension that runs through
+this cluster: you don't choose between control and velocity, you *encode* the
+control into the model so velocity comes for free. A change that ships through a
+reviewed pipeline with automated canary and rollback is often *safer* than one a
+board waved through, because the safety is mechanical and repeatable rather than a
+one-time human glance. Where it flips: a change whose risk lives in its novelty or
+irreversibility resists modelling — there, slow human judgement is correct, and
+trying to automate it is the mistake.
+
+## Common failure modes
+
+- **No rollback in the model.** *Symptom:* an automated change fails and there's no
+  fast way back. *Cause:* the model captured the forward path but not the reverse.
+  *Fix:* make a tested, automated back-out a required, non-negotiable part of every
+  model — no rollback, no automation.
+- **Ossified models.** *Symptom:* a long-standing standard change suddenly causes
+  an incident. *Cause:* the system evolved but the pre-authorised model didn't.
+  *Fix:* every model has an owner and a review date; re-validate on system change,
+  not just on a timer.
+- **Automating the un-understood.** *Symptom:* the automation reliably does the
+  wrong thing at scale. *Cause:* a procedure was encoded before it was truly
+  understood. *Fix:* require a track record of safe manual/normal runs before a
+  change is admitted to the model catalogue.
+- **Model sprawl.** *Symptom:* dozens of overlapping, half-maintained models nobody
+  fully trusts. *Cause:* models created ad hoc with no governance. *Fix:* a single
+  owned catalogue, consolidation of near-duplicates, and retirement of unused
+  models.
+- **Silent drift into "standard".** *Symptom:* changes are being run as standard
+  that never had a sanctioned model. *Cause:* "we always do it this way" treated as
+  pre-authorisation. *Fix:* a change is standard only if it maps to an actual,
+  approved, governed model — informal habit is not pre-authorisation.
+
+## Signals & metrics
+
+- **% standard (pre-approved) changes** — the headline indicator that modelling is
+  working: the share of total change flowing through models. *Good:* high and
+  rising; *bad:* flat, meaning routine change is still hand-reviewed.
+- **Change failure rate of standard (modelled) changes** — modelled changes should
+  fail *less* than normal ones; that's the payoff of encoded, tested procedures. If
+  they don't, the models are admitting risk they shouldn't.
+- **Change lead time for modelled changes** — should be near-zero (automated
+  execution, no approval wait). A standard change still taking days means the
+  automation or pre-authorisation isn't real.
+- **Model coverage of frequent changes** — of your most frequent changes, what
+  share are modelled. A long tail of frequent-but-unmodelled changes is unrealised
+  leverage.
+- **Model staleness** — share of models past their review date. *Bad:* a growing
+  backlog of un-reviewed pre-authorisations is accumulating latent risk.
+
+Avoid gaming: don't inflate the standard percentage by modelling risky changes you
+shouldn't — the per-type failure rate is the guard. And don't count a procedure as
+"modelled" if it has no tested rollback and no owner; that's a habit dressed up as
+a control.
+
+## Related practices
+
+- **Standard, normal & emergency** — a change model is precisely what makes a
+  change eligible to be a standard, pre-authorised change.
+- **Risk & impact assessment** — the one-time, thorough assessment of the
+  procedure is what licenses the model's pre-authorisation.
+- **Approvals & change authorities** — the model is sanctioned once by an
+  authority; that approval then covers every conforming instance.
+- **Scheduling & change calendar** — automated, modelled changes should self-record
+  on the calendar so visibility survives automation.
+- **Toil & automation** ([later cluster](/toil-automation/)) and
+  **release & deployment** ([later cluster](/release-deployment-management/)) — the
+  engineering disciplines that build the pipelines and rollbacks a model relies on.

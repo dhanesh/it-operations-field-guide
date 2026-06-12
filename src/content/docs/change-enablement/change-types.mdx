@@ -1,0 +1,164 @@
+---
+title: Standard, normal & emergency
+description: Decide which of the three change types a change belongs to — because the type, not the ticket, determines how much review, scheduling, and ceremony it gets.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Almost every change-control system sorts changes into three types that differ in
+how much scrutiny they receive before they run: **standard** changes are
+low-risk, repeatable, and pre-authorised, so they need no per-instance approval;
+**normal** changes are everything that must be assessed and approved individually
+before scheduling; and **emergency** changes are urgent fixes — usually to
+restore service or close an active security hole — that cannot wait for the
+normal cycle and use an expedited path. The type is the single most consequential
+attribute of a change, because it sets the approval path, the lead time, and how
+much ceremony the change carries.
+
+The purpose of typing is to spend control where it pays off. A change that has
+run safely a hundred times should not queue behind the same review as a
+first-of-its-kind database migration, and a fix for a live outage should not wait
+two days for a weekly board.
+
+## When to use it
+
+You need explicit change types as soon as:
+
+- **Change volume outgrows individual review.** Once more changes happen per week
+  than a human can meaningfully assess, you must pre-authorise the routine ones or
+  the review becomes a rubber stamp.
+- **Routine, repeatable changes dominate your queue.** If the same low-risk change
+  recurs constantly — a cert rotation, a scaling adjustment, a standard package
+  bump — it is a candidate to become a standard change.
+- **You need predictable lead times.** Typing lets you promise "standard changes
+  ship same-day, normal changes are reviewed within N days" instead of one opaque
+  queue.
+- **You have a real path for emergencies.** Without a defined emergency type,
+  every urgent fix either waits dangerously or bypasses control entirely, which is
+  worse.
+
+## When NOT to use it
+
+- **Don't create a standard-change catalogue you can't keep current.** A standard
+  change is a *standing pre-authorisation*; if the underlying procedure drifts and
+  the pre-approval isn't revisited, you have authorised risk you no longer
+  understand. Below a certain change volume, simple per-change review is cheaper
+  than maintaining the catalogue.
+- **Don't reach for the emergency type to skip the queue.** Emergency is for
+  genuine urgency — active or imminent service loss — not for "I forgot to plan
+  ahead." Routine use of the emergency path is the clearest sign your normal lead
+  time is too slow (fix the lead time, not by abusing the type).
+- **Don't type a change as standard just because it's frequent.** Frequency is
+  necessary but not sufficient: a frequent change with a wide blast radius or a
+  weak rollback is still a normal change.
+- **Don't add types beyond these three.** Inventing "minor", "expedited",
+  "pre-approved-normal" tiers multiplies the classification decision without adding
+  control. Keep it to three and let risk assessment do the nuance within them.
+
+## How it works
+
+A change enters the system and is routed by type:
+
+1. **Classify on intake.** The requester proposes a type; risk assessment confirms
+   or overrides it (see [risk & impact assessment](/change-enablement/risk-assessment/)).
+   This is the gate everything else depends on.
+2. **Standard path.** The change matches a pre-approved
+   [change model](/change-enablement/change-models/). No per-instance approval —
+   the authority was granted once, when the model was defined. The change is
+   logged, executed (often automatically), and recorded. Its safety lives in the
+   model, not in a reviewer.
+3. **Normal path.** The change is assessed for risk and impact, routed to the
+   appropriate authority — [peer review or a board](/change-enablement/approval-and-authorities/)
+   depending on risk — scheduled against the
+   [change calendar](/change-enablement/change-calendar/), executed, and verified.
+   This is the full cycle, and most novel or higher-risk work runs here.
+4. **Emergency path.** Service is down or a critical vulnerability is live. A
+   stripped-down authority (often a single on-call approver or a small emergency
+   authority) gives a fast go/no-go; the change runs immediately; the full
+   documentation, risk assessment, and review are completed *retrospectively*,
+   not skipped.
+
+The flow is the same skeleton — assess, authorise, schedule, execute, verify —
+compressed or pre-paid depending on type. Standard pre-pays the authorisation;
+emergency defers the documentation; normal does it all in order.
+
+## Decision guidance
+
+How to choose the type:
+
+| Test | Standard | Normal | Emergency |
+| --- | --- | --- | --- |
+| Is it urgent (service down / live threat)? | No | No | Yes |
+| Is it low-risk **and** repeatable **and** has a proven procedure? | Yes | — | — |
+| Does it need per-instance assessment before it's safe? | No | Yes | Yes, but after the fact |
+| Who authorises? | Pre-authorised (the model) | Peer or board, by risk | Expedited authority, retrospective review |
+
+Default stance: **make standard the destination for as much of your volume as you
+can honestly justify, keep emergency as rare as you can make it, and let normal be
+the residual — not the default.** A healthy system has most changes flowing
+through the standard lane, a meaningful minority through normal, and emergency in
+low single-digit percentages. If normal is your largest bucket, you are under-
+investing in change models; if emergency is, your normal lead time is broken or
+your reliability is.
+
+The classification flips toward **normal** the moment a "standard" change touches
+something new — a different system, a changed dependency, a first run after a
+procedure update. Pre-authorisation is specific to the procedure that was
+assessed; novelty voids it.
+
+## Common failure modes
+
+- **Emergency-change abuse.** *Symptom:* a steady stream of "emergency" changes,
+  many of which were foreseeable. *Cause:* the normal lead time is too slow, so
+  engineers route around it. *Fix:* measure the emergency rate, audit a sample for
+  genuine urgency, and attack the root cause — usually a slow normal queue or a
+  fragile service generating real emergencies.
+- **Standard-change drift.** *Symptom:* a pre-approved change causes an incident
+  because the procedure changed but the pre-authorisation didn't. *Cause:* standard
+  changes treated as permanent rather than periodically re-validated. *Fix:* give
+  every standard change an owner and a review date; re-confirm the model when the
+  underlying system changes.
+- **Everything-is-normal stagnation.** *Symptom:* a giant normal queue, slow lead
+  times, frustrated engineers. *Cause:* no investment in promoting routine changes
+  to standard. *Fix:* mine the change log for the most frequent low-risk changes
+  and convert them to models — this is the single highest-leverage improvement.
+- **Mis-typed high-risk-as-standard.** *Symptom:* a change ran with no review and
+  caused wide impact. *Cause:* "frequent" was mistaken for "low-risk". *Fix:*
+  require a blast-radius and rollback check before any change is admitted to the
+  standard catalogue — frequency alone never qualifies it.
+
+## Signals & metrics
+
+- **% standard (pre-approved) changes** — the share of total change volume flowing
+  through the standard lane. *Good:* high and rising as you mature; *bad:* stuck
+  low, meaning routine work is still hand-reviewed.
+- **Emergency change %** — emergency changes as a fraction of all changes. *Good:*
+  low single digits; *bad:* a double-digit or climbing rate signals lead-time or
+  reliability problems, or process avoidance.
+- **Change lead time by type** — proposal to production, tracked per type. Standard
+  should be near-instant, normal predictable, emergency immediate. A normal lead
+  time creeping up is what *creates* emergency-change abuse.
+- **Change failure rate by type** — the share of changes that cause an incident or
+  need remediation, split by type. If standard changes fail at the same rate as
+  normal, your standard catalogue is mis-classified and admitting real risk.
+
+Avoid gaming: don't inflate the standard percentage by re-labelling risky changes
+as standard to hit a target — watch the failure rate *per type* to catch it.
+Equally, don't suppress the emergency count by quietly running urgent fixes as
+unlogged normal changes; that just blinds you.
+
+## Related practices
+
+- **Risk & impact assessment** — the input that confirms or overrides the proposed
+  type; typing without assessment is guesswork.
+- **Approvals & change authorities** — the type selects which authority a change
+  faces, from peer review to a board.
+- **Change models & automation** — what makes a change eligible for the standard
+  type: a pre-defined, pre-authorised procedure.
+- **Scheduling & change calendar** — normal and emergency changes are scheduled
+  and visible; freeze windows interact with type.
+- **Release & deployment management** ([later cluster](/release-deployment-management/))
+  — the engineering machinery that executes many changes, especially via pipelines.

@@ -1,0 +1,67 @@
+---
+title: On-Call & Incident Response
+description: The practitioner side of reliability — how to design humane on-call rotations, keep the pager meaningful, run a live incident with clear roles, and write the runbooks that make a 3am page survivable.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is about the human end of reliability: what actually happens when a
+system breaks at 3am and a person has to make it stop. The other SRE clusters
+give you the measurements and budgets; this one gives you the operating
+mechanics for the people holding the pager. It is deliberately distinct from the
+organisation-level [incident-management](/incident-management/) process — that
+cluster covers the cross-functional lifecycle of an incident as a service event
+(prioritisation, stakeholder comms, the major-incident procedure). This cluster
+covers the *responder's* reality: the rotation you sit on, the alert that wakes
+you, the command structure you run the live response under, the runbook you
+follow, and whether any of it is sustainable week after week.
+
+Get this wrong and the symptoms are universal: a pager that cries wolf until
+nobody trusts it, a hero who is the only person who can fix anything, incidents
+that descend into a chaotic group chat, and an on-call rotation that quietly
+burns out your best engineers. Each of those is a solvable design problem, and
+this cluster treats them as such.
+
+## The four moving parts
+
+On-call health comes down to four things working together, and a failure in any
+one poisons the others:
+
+- **The rotation** — who is responsible when, and how responsibility passes
+  cleanly from one person to the next. A badly shaped rotation (too small, too
+  long, no secondary) is the root cause behind most burnout.
+- **The pager** — what is allowed to interrupt a human, and what is not. Every
+  alert that wakes someone for nothing erodes trust in the ones that matter.
+  Paging discipline is the single biggest lever on on-call quality of life.
+- **The live response** — how a chaotic moment becomes an organised one: a
+  single decision-maker, explicit roles, a clear comms channel. Without
+  structure, severity scales into confusion.
+- **The knowledge** — the runbooks and playbooks that turn "only Priya knows how
+  to fail this over" into "anyone on-call can follow the steps". This is what
+  makes the other three survivable.
+
+## Why this matters operationally
+
+- **On-call is a load-bearing cost, not a free resource.** It consumes attention,
+  sleep, and goodwill. Treating it as something engineers "just do" on top of
+  their day job is how teams lose people. It should be designed, measured, and
+  compensated like the operational commitment it is.
+- **The pager is a trust instrument.** Its entire value is that when it fires,
+  someone believes it and acts. Noise spends that trust; once spent, real
+  incidents get ignored. Paging hygiene protects the one thing on-call depends on.
+- **Structure beats heroics under pressure.** The teams that recover fastest from
+  serious incidents are not the ones with the smartest individual responder —
+  they are the ones with the clearest roles and the best runbooks, so anyone can
+  drive.
+- **Sustainability is a reliability property.** A burnt-out, sleep-deprived
+  rotation makes worse decisions and misses signals. Humane on-call is not a perk;
+  it is part of how you stay reliable.
+
+## Topics in this cluster
+
+- [On-call rotations & handoffs](/oncall-incident-response/oncall-rotations/) — how to size, shape, and schedule a rotation (follow-the-sun, primary/secondary) and pass the baton without dropping context.
+- [Alerting & paging hygiene](/oncall-incident-response/alerting-and-paging/) — the discipline of deciding what pages, what tickets, and what gets deleted — so the pager stays meaningful.
+- [Incident command system](/oncall-incident-response/incident-command/) — the role structure that turns a live incident from a chaotic group chat into a coordinated response.
+- [Runbooks & playbooks](/oncall-incident-response/runbooks/) — how to write operational guides that an exhausted responder can actually follow, and keep them from rotting.
+- [Sustainable on-call & toil load](/oncall-incident-response/sustainable-oncall/) — measuring and protecting on-call health so the rotation doesn't quietly burn down your team.

@@ -1,0 +1,169 @@
+---
+title: Build, test & release pipelines
+description: Build the automated path from commit to production — the stages, quality gates, and promotion rules that make shipping fast, repeatable, and trustworthy enough to do many times a day.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A release pipeline is the automated sequence that takes a change from a committed
+source revision to running in production: build the artifact, test it, scan it,
+promote it through environments, and deploy it — with gates between stages that a
+change must pass to proceed. It exists to replace the error-prone manual release
+(someone running steps from a wiki page at midnight) with a repeatable, audited,
+push-button process. A good pipeline is what makes frequent, low-risk releasing
+*possible*: when shipping is one reliable automated path, you can afford to do it
+often and small.
+
+## When to use it
+
+Build and invest in a real pipeline when:
+
+- **Releases involve more than one manual step**, and steps get skipped or
+  mis-ordered under pressure.
+- **More than one person ships the service**, so a shared, consistent process
+  beats each person's bespoke routine.
+- **You want frequent releases** — manual release effort is the tax that forces
+  batching; automating it removes the tax.
+- **You need an audit trail** of what was built from which commit, what gates it
+  passed, who approved it, and when it deployed.
+- **Quality bars must be enforced uniformly** — tests, security scans, and
+  policy checks that can't be skipped because they're wired into the path.
+
+## When NOT to use it
+
+- **Don't over-engineer the pipeline for a throwaway or spike.** A prototype that
+  may never ship doesn't need a six-stage promotion pipeline; that effort is
+  better spent once the thing is real.
+- **Don't gate on tests you don't trust.** A flaky test suite wired as a blocking
+  gate trains people to "just re-run it" until green, which defeats the gate and
+  erodes faith in every gate. Fix or quarantine flaky tests before they guard the
+  pipeline.
+- **Don't build gates that only theatre.** A security scan whose findings nobody
+  triages, or an approval that's always rubber-stamped, adds latency without
+  safety. Either make the gate meaningful or remove it.
+- **Don't couple unrelated services into one mega-pipeline** just because you
+  can. Independent services should release independently; forcing them through a
+  shared pipeline reintroduces the coordination and batching you were trying to
+  escape.
+
+## How it works
+
+The canonical stages, commit to production:
+
+1. **Source / trigger.** A commit (or merge) to the tracked branch kicks off the
+   pipeline. The exact source revision is recorded — every downstream artifact
+   traces back to it.
+2. **Build.** Compile and package once into an immutable artifact (a container
+   image, a binary, a bundle). *Build once, promote that same artifact* through
+   every environment — never rebuild per stage, or you risk shipping something
+   you never tested.
+3. **Automated test gates.** Unit, integration, and contract tests run against
+   the artifact. Failing tests stop the pipeline. This is the first and cheapest
+   place to catch regressions.
+4. **Security & policy scans.** Dependency vulnerability scanning, secret
+   detection, license and policy checks. Critical findings block promotion.
+5. **Promote to staging / pre-production.** Deploy the *same* artifact to an
+   environment that resembles production; run smoke tests, end-to-end checks, and
+   any manual verification the change class requires.
+6. **Approval gate (by risk class).** Low-risk, pre-authorised changes proceed
+   automatically; novel or high-impact ones pause for human sign-off — the
+   pipeline's tie-in to [change enablement](/change-enablement/).
+7. **Deploy to production.** Execute the chosen
+   [deployment model](/release-deployment-management/deployment-models/) —
+   rolling, blue-green, canary, or flag-gated — not a naive all-at-once swap.
+8. **Post-deploy verification.** Automated smoke tests and health/SLO checks
+   confirm the release is healthy; canary analysis decides promotion; failure
+   triggers the back-out path.
+
+Two principles hold the whole thing together: **immutable artifacts** (the thing
+you test is byte-for-byte the thing you ship) and **promotion, not rebuilding**
+(confidence accumulates as one artifact passes successive gates).
+
+## Decision guidance
+
+The central trade-off is **gate strength vs delivery speed** — every gate adds
+safety and latency, so place gates where they earn their cost.
+
+| Gate | Catches | Worth blocking on when |
+| --- | --- | --- |
+| Unit / integration tests | Logic regressions | Always — cheapest, fastest signal |
+| Security / dependency scan | Known vulnerabilities, secrets | Always for anything internet-facing or handling sensitive data |
+| Staging smoke / e2e | Integration & environment issues | Service has real external dependencies or stateful behaviour |
+| Manual approval | Judgement on novel/high-impact risk | Change is outside the pre-authorised standard set |
+| Post-deploy / canary analysis | Failures only real traffic reveals | High-traffic or high-risk production changes |
+
+Decision rules:
+
+- **Push gates left.** The earlier a gate catches a defect, the cheaper the fix —
+  prefer a fast unit test over a slow end-to-end one over a production rollback.
+- **Automate the standard path; reserve humans for the exceptional.** A human
+  approval on every release is a bottleneck and quickly becomes a rubber stamp.
+  Pre-authorise the safe majority and spend human judgement on the risky few.
+- **Keep the pipeline fast.** A pipeline slow enough that people batch work to
+  avoid running it has defeated its purpose. Parallelise stages, cache builds,
+  and split slow test tiers so the common path stays quick.
+
+Default stance: **fully automated commit-to-production for standard changes, with
+test and security gates that genuinely block, an immutable build-once artifact,
+and a deployment model (not a blind swap) at the end.** The stance adds manual
+approval gates only for change classes whose risk justifies the latency, and adds
+heavier staging verification only where production state or external dependencies
+make pre-production validation worthwhile.
+
+## Common failure modes
+
+- **Rebuild-per-stage.** *Symptom:* staging passes but production ships something
+  subtly different and breaks. *Cause:* the artifact was rebuilt for each
+  environment instead of promoted. *Fix:* build once, promote the identical
+  artifact everywhere.
+- **Flaky gate erosion.** *Symptom:* "just re-run it" is the team's reflex to a
+  red build. *Cause:* unreliable tests as blocking gates. *Fix:* quarantine and
+  fix flaky tests; a gate you routinely override isn't a gate.
+- **Snowflake pipeline.** *Symptom:* releases work only when one person runs
+  them. *Cause:* manual steps and undocumented local config outside the
+  automation. *Fix:* pull every step into the pipeline-as-code; nothing ships by
+  hand.
+- **Slow-pipeline batching.** *Symptom:* people accumulate changes to avoid a
+  30-minute pipeline. *Cause:* the automated path is too slow to run per change.
+  *Fix:* speed it up — parallelism, caching, test tiering — until running it per
+  change is painless.
+- **Gate theatre.** *Symptom:* scans and approvals always pass, findings never
+  acted on. *Cause:* gates added for appearance, not enforcement. *Fix:* make
+  findings block and get triaged, or remove the gate so it stops adding latency
+  for nothing.
+
+## Signals & metrics
+
+- **Lead time for changes** (DORA) — commit to running in production. The
+  pipeline's headline metric; a fast, trusted pipeline drives this down.
+- **Deployment frequency** (DORA) — enabled directly by pipeline speed and
+  reliability; a painful pipeline suppresses frequency.
+- **Pipeline success rate** — share of runs that pass without manual
+  intervention. Low or erratic success points to flaky gates or environment
+  drift.
+- **Pipeline duration** — wall-clock commit-to-deploy. Watch the trend; a
+  creeping pipeline quietly re-introduces batching.
+- **Change failure rate** (DORA) — escaped defects that reach production. Rising
+  failure rate with green pipelines means the gates aren't catching what matters.
+- **Escaped-defect / gate-effectiveness** — defects found in production that a
+  gate *should* have caught, by stage. Tells you where to strengthen gates.
+
+Avoid gaming: don't hit a lead-time target by weakening or removing gates — that
+moves defects from the pipeline into production. Speed and safety are both
+required; a fast pipeline that ships bugs is not a good pipeline.
+
+## Related practices
+
+- **Deployment models** — the pipeline's final stage executes the chosen rollout
+  strategy.
+- **Rollback & back-out plans** — post-deploy verification failure must trigger a
+  tested, ideally automated, back-out.
+- **Release planning & policy** — the policy's entry criteria become the
+  pipeline's gates.
+- **Change enablement** — the approval gate is where the pipeline meets change
+  authorisation.
+- **Toil & automation** — a manual release process is classic toil; the pipeline
+  is its automation.

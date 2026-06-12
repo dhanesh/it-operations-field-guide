@@ -1,0 +1,147 @@
+---
+title: Measuring & budgeting toil
+description: Decide how to count toil hours, express them as a share of your team's time, and set a defensible ceiling that triggers action when it's breached.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Measuring toil means turning the manual, repetitive work your team does into a
+number — usually toil hours as a fraction of total operational time — and then
+setting a ceiling on that fraction so that crossing it forces a deliberate
+response. The point is not the precision of the number; it's that a counted,
+capped quantity changes the conversation. "Ops feels heavy" is unactionable.
+"Toil was 38% of our hours this month against a 25% cap, driven mostly by the
+billing service" is a decision waiting to be made. The toil budget is the
+operational sibling of the error budget: a pre-agreed limit on a kind of cost,
+where breaching it is a signal, not a surprise.
+
+## When to use it
+
+Start measuring and budgeting toil when:
+
+- **You suspect sustaining work is crowding out engineering** but can't prove it,
+  so requests for headcount or roadmap time get waved away.
+- **A team is burning out** and you need an objective load metric instead of
+  anecdote.
+- **You're standing up an operations or reliability function** and want a
+  baseline before you start cutting toil, so improvement is measurable.
+- **Toil is unevenly distributed** across services or people, and you need to see
+  *where* it concentrates to target the fix.
+- **You want a trigger for staffing or push-back decisions** — a breached cap is
+  the evidence that demand exceeds capacity to absorb it sustainably.
+
+## When NOT to use it
+
+- **Don't build heavyweight time-tracking for a tiny team.** If five people can
+  describe their toil over coffee, a lightweight tally beats a formal system
+  whose overhead is itself toil. Match the measurement cost to the stakes.
+- **Don't chase decimal-point accuracy.** Toil measurement is inherently rough —
+  people estimate, attributions blur. Spending effort to get from "about a third"
+  to "31.4%" buys nothing; act on bands.
+- **Don't measure without intending to act.** A toil dashboard nobody uses to
+  make staffing or automation decisions is theatre. If there's no path from the
+  number to a decision, don't spend the effort collecting it.
+- **Don't set a cap you have no mechanism to enforce.** A ceiling with no agreed
+  consequence when breached is a wish. Decide *what happens* at the cap before
+  you publish it (see [toil vs project work](/toil-automation/toil-vs-engineering/)).
+
+## How it works
+
+1. **Agree the unit.** Toil hours per person per period (week or month) is the
+   common base. Pick a period long enough to smooth noise but short enough to
+   act on — monthly is the usual sweet spot.
+2. **Capture at the moment, not from memory.** Have people log toil as they do it
+   (a quick tag on a ticket, a label, a lightweight tally) rather than
+   reconstructing it at period-end, which always undercounts.
+3. **Attribute it.** Tag each chunk of toil to the service or system that
+   generates it. The *distribution* is more useful than the total — it points at
+   the worst offender.
+4. **Express it as a fraction.** Toil hours ÷ total operational hours. The
+   fraction is comparable across teams of different sizes in a way raw hours
+   aren't.
+5. **Set the cap.** Choose a ceiling on the fraction — a common starting point is
+   keeping toil to roughly half of operational time or less, so the other half
+   is available for engineering. The exact number matters less than having one.
+6. **Define the breach response.** Decide in advance what a sustained breach
+   triggers: redirect engineering effort to the top toil source, push back on
+   the demand creating it, or staff up. This is the part that makes the budget
+   real.
+7. **Review on a cadence.** Each period, look at the fraction, the trend, and the
+   distribution; act on the breach response when the cap is crossed.
+
+## Decision guidance
+
+The core decisions are *how high to set the cap* and *what to do when it's
+breached*.
+
+| Toil share of time | Read | Default response |
+| --- | --- | --- |
+| < 25% | Healthy | Keep measuring; spend automation effort only on high-payback items |
+| 25–50% | Watch | Acceptable but track the trend; tackle the top toil source |
+| 50–75% | Over budget | Engineering is being squeezed; redirect project time to remove toil |
+| > 75% | Critical | The team is a sustaining machine, not improving anything — staff up or shed demand |
+
+Default stance: **set the cap around 50% of operational time and treat a
+sustained breach as a forcing function, not a metric to admire.** Half your
+sustaining capacity going to keep-the-lights-on work is a reasonable upper bound;
+beyond it, the team has no slack to make the lights need less tending. The stance
+flips lower (a tighter cap) for teams whose mandate is heavily project-focused,
+and can flex higher *temporarily* during a known crunch — but a permanently high
+cap just normalises the problem you're trying to surface.
+
+A subtle point: **a very low toil number is not automatically good.** It can mean
+toil is genuinely low — or that it's being absorbed silently and not logged. Read
+the number alongside the team's actual fatigue, not in isolation.
+
+## Common failure modes
+
+- **Recall undercounting.** *Symptom:* logged toil is far below what people
+  report feeling. *Cause:* measuring from memory at period-end. *Fix:* capture at
+  the moment the toil happens, with the lightest possible tagging.
+- **Average hides the victim.** *Symptom:* team-average toil looks fine, one
+  person is drowning. *Cause:* reporting only the aggregate. *Fix:* look at the
+  per-person and per-service distribution, not just the mean.
+- **The cap with no teeth.** *Symptom:* the cap is breached every period and
+  nothing changes. *Cause:* no agreed breach response or no authority behind it.
+  *Fix:* decide and assign the response before publishing the cap.
+- **Measurement as the new toil.** *Symptom:* logging toil is itself a hated
+  chore. *Cause:* the tracking is too heavyweight. *Fix:* strip it to a single
+  tag or label; if it can't be cheap, sample instead of census.
+- **Toil creep normalised.** *Symptom:* the cap is quietly raised each time it's
+  breached. *Cause:* treating the symptom as the baseline. *Fix:* hold the cap;
+  move the response, not the line.
+
+## Signals & metrics
+
+- **Toil hours / % of time** — the headline: toil hours ÷ total operational hours
+  per period. *Good:* below the cap and trending down. *Bad:* above the cap, or
+  rising.
+- **Toil per service** — toil hours attributed to each service. Points directly at
+  the highest-payback automation or fix target. *Good:* no single service
+  dominating. *Bad:* one system generating most of the team's toil.
+- **Toil distribution across people** — reveals whether the load is shared or
+  dumped on a few. A fairness and burnout signal.
+- **Toil trend** — direction over several periods. A flat-but-high number and a
+  rising number demand different responses; the slope matters as much as the
+  level.
+- **Breach response rate** — when the cap is crossed, does the agreed action
+  actually happen? *Good:* breaches reliably trigger a response. *Bad:* breaches
+  logged and ignored.
+
+Avoid gaming: don't relabel toil as "project work" to slip under the cap, and
+don't raise the cap to make a breach disappear. Both hide the load instead of
+reducing it.
+
+## Related practices
+
+- **What counts as toil** — you must agree the definition before the count means
+  anything.
+- **Automation strategy** — the per-service toil number is the input to the
+  automate-vs-tolerate payback decision.
+- **Balancing toil & project work** — the cap is the mechanism that protects
+  engineering time; this is where the breach response lives.
+- **Error-budget policy** ([SLOs cluster](/slo-error-budgets/)) — the toil budget
+  borrows its shape directly from the error-budget pattern.

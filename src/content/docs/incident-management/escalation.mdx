@@ -1,0 +1,164 @@
+---
+title: Escalation & swarming
+description: Decide when to pull in more help and how — functional handoff, hierarchical escalation, or abandoning tiers for a swarm — so incidents get the right expertise fast without bouncing between queues.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Escalation is the act of bringing additional people into an incident when the
+current responder cannot restore service alone or in time. It comes in two
+distinct flavours: **functional escalation** (you need more or different
+*expertise* — pull in the database team, the network on-call, a senior engineer)
+and **hierarchical escalation** (you need more *authority* — a decision,
+budget, a vendor relationship, or someone to own external comms). Swarming is a
+deliberate alternative to tiered escalation: rather than passing the incident
+down a chain of support tiers, you bring the right people together on it at once.
+
+The purpose is to shorten time-to-restore by closing the gap between who is
+holding the incident and who can actually fix it — without the incident bouncing
+between queues collecting handoff delay at each hop.
+
+## When to use it
+
+Escalate functionally when:
+
+- **The responder has exhausted their runbook** or is out of hypotheses and the
+  clock is running against the priority's target.
+- **The fault is clearly in a specialist domain** the responder doesn't own
+  (storage, network, a third-party platform).
+- **A restore action needs expertise to execute safely** (a risky failover, a
+  schema change under pressure).
+
+Escalate hierarchically when:
+
+- **A decision exceeds the responder's authority** — taking a customer-facing
+  system offline, authorising emergency spend, invoking a vendor's severity-1
+  support.
+- **The incident is heading toward a major-incident declaration** and needs an
+  owner empowered to run it.
+- **External stakeholders (leadership, customers, regulators) must be engaged**
+  and that's above the responder's remit.
+
+Swarm instead of tiering when:
+
+- **The incident is high-priority and time-critical** — handoff latency between
+  tiers costs more than the coordination overhead of getting everyone on at once.
+- **The fault spans multiple domains** and no single tier owns the whole picture.
+
+## When NOT to use it
+
+- **Don't escalate to dodge ownership.** Passing an incident "up" because you'd
+  rather not deal with it — when you have the skills and authority — just adds a
+  handoff and dilutes accountability. Escalation closes a real capability gap; it
+  is not a way to put the ticket down.
+- **Don't escalate before you've worked the runbook.** Pulling in a specialist
+  for something the first-line runbook resolves wastes scarce expert time and
+  trains specialists to ignore your pages. Escalate when you're genuinely stuck,
+  not at the first sign of difficulty.
+- **Don't swarm low-priority incidents.** Convening five people on a P4 is
+  expensive theatre — it burns goodwill and on-call capacity. Swarming is for
+  high-stakes, time-critical, cross-domain incidents; tier the rest.
+- **Don't run an endless escalation chain.** If an incident has been escalated
+  three times and is still bouncing, the problem is unclear ownership, not
+  insufficient escalation — stop and assign a single owner (often by declaring a
+  major incident and naming a commander).
+
+## How it works
+
+1. **Define escalation triggers up front.** For each priority band, state the
+   point at which escalation fires — usually a time threshold ("no restore in N
+   minutes → escalate") plus condition triggers (domain mismatch, authority gap).
+   Triggers in the runbook beat ad-hoc judgement under stress.
+2. **Maintain current escalation paths.** Know, per service and domain, who the
+   next-level functional contact and the hierarchical owner are — and that the
+   contact details are live. A stale on-call entry is a silent escalation failure.
+3. **Escalate explicitly and hand off cleanly.** When you escalate, transfer
+   context: current symptom, what's been tried, current hypothesis, and what you
+   need (expertise vs decision). A bad handoff resets the incident to zero.
+4. **Choose the shape: tier vs swarm.** For routine incidents, functional handoff
+   down a tier is fine. For high-priority, cross-domain incidents, swarm —
+   convene the needed people simultaneously rather than sequentially.
+5. **Keep a single point of coordination.** Even when swarming, one person owns
+   coordination so the swarm doesn't become a leaderless scrum. In a major
+   incident this is the incident commander.
+6. **De-escalate** as the picture clears — release specialists who are no longer
+   needed so they're available for the next event.
+
+## Decision guidance
+
+| Situation | Action |
+| --- | --- |
+| Stuck, fault in another team's domain | Functional escalation to that domain |
+| Need to take a customer system offline | Hierarchical escalation for the decision |
+| High-priority, multi-domain, time-critical | Swarm — convene everyone now |
+| Routine P3, one domain, just need a senior look | Functional handoff, no swarm |
+| Bounced three times, still no owner | Declare/assign a single commander; stop tiering |
+| First sign of difficulty, runbook untried | Don't escalate — work the runbook first |
+
+Default stance: **tier the routine, swarm the critical.** Tiered escalation is
+efficient for the common case because it conserves specialist attention; it
+becomes a liability the instant handoff latency dominates restore time, which is
+exactly the high-priority, cross-domain case — so swarm there. The rule that
+never flexes: escalation must transfer context, not just the ticket. A handoff
+without context is a reset, and resets are where major incidents lose hours.
+
+## Common failure modes
+
+- **Hot-potato escalation.** *Symptom:* an incident bounces between teams, each
+  saying "not ours," gathering delay at every hop. *Cause:* unclear domain
+  ownership and escalation used to shed work. *Fix:* a single coordinator who
+  owns the incident end-to-end and pulls specialists in rather than handing the
+  whole incident off.
+- **The context-free handoff.** *Symptom:* the escalated-to engineer starts
+  diagnosis from scratch, re-asking what's already known. *Cause:* the ticket was
+  moved without a timeline or hypothesis. *Fix:* a mandatory handoff summary —
+  symptom, attempts, current theory, ask.
+- **Stale escalation paths.** *Symptom:* the page goes to someone who left, or
+  the "DB on-call" rotation is empty at 3am. *Cause:* unmaintained contact/on-call
+  data. *Fix:* treat escalation paths as live operational data, test them, and
+  tie updates to rota and reorg changes.
+- **Escalation reluctance.** *Symptom:* responders sit on incidents far past the
+  point they should have called for help, blowing the restore target. *Cause:*
+  culture that treats escalation as failure. *Fix:* make time-based escalation a
+  no-fault expectation — escalating at the threshold is doing the job right, not
+  admitting defeat.
+- **Swarm-as-mob.** *Symptom:* ten people on a bridge, everyone talking, nobody
+  coordinating, progress slower than with one person. *Cause:* swarming without a
+  coordinator. *Fix:* always name a single coordinator even in a swarm; everyone
+  else works streams assigned by them.
+
+## Signals & metrics
+
+- **MTTA (mean time to acknowledge)** — page sent to a human owning it. *Good:*
+  low single-digit minutes for high priority; *bad:* rising MTTA or frequent
+  escalation to backup because primary didn't ack — a paging-reliability problem.
+- **Escalation rate by priority** — proportion of incidents escalated. *Healthy:*
+  high for P1 (you should be pulling help fast), low for P4. *Bad:* low P1
+  escalation paired with blown restore targets signals escalation reluctance.
+- **Handoff count per incident** — how many times an incident changed hands.
+  *Bad:* a long tail of high-handoff incidents is hot-potato behaviour.
+- **Time-in-queue per escalation hop** — delay added at each handoff; the metric
+  that exposes whether tiering is costing you and a swarm would be faster.
+- **Failed-page rate** — pages that went unacknowledged and rolled to backup.
+  *Target:* near zero; non-zero means stale paths or alert fatigue.
+
+Avoid gaming: don't target "low escalation rate" as a virtue — it pressures
+responders to sit on incidents they should escalate. The healthy signal is
+escalating *early and cleanly* on the incidents that need it, not escalating
+rarely.
+
+## Related practices
+
+- **Incident lifecycle** — escalation is the "escalate if needed" stage when the
+  first responder can't restore in time.
+- **Impact, urgency & priority** — the priority band sets the escalation trigger
+  and how aggressively you pull help.
+- **Major incident handling** — a swarm with a named commander is the major-
+  incident response in its fullest form.
+- **Roles & responsibilities** (foundations) — escalation paths and clean handoffs
+  depend on unambiguous ownership.
+- **On-call rotations & handoffs** (later cluster) — the rotation and paging
+  machinery that makes escalation paths live and reliable.

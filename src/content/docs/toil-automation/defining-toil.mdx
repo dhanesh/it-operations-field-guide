@@ -1,0 +1,145 @@
+---
+title: What counts as toil
+description: Decide whether a piece of operational work is toil worth tracking and eventually eliminating — or real engineering, or a one-off that should just be done and forgotten.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Toil is the operational work that keeps a service running but produces nothing
+lasting. It has a recognisable shape: it is **manual** (a human does it),
+**repetitive** (it recurs rather than happening once), **automatable in
+principle** (a machine could do it, you just haven't built that yet),
+**reactive or tactical** (it responds to the system's state rather than
+advancing the service), and it **scales with the service** (do twice the
+traffic, do twice the chore). Crucially, when it's done, the service is no
+better than before — you've held the line, not moved it. Naming this category
+matters because it is the work that silently eats the hours that should go into
+engineering, and you cannot cap or eliminate what you haven't first agreed to
+call toil.
+
+## When to use it
+
+Apply the toil test when:
+
+- **You're triaging where a team's time actually goes** and want an honest split
+  between work that compounds and work that merely sustains.
+- **A chore keeps reappearing on the on-call handoff** — manual restarts,
+  re-runs, ad-hoc data fixes, "just SSH in and..." steps.
+- **You're deciding what to put on an automation backlog** — the toil label is
+  the entry ticket; non-toil work doesn't belong there.
+- **A team is drowning but "busy with ops"** and you need to make the invisible
+  load legible before you can argue for headcount or push back on demand.
+- **You're reviewing a runbook** and asking which steps a human still needs to
+  perform versus which are mechanical enough to hand to a script.
+
+## When NOT to use it
+
+- **Don't label genuine engineering as toil.** Designing a system, writing the
+  automation itself, doing capacity analysis, building a self-healing control
+  loop — these are hard, produce something durable, and are precisely what toil
+  reduction is *for*. Mislabelling them deflates the toil number and demoralises
+  the people doing the valuable work.
+- **Don't toil-tag true one-offs.** A migration you'll do once, a bespoke
+  investigation, a novel debugging session — these are manual but not repetitive
+  and not (sensibly) automatable. Tracking them as toil and trying to script
+  them wastes effort on something that won't recur.
+- **Don't over-philosophise the boundary for trivial volumes.** If a chore takes
+  two minutes a quarter, the cost of categorising, tracking, and arguing about
+  it exceeds the chore. Spend the rigour where the hours actually accumulate.
+- **Don't use "it's toil" as a slur for work people dislike.** Unpleasant is not
+  the same as toil. Some non-toil work is tedious; some toil is oddly satisfying.
+  The test is the five attributes, not the mood.
+
+## How it works
+
+Run a candidate piece of work through the test:
+
+1. **Is a human doing it by hand?** If it's already automated and just runs,
+   it's not toil — it's the system working. (Time spent *maintaining* the
+   automation may itself be toil; judge that separately.)
+2. **Does it recur?** A genuine one-off fails the test. Something that shows up
+   weekly, per-incident, or per-deploy passes.
+3. **Could a machine do it?** If the task fundamentally needs human judgement —
+   weighing trade-offs, novel diagnosis — it isn't automatable toil. If the only
+   reason a human does it is that nobody built the script, it is.
+4. **Is it reactive/tactical rather than strategic?** Toil responds to the
+   system's current state and keeps it level. Engineering changes the system's
+   future state.
+5. **Does it produce enduring value?** This is the clincher. After toil, nothing
+   permanent improved. After engineering, the service is structurally better.
+6. **Does it grow with the service?** Linear (or worse) growth with traffic,
+   users, or fleet size is a strong toil signal — it's the work that will bury
+   you at scale.
+
+If it passes most of these, tag it as toil and send it to measurement. If it
+fails on "needs human judgement" or "produces enduring value", it isn't toil —
+treat it accordingly.
+
+## Decision guidance
+
+The core decision is *which bucket a piece of work belongs in*, because the
+bucket determines what you do with it.
+
+| Work has these traits | Bucket | What to do with it |
+| --- | --- | --- |
+| Manual, recurring, automatable, no lasting value | **Toil** | Track it; rank for automation by payback |
+| Manual, recurring, but needs real human judgement | **Operational craft** | Keep human; invest in better tools, not full automation |
+| Manual, one-time, won't recur | **One-off** | Just do it; don't track or automate |
+| Produces durable improvement to the system | **Engineering** | This is the work toil reduction protects |
+
+Default stance: **be generous about what you call toil during measurement and
+strict about what you call automatable.** Counting borderline chores as toil
+gives you an honest picture of sustaining load; but a thing being toil does *not*
+oblige you to automate it — that's a separate payback decision covered in
+[automation strategy](/toil-automation/automation-strategy/). The stance flips
+toward *not* tagging when the work needs judgement that a script can't safely
+encode — then it's craft to support, not toil to eliminate.
+
+## Common failure modes
+
+- **The toil/engineering blur.** *Symptom:* people log automation-building or
+  design work as toil, so the toil number looks alarming and the project work
+  looks invisible. *Cause:* no shared definition. *Fix:* publish the five-attribute
+  test and apply the "enduring value" question as the tiebreaker.
+- **One-off inflation.** *Symptom:* the automation backlog fills with scripts for
+  things that happen once and never again. *Cause:* tagging non-recurring work as
+  toil. *Fix:* require a recurrence count before something earns the label.
+- **Hidden toil.** *Symptom:* the official toil number is low but the team is
+  exhausted. *Cause:* toil absorbed silently into "just part of on-call" and never
+  logged. *Fix:* capture toil at the moment it's done, not from memory at
+  quarter-end.
+- **"Annoying" mislabelled as toil.** *Symptom:* the toil list is really a list of
+  grievances. *Cause:* using the term emotionally. *Fix:* re-test each item against
+  the attributes; move the merely-unpleasant-but-valuable items out.
+
+## Signals & metrics
+
+- **Toil-tagged hours per service** — the raw count of hours that pass the test,
+  attributed to the service that generates them. *Good:* small and trending down.
+  *Bad:* large, or growing in step with traffic.
+- **Toil as a share of operational time** — toil hours ÷ total ops hours. The
+  headline number that [measuring toil](/toil-automation/measuring-toil/) builds
+  on. Tells you whether sustaining work is crowding out engineering.
+- **Recurrence count per tagged item** — confirms items are genuinely repetitive,
+  not one-offs that slipped the label.
+- **Toil-tag agreement** — when two people categorise the same work, do they
+  agree? *Good:* high agreement, meaning the definition is shared. *Bad:*
+  constant re-litigation, meaning the test isn't actually being applied.
+
+Avoid gaming: don't redefine "toil" narrowly to make a dashboard look healthy.
+A suspiciously low toil number next to an exhausted team is the definition
+failing, not the team succeeding.
+
+## Related practices
+
+- **Measuring & budgeting toil** — once work is tagged, this is how you count it
+  and cap it.
+- **Automation strategy** — the toil label is the input; this decides which toil
+  is worth automating.
+- **Runbooks & playbooks** ([on-call cluster](/oncall-incident-response/)) — a
+  good runbook step is often toil waiting to be scripted.
+- **Sustainable on-call** ([on-call cluster](/oncall-incident-response/)) — toil
+  is a primary driver of on-call load and burnout.

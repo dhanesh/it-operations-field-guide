@@ -1,0 +1,144 @@
+---
+title: Demand forecasting
+description: Decide what future load to plan for — turning history, growth, and known events into a peak-demand estimate with an honest error bar, instead of sizing for the average and getting surprised.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Demand forecasting is the practice of estimating how much load a service will
+have to serve in some future window — next month, next quarter, the night of a
+big launch — and stating that estimate as a *peak* with an explicit uncertainty
+range, not a single tidy number. The output is the input to every capacity
+decision downstream: you cannot decide how many machines to run, how much
+headroom to hold, or what it will cost until you have a defensible answer to
+"how much traffic, at the busiest moment, with what confidence?" A good forecast
+names the peak, the growth trend underneath it, and the known events that spike
+it, and is honest about how wrong it could be.
+
+## When to use it
+
+Forecast demand deliberately when:
+
+- **A capacity or budget decision is imminent** — you're about to size a fleet,
+  reserve capacity, or sign off next year's infrastructure spend.
+- **A known demand event is coming** — a product launch, a sale, a registration
+  deadline, a billing-cycle batch, a seasonal peak.
+- **Traffic is growing fast enough that yesterday's size is wrong** — a service
+  adding double-digit percentage load per quarter outgrows static provisioning.
+- **You keep getting surprised** — repeated saturation incidents that "came out
+  of nowhere" are a forecasting gap, not bad luck.
+- **Lead time to add capacity is long** — if procuring hardware or negotiating
+  reserved capacity takes weeks, you must forecast past that lead time.
+
+## When NOT to use it
+
+- **Don't build a forecasting model for a service that can scale in seconds.**
+  If autoscaling can add capacity faster than demand can climb, an elaborate
+  forecast is wasted effort — react to load instead of predicting it. Forecast
+  the things autoscaling can't fix: long-lead capacity, reserved-capacity
+  commitments, and database tiers that don't scale instantly.
+- **Don't over-model low-stakes or flat workloads.** A steady internal tool with
+  a known user count doesn't need a time-series model; a glance at last quarter's
+  peak is enough.
+- **Don't forecast precision you can't act on.** If your provisioning granularity
+  is "a node holds 5,000 req/s", forecasting to the nearest request is theatre —
+  the error bar dwarfs the precision.
+- **Don't trust a forecast that ignores known events.** A purely
+  statistical extrapolation that doesn't account for the launch you already have
+  on the calendar will be confidently, predictably wrong on exactly the day it
+  matters most.
+
+## How it works
+
+1. **Pick the demand metric.** Choose the quantity that actually drives resource
+   use — requests per second at peak, concurrent sessions, queue arrival rate,
+   data volume per day. Forecast the thing that saturates, not a vanity total.
+2. **Establish the baseline and trend.** Pull historical peaks (not averages)
+   over a representative period and fit the underlying growth — linear, or
+   compounding if it's percentage growth per period.
+3. **Layer in seasonality.** Capture the repeating patterns: daily peaks,
+   weekly cycles, month-end and quarter-end spikes, annual seasons. The peak you
+   plan for is the intersection of these, not their average.
+4. **Add known events as discrete bumps.** Overlay the launches, campaigns, and
+   deadlines on the calendar with an estimated magnitude — often anchored to a
+   comparable past event.
+5. **State the uncertainty.** Produce a range (e.g. expected / pessimistic /
+   tail) rather than a point. The pessimistic case is what your headroom is sized
+   against.
+6. **Compare forecast to actual, every cycle.** After the window passes, measure
+   the error and feed it back. A forecast you never score never improves.
+
+## Decision guidance
+
+The core decisions are *what to forecast against* and *how far into the tail*
+to plan.
+
+| Situation | Forecast approach | Plan against |
+| --- | --- | --- |
+| Fast autoscaling, short lead time | Light / reactive — minimal forecast | Recent peak + autoscale react |
+| Slow-to-provision tier (DB, reserved) | Trend + seasonality model | Pessimistic case past lead time |
+| Known event (launch, sale) | Event-anchored to a comparable past spike | Comparable peak × safety factor |
+| Steady, flat internal service | Last observed peak | Last peak + small margin |
+
+Default stance: **forecast the peak, not the average, and plan capacity against
+the pessimistic end of the range — not the expected value.** Averages are
+actively dangerous for capacity: a service sized for mean load is under water
+half the time it matters. How deep into the tail you plan is set by the cost of
+being wrong: a checkout path on a sale day plans to a high percentile because a
+saturation incident is catastrophic; a best-effort batch plans to the expected
+case because lateness is cheap. The stance flips toward lighter forecasting only
+when capacity is genuinely elastic and cheap to add reactively.
+
+## Common failure modes
+
+- **Averaging away the peak.** *Symptom:* the forecast looks comfortable, the
+  service saturates at peak hour anyway. *Cause:* the model targeted mean load
+  and the daily/weekly peak is several times higher. *Fix:* forecast the peak
+  metric explicitly and size to it.
+- **Ignoring the calendar.** *Symptom:* a predictable event (the same sale you
+  ran last year) overwhelms the system. *Cause:* a purely statistical forecast
+  with no event overlay. *Fix:* maintain a demand calendar and anchor each event
+  to a comparable past one.
+- **The unrevisited forecast.** *Symptom:* you're carrying a year-old growth
+  assumption that reality has long since diverged from. *Cause:* the forecast was
+  never scored against actuals. *Fix:* measure forecast error every cycle and
+  re-fit.
+- **False precision.** *Symptom:* a forecast quoted to four significant figures
+  that's wrong by 40%. *Cause:* confusing model output resolution with accuracy.
+  *Fix:* publish a range, and let the error bar drive the headroom decision.
+
+## Signals & metrics
+
+- **Forecast error** — actual peak minus forecast peak, as a percentage. *Good:*
+  small and unbiased (it overshoots about as often as it undershoots). *Bad:*
+  persistent under-forecasting, which means recurring saturation risk.
+- **Peak-to-average ratio** — how much higher the busy-moment load is than the
+  mean. A high ratio is the signal that averages will betray you and you must
+  plan to the peak.
+- **Growth rate** — the period-over-period change in peak demand, used to project
+  the trend forward.
+- **Lead-time coverage** — how far ahead the forecast extends versus how long it
+  takes to add capacity. The forecast horizon must exceed the provisioning lead
+  time or the number is useless when you need it.
+- **Event-attributed load** — the share of peak that comes from known calendar
+  events versus organic baseline, so spikes are planned, not discovered.
+
+Avoid gaming: don't tune the model to minimise *historical* error by overfitting
+past spikes — a forecast that nails last year and misses next year is worse than
+a simple trend you trust. Score it on the window it was meant to predict, not
+the one it was fit on.
+
+## Related practices
+
+- **Capacity planning** — forecasting produces the demand number that planning
+  turns into a provisioning and headroom decision; they are authored together.
+- **Load & stress testing** — testing validates that the capacity chosen for the
+  forecast peak actually holds.
+- **Cost & efficiency** — the forecast's pessimistic margin is the single biggest
+  lever on how much you over-provision and therefore spend.
+- **Monitoring & observability** (monitoring cluster) — the historical load
+  telemetry every forecast is built from, and where forecast-versus-actual is
+  watched.

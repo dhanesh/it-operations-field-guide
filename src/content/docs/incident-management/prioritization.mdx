@@ -1,0 +1,152 @@
+---
+title: Impact, urgency & priority
+description: Decide how severe an incident really is using a repeatable impact × urgency matrix — so the right incidents get the right response and trivial ones don't crowd out the urgent.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Prioritisation is how you decide which incident gets attention, how fast, and at
+what intensity. It is built from two distinct inputs: **impact** (how big is the
+damage — how many consumers, how critical the service, how much value at risk)
+and **urgency** (how fast is the damage growing — does waiting make it worse).
+Combining them yields a **priority** that drives response: target restore time,
+who gets paged, whether you escalate, and whether you declare a major incident.
+
+The reason to formalise it is consistency. Without a shared matrix, priority
+becomes a function of who shouts loudest or which engineer is on shift, and your
+most important outages compete for attention with cosmetic bugs. A good priority
+scheme lets a junior responder classify an incident the same way a principal
+engineer would.
+
+## When to use it
+
+- **On every logged incident** — classification is a mandatory lifecycle stage,
+  not an optional one. Even "obviously low" incidents get a priority so the queue
+  is sortable.
+- **When demand exceeds responders** — prioritisation is what lets you triage a
+  flood: work the P1, defer the P4, defensibly.
+- **When deciding whether to page or escalate** — the priority band is the
+  trigger; you page for a P1, you don't for a P4.
+- **When deciding whether to declare a major incident** — the top priority band
+  is usually the declaration threshold.
+- **When setting and reporting against response targets** — SLAs and internal
+  targets are defined per priority band.
+
+## When NOT to use it
+
+- **Don't agonise over the matrix when impact is unambiguous and catastrophic.**
+  If the payments platform is fully down in business hours, you don't need to
+  derive a priority — declare the major incident and start the response. The
+  matrix is for the ambiguous middle, not the screaming-obvious top.
+- **Don't let priority become a substitute for judgement on edge cases.** A
+  low-impact-by-count incident affecting a single regulator-facing flow, or a
+  VIP, can warrant escalation the raw matrix wouldn't suggest. Allow a documented
+  manual override rather than slaving blindly to the grid.
+- **Don't re-prioritise endlessly mid-incident.** Set it, act on it, and only
+  re-classify on a genuine material change in impact or urgency. Constant
+  re-grading is fiddling that steals attention from restoring service.
+- **Don't apply incident priority to requests.** Service requests have their own
+  fulfilment SLAs; mixing the two corrupts both queues.
+
+## How it works
+
+1. **Assess impact.** Score how serious the consequence is — typically by breadth
+   (how many consumers / sites affected), depth (full outage vs degradation), and
+   the criticality of the affected service. Use defined bands (e.g. High /
+   Medium / Low) with concrete anchors, not gut feel.
+2. **Assess urgency.** Score how quickly the damage escalates or how soon a
+   deadline bites — a slow memory leak with hours of headroom is less urgent than
+   a queue backing up that will hit a hard limit in ten minutes.
+3. **Derive priority** from the intersection. A simple matrix:
+
+   | Impact \ Urgency | High | Medium | Low |
+   | --- | --- | --- | --- |
+   | **High** | P1 | P2 | P3 |
+   | **Medium** | P2 | P3 | P4 |
+   | **Low** | P3 | P4 | P4 |
+
+4. **Map priority to response.** Each band carries a target response and restore
+   time, a paging rule, and an escalation expectation — e.g. P1: page on-call
+   immediately, restore target in minutes, declare major if criteria met; P4:
+   next-business-day, no paging.
+5. **Allow a manual override** with a recorded reason, for the edge cases the
+   grid mishandles (regulatory exposure, safety, reputational risk).
+6. **Re-assess on material change** — if impact grows (the partial outage becomes
+   total) or urgency spikes, re-grade and adjust the response.
+
+## Decision guidance
+
+| Question | Rule of thumb |
+| --- | --- |
+| Many users, partial degradation, no deadline | High impact + medium urgency → P2 |
+| Few users, full outage, hard deadline approaching | Medium/low impact + high urgency → urgency pulls it up |
+| One user but regulator- or safety-facing | Override upward regardless of count |
+| Cosmetic defect, workaround exists, no deadline | Low/low → P4, scheduled not paged |
+| Top band reached? | Trigger the page; check major-incident criteria |
+
+Default stance: **let impact set the floor and urgency set the speed.** A
+high-impact incident is never lower than P2 even if it isn't urgent yet, because
+the potential damage is large; urgency then decides how hard you push *now*. The
+one rule that always holds: when the matrix and your gut disagree on a
+high-stakes edge case, override upward and record why — under-responding to a
+regulator- or safety-critical incident is far costlier than the occasional
+over-response.
+
+## Common failure modes
+
+- **Priority inflation.** *Symptom:* everything is a P1; the page goes off
+  constantly and responders tune it out. *Cause:* no real impact discrimination,
+  or teams gaming priority for faster service. *Fix:* anchor each impact band to
+  concrete, auditable criteria; review the P1 rate and challenge inflation.
+- **Priority deflation.** *Symptom:* a genuinely serious outage sat in the queue
+  as a P3 for an hour. *Cause:* assessor under-scored impact (often urgency-only
+  thinking — "it's not growing, so it's fine"). *Fix:* train that impact sets the
+  floor; audit a sample of closed incidents for mis-grading.
+- **Urgency/impact conflation.** *Symptom:* a slow-burn but huge-impact issue gets
+  deprioritised because "nothing's on fire yet." *Cause:* collapsing two
+  dimensions into one. *Fix:* score them separately and explicitly before
+  combining.
+- **The VIP override loophole.** *Symptom:* "important people's" tickets always
+  jump the queue regardless of real impact. *Cause:* override used as a
+  status tool, not a risk tool. *Fix:* require a recorded, reviewable reason for
+  every override; audit them.
+- **Set-and-forget grading.** *Symptom:* an incident that escalated from partial
+  to total outage still carries its original low priority. *Cause:* no re-assess
+  trigger. *Fix:* mandate re-grading on material impact change.
+
+## Signals & metrics
+
+- **Priority distribution** — the spread across P1–P4. *Healthy:* a pyramid, few
+  P1s, many low-priority. *Bad:* top-heavy (inflation) or a suspiciously empty
+  top band (deflation/under-detection).
+- **MTTR per priority band** — restore time should track the band's target.
+  *Bad:* P1 MTTR no better than P3 MTTR means priority isn't actually changing
+  behaviour.
+- **Mis-grade rate** — proportion of incidents re-prioritised after initial
+  classification (sampled in review). Some is healthy; a high rate signals an
+  ambiguous matrix or poor anchors.
+- **Override rate and reasons** — frequency of manual overrides. A creeping rate
+  with thin justifications signals the matrix is being routed around rather than
+  trusted.
+- **SLA attainment by band** — proportion of incidents meeting their band's
+  response/restore target.
+
+Avoid gaming: don't reward teams on "% of P1s resolved in target" in isolation —
+it incentivises down-grading hard incidents out of the P1 band. Pair it with a
+mis-grade audit so accuracy of classification is also in view.
+
+## Related practices
+
+- **Incident lifecycle** — prioritisation is the categorise/prioritise stage that
+  sets the intensity of every later stage.
+- **Escalation & swarming** — the priority band is the trigger for whether and how
+  fast you escalate.
+- **Major incident handling** — the top priority band is the usual declaration
+  threshold.
+- **Service level management** (later cluster) — per-band response and restore
+  targets are formalised as SLAs there.
+- **Alerting & paging hygiene** (later cluster) — priority determines what is
+  page-worthy versus ticket-worthy.

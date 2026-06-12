@@ -1,0 +1,144 @@
+---
+title: Release planning & policy
+description: Decide what ships together, how often, and under what rules — so releases become a predictable cadence with clear entry criteria instead of an ad-hoc scramble.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Release planning is the work of deciding *what* set of changes will ship
+together, *when*, and *under what conditions* they are allowed to go. Release
+policy is the standing set of rules that governs all of this — cadence, who
+signs off, what quality bars a release must clear, and which kinds of change can
+bypass the heavyweight path. Together they exist to make releasing a repeatable,
+predictable activity: a train that leaves on schedule with whatever is ready,
+rather than a one-off negotiation every time someone wants to ship.
+
+## When to use it
+
+Reach for explicit release planning and policy when:
+
+- **Multiple changes from multiple people land in the same service**, and you
+  need a way to decide what travels together and what waits.
+- **Releases have become unpredictable** — nobody can say when the next one is,
+  so work piles up waiting for it.
+- **You coordinate across teams or components** that must ship in a compatible
+  order (database migration before the code that needs it, client before
+  server).
+- **A regulated or high-stakes environment** requires documented entry criteria,
+  approvals, and an audit trail for what shipped when.
+- **You want to move from rare big releases to a frequent cadence** and need a
+  policy that makes small, regular releases the default and the easy path.
+
+## When NOT to use it
+
+- **Don't impose ceremony on a one-person service that deploys on commit.** If
+  trunk goes to production continuously with automated gates, a formal release
+  plan is overhead with no payoff — the pipeline *is* the policy.
+- **Don't batch for the sake of process.** Holding ready changes back to fill a
+  "release" makes each release bigger and riskier. If you can ship continuously,
+  do — release planning should enable small batches, not enforce large ones.
+- **Don't write policy you won't enforce.** A documented approval step that
+  everyone routinely skips under deadline pressure is worse than no policy: it
+  creates a false audit trail and trains people to ignore the rules.
+- **Don't plan releases the pipeline could schedule.** If a release train can run
+  on a timer with automated entry criteria, a human planning meeting per release
+  is toil to be removed, not a control to be cherished.
+
+## How it works
+
+1. **Define the release unit.** Decide what a "release" is for this service: a
+   single change, a time-boxed batch (a release train), or a coordinated set
+   across components. Smaller units mean lower risk per release.
+2. **Set a cadence.** Pick a rhythm — continuous, daily, weekly, on a train —
+   and publish it. Predictability lets everyone plan around it and removes the
+   "when can I ship?" negotiation.
+3. **Establish entry criteria.** State what a change must satisfy to board the
+   release: tests green, security scan clean, change record approved, no open
+   blocking defects. These are the quality gates the pipeline enforces.
+4. **Decide the approval path by change class.** Pre-authorise low-risk,
+   well-understood changes so they flow without per-instance sign-off; route
+   novel or high-impact changes through review. (This mirrors
+   [change enablement](/change-enablement/) — the change record and the release
+   are two views of the same event.)
+5. **Sequence dependencies.** Where order matters, plan the steps so each is
+   backward-compatible with what's already live — e.g. expand the schema, deploy
+   code that tolerates both shapes, then contract.
+6. **Publish the plan and the back-out.** A release plan names what's shipping,
+   the rollout strategy, the verification steps, and the back-out trigger and
+   procedure (see [rollback & back-out](/release-deployment-management/rollback-and-backout/)).
+7. **Review after the fact.** Track what shipped, what slipped, and what broke,
+   and feed that back into cadence and entry criteria.
+
+## Decision guidance
+
+The core decision is **batch size and cadence**, and the default should bias
+small and frequent.
+
+| Cadence | Release unit | Fits when |
+| --- | --- | --- |
+| Continuous (on commit) | One change | Mature pipeline, strong automated gates, decoupled deploy/release |
+| Daily / on-demand | Small batch | Active service, good test coverage, low coordination needs |
+| Weekly train | Time-boxed batch | Several contributors, some manual verification, moderate coupling |
+| Scheduled / coordinated | Cross-component set | Hard ordering constraints, regulated change, heavy dependencies |
+
+Default stance: **the smallest release unit your pipeline can safely support,
+shipped as often as it can.** Batching exists to manage genuine coordination and
+risk, not to ration deployment. The stance flips toward larger, scheduled
+releases only when real dependency ordering, regulatory documentation, or
+client/server compatibility forces coordination — and even then, prefer
+backward-compatible sequencing that lets each piece ship independently over a
+single synchronized big-bang.
+
+On policy weight: scale the approval ceremony to the *risk class*, not uniformly.
+A blanket "every release needs the change board" rule throttles the safe
+majority to control the risky few; pre-authorising standard releases and
+reserving review for novel ones gives you control where it matters and speed
+where it doesn't.
+
+## Common failure modes
+
+- **The release that never leaves.** *Symptom:* a release date that keeps
+  slipping as "just one more thing" is added. *Cause:* batching by scope instead
+  of by time, so the release grows faster than it ships. *Fix:* a fixed-cadence
+  train — whatever is ready boards; whatever isn't catches the next one.
+- **Big-bang batch.** *Symptom:* a quarterly mega-release that takes a weekend
+  and a war room. *Cause:* rare releases force large batches, which force more
+  ceremony, which makes releases rarer. *Fix:* break the loop with small,
+  frequent releases; the per-release risk drops sharply.
+- **Phantom policy.** *Symptom:* a documented approval everyone bypasses under
+  pressure. *Cause:* policy written for audit, not for use. *Fix:* automate the
+  gate into the pipeline so it can't be skipped, or delete it.
+- **Hidden dependency.** *Symptom:* a release breaks because a required migration
+  or a partner component wasn't shipped first. *Cause:* dependencies not surfaced
+  in planning. *Fix:* explicit sequencing with backward-compatible steps; the
+  expand/contract pattern for schema changes.
+
+## Signals & metrics
+
+- **Deployment frequency** (DORA) — how often you ship to production. *Healthy:*
+  trending up or steady-high; elite teams deploy on demand, multiple times a
+  day. *Unhealthy:* infrequent, lumpy releases.
+- **Lead time for changes** (DORA) — commit to production. Shorter is better;
+  long lead times usually mean big batches and heavy process between "done" and
+  "live".
+- **Release predictability** — planned vs actual ship dates. A train that leaves
+  on time builds trust; chronic slippage signals scope-batching.
+- **Batch size** — changes per release. Smaller, more uniform batches correlate
+  with lower change failure rate; a growing batch size is an early warning.
+
+Avoid gaming: don't inflate deployment frequency by counting trivial no-op
+deploys, and don't hit a "predictable cadence" target by shipping empty trains.
+The point is small *real* change flowing steadily, not green numbers.
+
+## Related practices
+
+- **Deployment models** — the plan says *what* and *when*; the model says *how*
+  the change reaches users.
+- **Build, test & release pipelines** — the automation that enforces the entry
+  criteria a policy defines.
+- **Rollback & back-out plans** — every release plan must name its undo path.
+- **Change enablement** — the approval and risk side of the same event; the
+  release plan and the change record describe one change from two angles.

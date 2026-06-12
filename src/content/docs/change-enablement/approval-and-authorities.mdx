@@ -1,0 +1,169 @@
+---
+title: Approvals & change authorities
+description: Decide who must say yes to a change — and match the weight of approval to the risk, from lightweight peer review for the routine to an advisory board only for the genuinely dangerous.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A change authority is whoever holds the power to approve a change before it runs.
+The authority is not one fixed thing: it is a spectrum, from a peer who reviews
+a pull request, to a team lead, to a standing advisory board that meets to weigh
+the riskiest changes. Approvals exist to put a second set of eyes — proportional
+to the risk — between an intention and production, so that mistakes, collisions,
+and blind spots are caught before they become incidents.
+
+The purpose is to *match the weight of the gate to the weight of the change*. The
+most common failure in this whole area is a single, uniform approval body that
+reviews everything: it becomes either a rubber stamp (approving things it doesn't
+understand) or a bottleneck (slowing everything to protect against a few risky
+changes), and usually both. The modern stance is a tiered authority, where most
+changes are approved by the people closest to them and only the genuinely
+high-risk reach a board.
+
+## When to use it
+
+Match approval to the situation:
+
+- **Use peer review for the routine majority.** Low- and medium-risk normal
+  changes, especially those with tested rollbacks, are best approved by someone
+  with context — a teammate reviewing the change, not a remote committee.
+- **Use a higher authority (lead/owner) for medium-high risk.** When a change
+  crosses team boundaries or touches a shared dependency, the approver needs the
+  authority to speak for the affected service.
+- **Use an advisory board only for genuinely high-risk or high-coordination
+  changes.** Wide blast radius, weak reversibility, regulatory exposure, or many
+  teams that must coordinate — these are what a board exists for.
+- **Use an expedited authority for emergencies.** A single empowered approver who
+  can give a fast go/no-go when service is down, with full review after the fact.
+
+## When NOT to use it
+
+- **Don't route low-risk changes to a board.** This is the central anti-pattern.
+  Sending routine, well-understood, reversible changes to an advisory board adds
+  days of latency, teaches the board to approve things it can't meaningfully
+  assess, and trains engineers to game or bypass the process. Peer review is both
+  faster *and* better-informed for routine work.
+- **Don't require approval at all for standard changes.** A standard change is
+  pre-authorised by definition — re-approving each instance contradicts its type.
+  The approval happened once, when the [change model](/change-enablement/change-models/)
+  was sanctioned.
+- **Don't use a board as a status meeting.** If your board's main output is
+  awareness rather than go/no-go decisions, you want a [change calendar](/change-enablement/change-calendar/)
+  and a notification, not a synchronous approval gate.
+- **Don't add approvers to compensate for low trust.** Stacking sign-offs ("it
+  needs four approvals") rarely catches more defects; it diffuses responsibility so
+  each approver assumes someone else looked properly. Fewer, accountable approvers
+  beat a long chain.
+
+## How it works
+
+The authority is selected by the change's risk band, not applied uniformly:
+
+1. **Risk band routes the change.** The
+   [risk assessment](/change-enablement/risk-assessment/) produces a band; the band
+   maps to an authority tier — low to peer review, medium to a lead or service
+   owner, high to a board.
+2. **Peer review tier.** A qualified peer examines the change, its rollback, and
+   its timing, and approves it. This is asynchronous, fast, and done by someone with
+   real context. For changes that ship through a pipeline, the pull-request review
+   *is* the approval — there's no separate ceremony.
+3. **Service-owner / lead tier.** For changes affecting a service someone is
+   accountable for, that owner approves. This keeps the decision with the person who
+   carries the consequences.
+4. **Advisory board tier.** A standing group — service owners, operations,
+   security, and the relevant technical leads — reviews high-risk changes, checks
+   for collisions across teams, and gives a go/no-go. It meets on a cadence and
+   should have a *small, well-defined* remit: only what genuinely needs cross-team
+   coordination or carries high blast radius.
+5. **Emergency authority.** A pre-named approver (or small group) empowered to
+   approve urgent fixes immediately. The control is "a second person agreed this is
+   a real emergency and the fix is sane," not a full review.
+
+The board, where it exists, should review *exceptions*, not the routine. If the
+board is busy, that is usually a sign too much is being routed to it.
+
+## Decision guidance
+
+| Change profile | Authority | Why |
+| --- | --- | --- |
+| Low risk, reversible, single team | Peer review | Fast, contextual, sufficient |
+| Medium risk, shared dependency | Service owner / lead | Needs someone accountable for the impact |
+| High risk, wide blast radius, weak rollback | Advisory board | Needs cross-team eyes and a deliberate go/no-go |
+| Many teams must coordinate timing | Advisory board (or calendar + sync) | Collision avoidance is the actual need |
+| Pre-approved standard change | None (pre-authorised) | Approval already granted via the model |
+| Emergency (service down) | Expedited authority | Fast go/no-go; full review afterwards |
+
+Default stance: **peer review is the default; a board is the exception you must
+justify.** Start from the assumption that the people closest to a change are best
+placed to approve it, and escalate to heavier authority only when blast radius,
+irreversibility, or cross-team coordination genuinely demands it. The board's
+value is real but narrow — it is for the small tail of changes where a mistake is
+expensive and hard to undo. Where progressive delivery applies (staged rollouts,
+canaries, feature flags), the *mechanism* carries much of the safety a board would
+otherwise provide, so those changes can drop a tier: a reviewable, automatically-
+reversible rollout earns lighter human approval than a big-bang cut-over. This is
+exactly the point where change enablement and
+[SRE practice](/service-ops-sre-bridge/) converge — both push approval toward the
+team and lean on engineered reversibility instead of committee scrutiny.
+
+## Common failure modes
+
+- **Board as rubber stamp.** *Symptom:* the board approves nearly everything in
+  minutes, having understood little of it. *Cause:* too much volume routed to a
+  body that can't deeply assess it. *Fix:* push the routine to peer review; let the
+  board see only the genuine high-risk tail it can actually scrutinise.
+- **Board as bottleneck.** *Symptom:* changes wait days for the next board meeting;
+  engineers complain the process blocks delivery. *Cause:* synchronous approval
+  applied to changes that didn't need it. *Fix:* tier the authority so most changes
+  never reach the board; consider an out-of-band fast track for low-risk normal
+  changes.
+- **Approval as accountability sink.** *Symptom:* when a change fails, "but it was
+  approved" ends the conversation. *Cause:* approval treated as blame transfer.
+  *Fix:* frame approval as a quality check, not insurance; keep the change owner
+  accountable for outcome, and use failures to improve the assessment, not to
+  punish the approver.
+- **Sign-off inflation.** *Symptom:* every change needs many approvals and quality
+  hasn't improved. *Cause:* adding approvers to compensate for distrust. *Fix:*
+  reduce to the minimum accountable approver per tier; measure whether extra
+  sign-offs actually catch defects (they usually don't).
+- **Bypass culture.** *Symptom:* engineers route work as "standard" or "emergency"
+  to dodge a slow board. *Cause:* the approval path is more painful than the risk
+  justifies. *Fix:* this is feedback, not misbehaviour — speed up the legitimate
+  path so working through it beats working around it.
+
+## Signals & metrics
+
+- **Change lead time through approval** — time from "ready" to "approved", tracked
+  per authority tier. *Good:* peer review in hours, board within its cadence;
+  *bad:* a long, growing approval queue signalling a bottleneck.
+- **% of changes reaching the board** — should be a small minority. *Bad:* a high
+  share means the board is doing peer review's job and is probably rubber-stamping.
+- **Board approval rate** — what fraction the board actually approves. A
+  near-100% rate suggests it isn't discriminating (rubber stamp); a healthy board
+  occasionally says "no" or "not yet".
+- **Change failure rate by authority tier** — if peer-reviewed changes fail no more
+  than board-reviewed ones, you have evidence the board adds little for that class
+  of change — route less to it.
+- **Approval-driven emergency/standard mislabelling** — a rise in emergency or
+  standard changes correlated with a slow board is the fingerprint of bypass.
+
+Avoid gaming: don't target "100% of changes reviewed by the board" — that
+guarantees rubber-stamping. The goal is the *right* changes reviewed by the right
+authority, which the per-tier failure rate is what actually validates.
+
+## Related practices
+
+- **Risk & impact assessment** — produces the band that selects the authority;
+  approval routing is only as good as the assessment feeding it.
+- **Standard, normal & emergency** — the type determines whether approval is
+  pre-paid (standard), tiered (normal), or expedited (emergency).
+- **Scheduling & change calendar** — much of what a board does is collision
+  avoidance, which a good calendar handles without a synchronous meeting.
+- **Change models & automation** — pre-authorised models are how you legitimately
+  remove per-change approval for routine work.
+- **Operating model & culture** ([later cluster](/operating-model-culture/)) —
+  pushing approval toward the team is an ownership and trust question, not just a
+  process one.

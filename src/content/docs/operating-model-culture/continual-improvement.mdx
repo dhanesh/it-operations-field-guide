@@ -1,0 +1,160 @@
+---
+title: Continual improvement
+description: Decide how to make operational improvement a steady, evidence-driven habit rather than a periodic initiative — choosing what to improve, how to fund it, and how to keep it alive after the kickoff energy fades.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Continual improvement is the discipline of treating "how we operate" as
+something that is always being incrementally made better, on the basis of
+evidence, rather than something you fix once or overhaul in a big annual push.
+The premise is that no operating model is ever finished: incidents reveal
+weaknesses, toil accumulates, metrics drift, and the systems underneath keep
+changing. A healthy operation has a standing loop that turns those signals into
+small, prioritised, owned improvements that actually ship. The outcome that
+matters is a measurable downward trend in the things that hurt — recurring
+incidents, toil, lead time — produced by a steady drip of changes, not a
+heroic quarter followed by stagnation.
+
+## When to use it
+
+Build a continual-improvement loop when:
+
+- **The same problems keep recurring.** Repeat incidents, the same toil every
+  week, the same complaints — improvement isn't happening on its own and needs a
+  deliberate channel.
+- **You have signal but no destination for it.** Postmortem action items, retro
+  notes, and toil tallies are being generated but nothing systematically picks
+  them up and drives them to done.
+- **Improvement only happens in crises or campaigns.** If the system only gets
+  better after a disaster or during a named initiative, you have no steady-state
+  loop and the gains will fade.
+- **You want to fund reliability work explicitly.** A standing improvement loop is
+  how you carve out and protect capacity for engineering down toil and risk
+  against the gravity of feature work.
+
+## When NOT to use it
+
+- **Don't stand up improvement bureaucracy before you have the basics.** If
+  incidents aren't even being reviewed and there's no metric baseline, build
+  those first. A formal improvement register with no input signal is a process in
+  search of content.
+- **Don't run improvement as a separate team's job.** A dedicated "continual
+  improvement" function that owns improvement *for* everyone else tends to produce
+  reports rather than change, and lets delivery teams off the hook. The loop
+  belongs inside the teams that do the work.
+- **Don't let it become a parallel backlog that competes with nothing.** A list of
+  improvements that's never prioritised against real capacity is a wish list. If
+  it isn't funded, it isn't a loop.
+- **Don't improve what you can't measure the effect of.** If you can't tell
+  whether a change helped, you're guessing. Prefer improvements with an
+  observable before/after signal.
+
+## How it works
+
+The loop, end to end:
+
+1. **Gather signal continuously.** Pull from the sources that already exist:
+   postmortem action items, on-call pain, toil measurements, metric trends,
+   service-review findings, and direct feedback. These are the raw input; the
+   loop's job is to act on them, not generate fresh paperwork.
+2. **Maintain a single improvement backlog.** One visible, prioritised list of
+   candidate improvements, each with an expected benefit and a rough cost. One
+   list, not a dozen scattered trackers.
+3. **Prioritise by impact and effort.** Rank candidates by the size of the pain
+   they remove against the work to remove it. Small-effort/high-impact items go
+   first; that's where momentum is built.
+4. **Fund it explicitly.** Allocate a protected slice of capacity to improvement
+   work — a standing percentage of each cycle, or a guaranteed share of the
+   sprint — so it survives the pull of feature delivery. Unfunded improvement is
+   wishful thinking.
+5. **Ship small, owned changes.** Each improvement gets a named owner and ships as
+   a small increment, not a grand re-platforming. Many small bets beat one big
+   one for both risk and momentum.
+6. **Measure the effect and close the loop.** Check the relevant signal moved
+   (fewer pages, less toil, shorter lead time). A change whose effect you can't
+   see should prompt the question of whether it was worth it.
+7. **Review the loop itself periodically.** Is the backlog being worked or just
+   growing? Is the funded capacity actually being spent on improvement? Course-
+   correct.
+
+## Decision guidance
+
+The core decision is *how to fund and steer improvement* so it's continuous and
+evidence-led rather than sporadic and opinion-led.
+
+| Question | Default answer | Flips when |
+| --- | --- | --- |
+| Who owns improvement? | The teams doing the work | A cross-cutting change needs a coordinating owner |
+| How is it funded? | A protected % of every cycle | A large one-off remediation needs a dedicated push |
+| What gets prioritised? | High-impact, low-effort first | A high-effort item is blocking everything else |
+| How big is each change? | Small, shippable increments | Rarely — only when atomicity genuinely requires it |
+| What justifies a change? | An observable signal it'll move | Safety/compliance fixes that are non-negotiable |
+
+Default stance: **fund a small, protected slice of capacity for improvement every
+cycle, owned by the teams doing the work, prioritised by impact-over-effort, and
+validated by a metric that moves.** Continuous-and-small beats periodic-and-big
+because steady compounding improvement is more durable and less risky than
+initiative spikes that fade once the sponsor's attention moves on. The stance
+flips toward a concentrated push only when a single large remediation genuinely
+can't be done incrementally — and even then, the steady loop should resume after.
+
+## Common failure modes
+
+- **The improvement graveyard.** *Symptom:* a long backlog of improvement ideas,
+  none shipping. *Cause:* improvement isn't funded; it competes with features and
+  always loses. *Fix:* protect explicit capacity for it, defended like any other
+  committed work.
+- **Initiative-and-fade.** *Symptom:* a burst of improvement after a big incident,
+  then silence until the next one. *Cause:* no steady-state loop, only
+  crisis-driven spikes. *Fix:* establish a standing cadence so improvement
+  doesn't depend on disaster to happen.
+- **Improvement theatre.** *Symptom:* lots of retros, action items, and reports,
+  no measurable change in the underlying pain. *Cause:* the loop generates
+  paperwork but the items don't ship or aren't owned. *Fix:* track action-item
+  *closure* and the effect on real signals, not the volume of meetings (link to
+  [postmortems](/postmortems/) action-item discipline).
+- **Boil-the-ocean improvement.** *Symptom:* improvement work is all giant
+  re-platformings that never finish. *Cause:* a bias for big bets over small wins.
+  *Fix:* slice work into shippable increments; prize momentum from many small
+  changes.
+- **Outsourced improvement.** *Symptom:* a central improvement team produces
+  recommendations the delivery teams ignore. *Cause:* improvement was made
+  someone else's job. *Fix:* move ownership into the teams; a central group can
+  facilitate but not own.
+
+## Signals & metrics
+
+The point of the loop is that the things that hurt trend down:
+
+- **Action-item closure rate and age** — what fraction of improvement and
+  postmortem items close, and how long they sit open. *Good:* high closure,
+  falling age. *Bad:* a growing pile of stale, open items (the classic loop
+  killer — see [postmortems](/postmortems/)).
+- **Recurring-incident rate** — incidents from a cause that has hit before. A
+  working loop drives this down; a rising value means learning isn't converting
+  to change.
+- **Toil trend** — toil hours over time. *Good:* trending down as automation lands
+  (see [toil & automation](/toil-automation/)). *Bad:* flat or rising despite an
+  "improvement" program.
+- **Funded vs spent improvement capacity** — did the protected slice actually get
+  spent on improvement, or get eaten by features? A persistent gap means the loop
+  is unfunded in practice.
+- **Time-to-improve a known issue** — how long from a problem being identified to a
+  shipped fix. Falling is healthy.
+
+Avoid gaming: do not measure improvement by *number of action items created* or
+*retros held* — both reward generating intent, not delivering change. A team can
+file a hundred items and close none. Measure closure and the movement of the real
+pain signals.
+
+## Related practices
+
+- **Metrics & operational maturity** — the metric baselines that the improvement
+  loop uses to choose targets and prove effect.
+- **Action items & follow-through** ([postmortems](/postmortems/)) — postmortems are a primary input to the loop, and their action-item discipline is the same closure discipline improvement needs.
+- **Toil & automation** ([toil & automation](/toil-automation/)) — toil reduction is one of the highest-leverage improvement categories.
+- **Adopting & sustaining change** — keeping the improvement loop itself alive after launch is a change-management problem in its own right.

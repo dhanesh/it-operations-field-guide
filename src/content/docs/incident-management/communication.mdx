@@ -1,0 +1,155 @@
+---
+title: Stakeholder communication
+description: Decide who needs to hear what, how often, and through which channel during an incident — so consumers and leadership stay informed and calm without the comms work stealing focus from the fix.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Stakeholder communication during an incident is the deliberate, paced flow of
+information to the people affected by or accountable for an outage: consumers,
+internal teams, leadership, support agents fielding the calls, and sometimes
+customers, partners, or regulators. It runs on two channels that must not be
+confused — a **response channel** where responders coordinate the technical work,
+and a **stakeholder channel** where audiences get curated updates. The goal is to
+keep everyone appropriately informed without interrupting the people fixing the
+problem, and without anyone filling an information vacuum with rumour.
+
+Good incident comms is a force multiplier: it stops the flood of "is it down?"
+questions that otherwise pull responders out of the fix, it preserves trust by
+showing the situation is owned, and it gives support and leadership a single
+source of truth so they stop improvising their own.
+
+## When to use it
+
+- **On any incident with consumer-visible impact** — the moment users are
+  affected, someone is wondering what's happening; fill that gap before rumour
+  does.
+- **On every major incident** — dedicated, cadenced comms is non-negotiable here,
+  run by a comms lead distinct from the responders.
+- **When support/help-desk volume is spiking** — a single authoritative status
+  update deflects a wave of duplicate tickets and calls.
+- **When leadership is asking** — a proactive update on a cadence is far better
+  than ad-hoc interruptions of the response.
+- **When external parties have a stake** — customers under SLA, partners,
+  regulators with notification obligations.
+
+## When NOT to use it
+
+- **Don't broadcast every low-impact internal blip.** A P4 affecting one internal
+  tool doesn't need a stakeholder bulletin; over-communicating trivia trains
+  audiences to ignore your status channel, so the one that matters gets missed.
+- **Don't let comms interrupt the responders.** The single worst pattern is
+  leadership or comms repeatedly pulling the lead engineer off the fix for
+  updates. Route all "what's happening?" through the comms lead, never through the
+  people typing.
+- **Don't speculate on cause or restore time you don't have.** Promising "back in
+  10 minutes" or naming a cause you haven't confirmed creates a worse credibility
+  hole when it's wrong. Communicate what you know, what you're doing, and when
+  you'll next update — not guesses.
+- **Don't over-share during a security incident.** Detail that aids an attacker,
+  or premature public statements with legal exposure, can do more harm than
+  silence. Coordinate sensitive comms with security and legal.
+
+## How it works
+
+1. **Separate the channels.** Keep a responder coordination space and a separate
+   stakeholder update space. Updates are *pushed* from the response to
+   stakeholders by the comms lead, not pulled by stakeholders barging into the
+   response.
+2. **Name a communications lead** — especially in a major incident — whose only
+   job is audience updates, freeing the incident commander and engineers to focus
+   on restoration.
+3. **Identify the audiences and tailor the message.** Different audiences need
+   different things: consumers want impact + workaround + next-update time;
+   leadership wants business impact + ownership + ETA-to-ETA; support wants the
+   official line to give callers; regulators want the facts their rules require.
+4. **Communicate on a fixed cadence.** Commit to an update interval tied to
+   severity (e.g. every 15–30 min for a major incident) and *hold to it even when
+   there's no news* — "still investigating, no change, next update at HH:MM" is a
+   valid and reassuring update.
+5. **Use a consistent structure.** A repeatable template — what's affected, who's
+   impacted, current status, what we're doing, any workaround, time of next update
+   — lets audiences parse fast and keeps the lead from improvising under stress.
+6. **Communicate restoration and all-clear deliberately**, and close the loop with
+   a brief post-incident summary for stakeholders (what happened, impact, what's
+   being done to prevent recurrence) — at a depth appropriate to the audience.
+
+## Decision guidance
+
+| Question | Guidance |
+| --- | --- |
+| Communicate externally yet? | Yes once impact is consumer-visible and confirmed — own it before rumour does |
+| Give a restore ETA? | Only if you genuinely have one; otherwise commit to a next-*update* time, not a fix time |
+| Who fields stakeholder questions? | The comms lead — never the engineers fixing it |
+| How often to update? | On a fixed cadence by severity; send "no change" updates too |
+| Speculate on cause? | No — state what's confirmed and what you're doing |
+| Security/legal exposure? | Coordinate the message with security/legal before sending |
+
+Default stance: **commit to a cadence, promise next-update times not fix-times,
+and route all stakeholder traffic through a dedicated comms lead.** The cadence
+is the load-bearing decision: a predictable "we'll update you at HH:MM" keeps
+audiences calm and deflects the interruption flood far better than waiting until
+you "have something to say." The rule that never flexes in a major incident:
+whoever is fixing is not the one communicating — separating those two roles is
+what keeps the fix moving.
+
+## Common failure modes
+
+- **The information vacuum.** *Symptom:* stakeholders go quiet then panic, support
+  improvises, rumours spread, the response gets flooded with "is it down?"
+  *Cause:* no proactive comms. *Fix:* push a first update fast and commit to a
+  cadence — silence is the worst message.
+- **Responders as switchboard.** *Symptom:* the lead engineer keeps stopping to
+  answer "any update?" from leadership and Slack. *Cause:* no comms lead,
+  channels not separated. *Fix:* a dedicated comms lead and a one-way stakeholder
+  channel; protect the responders.
+- **The broken promise.** *Symptom:* "back in 10 minutes" comes and goes, trust
+  craters. *Cause:* committing to fix-times you can't know. *Fix:* commit to
+  update-times only; let the recovery take as long as it takes.
+- **One-size message.** *Symptom:* leadership gets deep technical detail they
+  can't use, or consumers get jargon they can't parse. *Cause:* a single message
+  blasted to all audiences. *Fix:* tailor per audience — impact and ownership for
+  leadership, impact and workaround for consumers.
+- **Cadence collapse mid-incident.** *Symptom:* updates were every 15 minutes,
+  then nothing for an hour during the hard part. *Cause:* comms deprioritised
+  exactly when pressure peaked. *Fix:* the comms lead's job is to hold the cadence
+  *especially* when there's no news; "still working it" is the update.
+- **No closing the loop.** *Symptom:* the incident resolves but stakeholders never
+  hear it's over or what's being done. *Cause:* comms stops at restoration.
+  *Fix:* always send an all-clear and a short follow-up summary.
+
+## Signals & metrics
+
+- **Cadence adherence** — proportion of promised updates actually sent on time.
+  *Target:* near 100% during majors; gaps are where stakeholder trust is lost.
+- **Time-to-first-communication** — incident start (or detection) to first
+  stakeholder update. *Good:* minutes for consumer-visible incidents; *bad:* long
+  silences that let rumour fill the gap.
+- **Support deflection** — drop in duplicate tickets/calls after a status update
+  posts. A rising deflection rate shows the status channel is trusted and working.
+- **Stakeholder-satisfaction with comms** — gathered in post-incident review;
+  watch for "we were kept in the dark" themes even when the technical response
+  was fast.
+- **Responder-interruption count** — how often the fixing team was pulled off for
+  updates. *Target:* near zero when a comms lead is in place; non-zero means the
+  channels aren't truly separated.
+
+Avoid gaming: don't measure comms purely on *volume* of updates — that
+incentivises noise. The signal is *predictable, accurate, audience-appropriate*
+updates on cadence, with low responder interruption — not the most messages sent.
+
+## Related practices
+
+- **Major incident handling** — the dedicated comms-lead role and the update
+  cadence are core to running a major incident.
+- **Incident lifecycle** — stakeholder updates run in parallel across the
+  diagnose/restore stages without interrupting them.
+- **Impact, urgency & priority** — severity sets the comms cadence and which
+  audiences to engage.
+- **Postmortems** (later cluster) — the closing stakeholder summary feeds the
+  fuller blameless postmortem written afterwards.
+- **Service level management** (later cluster) — external SLA and notification
+  obligations shape what must be communicated and when.

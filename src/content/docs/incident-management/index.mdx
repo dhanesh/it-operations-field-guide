@@ -1,0 +1,60 @@
+---
+title: Incident Management
+description: How to detect, triage, and restore service when something breaks — severity classification, who runs the response, how you escalate, and how you keep stakeholders informed without slowing the fix.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Incident management is the discipline of getting a degraded or down service back
+to working order as fast as is safe, while keeping everyone who needs to know
+informed. It is the most visible operations practice you run — when it works,
+nobody notices; when it fails, it is the outage everyone remembers. This cluster
+is deliberately framework-neutral: it describes the operating reality of running
+a response, not any one vendor's or methodology's branded workflow.
+
+The single organising idea is **restore first, understand later**. An incident
+is an unplanned interruption or quality reduction of a service, and the job
+during one is to recover service for consumers — not to find the root cause.
+Diagnosis is in service of restoration; the deep causal analysis belongs to
+problem management, afterwards. Conflating the two is the most common way teams
+turn a thirty-minute outage into a three-hour one.
+
+## What this cluster covers
+
+- **The incident lifecycle** — the end-to-end path from detection through
+  logging, categorisation, diagnosis, restoration, and closure, and where time
+  actually leaks.
+- **Impact, urgency & priority** — how to classify severity consistently so the
+  right incidents get the right response, and trivial ones don't drown the urgent
+  ones.
+- **Escalation & swarming** — when to pull in more help, the difference between
+  functional and hierarchical escalation, and when to abandon tiered handoffs for
+  a swarm.
+- **Major incident handling** — the heavier process for the rare, high-impact
+  events: declaring a major incident, standing up an incident commander and a war
+  room, and running it to resolution.
+- **Stakeholder communication** — keeping consumers, leadership, and responders
+  aligned during a live event without the comms work slowing the technical fix.
+
+## How to read this cluster
+
+Every topic page follows the same fixed shape — **What it is → When to use it →
+When NOT to use it → How it works → Decision guidance → Common failure modes →
+Signals & metrics → Related practices** — so you can skim predictably. The
+decision sections are the point: they are written to help you choose under
+pressure (declare or not, page or not, escalate or not), which is exactly the
+moment good judgement is hardest.
+
+Read [the lifecycle](/incident-management/lifecycle/) first — it is the spine the
+other four topics hang off. Then [prioritization](/incident-management/prioritization/),
+because severity drives everything downstream: how hard you escalate, whether you
+declare a major incident, and how loudly you communicate.
+
+## Topics in this cluster
+
+- [Incident lifecycle](/incident-management/lifecycle/) — the path from detection to closure, and where the clock is really spent.
+- [Impact, urgency & priority](/incident-management/prioritization/) — classifying severity so response matches consequence.
+- [Escalation & swarming](/incident-management/escalation/) — getting the right people in fast, by handoff or by swarm.
+- [Major incident handling](/incident-management/major-incidents/) — declaring and running the response to high-impact events.
+- [Stakeholder communication](/incident-management/communication/) — keeping people informed without slowing the fix.

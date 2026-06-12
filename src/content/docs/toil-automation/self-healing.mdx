@@ -1,0 +1,161 @@
+---
+title: Self-healing systems
+description: Decide when to let a system detect and remediate its own faults autonomously, and the guardrails that keep automated remediation from becoming a bigger hazard than the fault it fixes.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A self-healing system detects an unhealthy condition and corrects it
+automatically, with no human in the loop — a process is restarted, a bad node is
+drained and replaced, traffic is shifted off a failing zone, a stuck queue is
+flushed. It is the top rung of the automation ladder: instead of a human running
+a script in response to an alert, the system runs the remediation itself the
+moment it detects the trigger. Done well, it removes whole categories of
+middle-of-the-night toil and shortens recovery to seconds. Done badly, it is a
+machine empowered to take a destructive action repeatedly and fast, which is a
+genuinely dangerous thing to build without controls. The discipline is in the
+guardrails as much as the automation.
+
+## When to use it
+
+Reach for self-healing when:
+
+- **The remediation is well-understood and proven.** You've run the manual or
+  scripted fix many times and you trust exactly what it does and when.
+- **The triggering condition is frequent.** Self-healing pays off when it saves
+  many interventions; a rare fault rarely justifies the build and risk.
+- **The fix is time-sensitive.** When seconds of automated recovery beat minutes
+  of human response — failover, load shedding, restarting a crashed critical
+  process — autonomy delivers value a human can't match.
+- **The blast radius is contained.** The worst case of the automation firing
+  wrongly is tolerable: a needless restart, a slightly premature failover — not
+  data loss or a cascading outage.
+- **You can detect the condition reliably.** Self-healing is only as good as its
+  trigger; a noisy or ambiguous signal makes autonomous action a liability.
+
+## When NOT to use it
+
+- **Don't self-heal a poorly-understood fault.** If you don't fully know why the
+  condition arises or what the fix's side effects are, automating the response
+  bakes in a guess and removes the human who'd notice it was wrong.
+- **Don't self-heal high-blast-radius actions.** Anything that could delete data,
+  take down a region, or cascade should keep a human in the loop. Automate the
+  *detection* and the *preparation*, but gate the destructive step on a human
+  decision.
+- **Don't self-heal on an unreliable trigger.** A flappy or false-positive-prone
+  signal will make the system remediate phantom problems — often making things
+  worse than the non-problem it reacted to.
+- **Don't use self-healing to mask a chronic defect.** If a process crashes every
+  hour and you auto-restart it forever, you've hidden a bug you should fix.
+  Self-healing should buy time for a real fix, not substitute for one.
+- **Don't build it without observability.** A system that silently fixes itself
+  also silently hides how often it's breaking. If you can't see every automated
+  remediation, you're flying blind into the failure mode below.
+
+## How it works
+
+A self-healing loop has four parts, and the guardrails wrap all of them:
+
+1. **Detect.** A reliable signal identifies the unhealthy condition — a health
+   check failing, a metric crossing a threshold, a probe timing out. The quality
+   of this signal caps the safety of everything downstream.
+2. **Decide.** A policy maps the condition to a remediation. Keep it narrow and
+   explicit: *this* condition triggers *this* action, not a vague "fix it".
+3. **Act.** The system performs the remediation — restart, replace, reroute,
+   scale, flush.
+4. **Verify.** Confirm the action actually resolved the condition; if not,
+   escalate to a human rather than retrying blindly.
+
+The essential **guardrails** that keep the loop from becoming a hazard:
+
+- **Rate limiting / circuit breaking.** Cap how often the action can fire. If a
+  process is restarted five times in ten minutes and still fails, *stop* and page
+  a human — the automation has clearly not solved the real problem and repeating
+  it may be harming the system.
+- **Escalation on repeated failure.** Self-healing that doesn't stick must hand
+  off to a person, not loop forever.
+- **Loud observability.** Every automated remediation is logged, counted, and
+  visible. A rising remediation rate is a leading indicator of an underlying
+  defect.
+- **A kill switch.** A human can disable the automation instantly when it's
+  misbehaving.
+- **Blast-radius limits.** The action is scoped so a misfire can't take down more
+  than a contained slice.
+
+## Decision guidance
+
+The core decision is *whether to give the action to the machine, and with what
+brakes*.
+
+| Condition understood? | Blast radius | Trigger reliability | Recommendation |
+| --- | --- | --- | --- |
+| Well | Contained | High | Self-heal, with rate limit + observability |
+| Well | Large | High | Automate detection; gate the action on a human |
+| Poorly | Any | Any | Don't self-heal; script for a human instead |
+| Well | Contained | Low/flappy | Fix the trigger first, then self-heal |
+
+Default stance: **self-heal only frequent, well-understood, low-blast-radius
+conditions, and never without a rate limit and a kill switch.** The combination
+that makes autonomy safe is a trusted trigger, a proven fix, and a contained
+worst case; remove any one and you should drop back to a human-triggered script.
+The stance flips toward keeping a human in the loop the instant the action could
+cause more harm than the fault — there, the right automation stops at detecting
+and preparing, leaving the irreversible step to a person. And every self-healing
+loop is provisional: if the remediation rate climbs, that's the signal to go fix
+the root cause, not to admire the automation.
+
+## Common failure modes
+
+- **The masking loop.** *Symptom:* a chronic bug is invisible because the system
+  silently auto-recovers from it dozens of times a day. *Cause:* self-healing used
+  as a permanent crutch. *Fix:* alert on remediation *rate*; treat a high rate as
+  a defect to fix, not a success to celebrate.
+- **The runaway remediator.** *Symptom:* the automation fires repeatedly and
+  makes things worse — restart-loops a node into a thundering herd, fails over
+  back and forth. *Cause:* no rate limit or circuit breaker. *Fix:* cap firing
+  frequency; stop and escalate after N attempts.
+- **Phantom-problem fixing.** *Symptom:* the system remediates conditions that
+  weren't real. *Cause:* a flappy or false-positive trigger. *Fix:* harden the
+  detection signal before trusting it with autonomous action.
+- **The over-reaching fix.** *Symptom:* a misfire causes a much bigger incident
+  than the original fault. *Cause:* no blast-radius limit on the action. *Fix:*
+  scope the remediation so a wrong firing is survivable; gate large actions on a
+  human.
+- **Invisible automation.** *Symptom:* no one knows how often the system heals
+  itself or whether it's degrading. *Cause:* the loop isn't instrumented. *Fix:*
+  log and dashboard every remediation; make the rate a first-class signal.
+
+## Signals & metrics
+
+- **Remediation rate** — how often each self-healing action fires. *Good:* low and
+  stable. *Bad:* rising — a leading indicator of an underlying defect the healing
+  is masking.
+- **Remediation success rate** — share of automated fixes that actually resolved
+  the condition without escalation. *Good:* high. *Bad:* frequent escalations,
+  meaning the automation isn't really solving the problem.
+- **Incidents caused by automation** — outages where the self-healing action was
+  a contributing cause. *Good:* near zero. *Bad:* any trend upward — pull back the
+  autonomy.
+- **Toil hours removed** — interventions the loop saved a human from doing,
+  validated against the per-service toil number.
+- **Mean time to recovery for the covered condition** — should drop sharply once
+  self-healing is in place; if it doesn't, the automation isn't earning its risk.
+
+Avoid gaming: a low remediation count because the automation is disabled or
+silently failing is not health. Track that the loop is actually firing when it
+should, not just that it isn't causing trouble.
+
+## Related practices
+
+- **Automation strategy** — self-healing is the top rung of its ladder; get there
+  via runbook and script first.
+- **What counts as toil** — the recurring manual remediation self-healing
+  replaces is classic toil.
+- **Alerting & paging hygiene** ([on-call cluster](/oncall-incident-response/)) —
+  self-healing should reduce pages; remediation that doesn't stick must page
+  cleanly.
+- **The four golden signals** ([monitoring cluster](/monitoring-observability/))
+  — the detection signals that trigger remediation come from this telemetry.

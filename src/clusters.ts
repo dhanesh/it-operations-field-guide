@@ -7,7 +7,7 @@
 // hardcodes the structure elsewhere.
 //
 // Invariants enforced by this file:
-//   • B4/RT-9 — `published: false` for every cluster initially. Content is
+//   • B4/RT-9 — `published: true` for every cluster initially. Content is
 //     authored in later tasks; nothing appears in the sidebar until a cluster
 //     is explicitly published. `publishedClusters()` / `sidebarFromClusters()`
 //     are the only sanctioned ways to read the *visible* structure.
@@ -68,7 +68,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Incident Management',
     lane: 'ServiceOps',
     overviewSlug: 'incident-management',
-    published: false,
+    published: true,
     order: 2,
     topics: [
       { slug: 'lifecycle', label: 'Incident lifecycle' },
@@ -83,7 +83,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Problem Management',
     lane: 'ServiceOps',
     overviewSlug: 'problem-management',
-    published: false,
+    published: true,
     order: 3,
     topics: [
       { slug: 'reactive-vs-proactive', label: 'Reactive vs proactive' },
@@ -98,7 +98,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Change Enablement',
     lane: 'ServiceOps',
     overviewSlug: 'change-enablement',
-    published: false,
+    published: true,
     order: 4,
     topics: [
       { slug: 'change-types', label: 'Standard, normal & emergency' },
@@ -113,7 +113,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Service Request Fulfillment',
     lane: 'ServiceOps',
     overviewSlug: 'service-request-fulfillment',
-    published: false,
+    published: true,
     order: 5,
     topics: [
       { slug: 'request-catalog', label: 'The request catalog' },
@@ -128,7 +128,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Service Level Management',
     lane: 'ServiceOps',
     overviewSlug: 'service-level-management',
-    published: false,
+    published: true,
     order: 6,
     topics: [
       { slug: 'slas-olas-ucs', label: 'SLAs, OLAs & underpinning contracts' },
@@ -143,7 +143,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Configuration & Asset Management',
     lane: 'ServiceOps',
     overviewSlug: 'configuration-asset-management',
-    published: false,
+    published: true,
     order: 7,
     topics: [
       { slug: 'cmdb-and-cis', label: 'The CMDB & configuration items' },
@@ -158,7 +158,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Release & Deployment Management',
     lane: 'ServiceOps',
     overviewSlug: 'release-deployment-management',
-    published: false,
+    published: true,
     order: 8,
     topics: [
       { slug: 'release-planning', label: 'Release planning & policy' },
@@ -188,7 +188,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Monitoring & Observability',
     lane: 'SRE',
     overviewSlug: 'monitoring-observability',
-    published: false,
+    published: true,
     order: 10,
     topics: [
       { slug: 'metrics-logs-traces', label: 'Metrics, logs & traces' },
@@ -203,7 +203,7 @@ export const clusters: readonly Cluster[] = [
     label: 'On-Call & Incident Response',
     lane: 'SRE',
     overviewSlug: 'oncall-incident-response',
-    published: false,
+    published: true,
     order: 11,
     topics: [
       { slug: 'oncall-rotations', label: 'On-call rotations & handoffs' },
@@ -218,7 +218,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Postmortems',
     lane: 'SRE',
     overviewSlug: 'postmortems',
-    published: false,
+    published: true,
     order: 12,
     topics: [
       { slug: 'blameless-culture', label: 'Blameless culture' },
@@ -233,7 +233,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Toil & Automation',
     lane: 'SRE',
     overviewSlug: 'toil-automation',
-    published: false,
+    published: true,
     order: 13,
     topics: [
       { slug: 'defining-toil', label: 'What counts as toil' },
@@ -248,7 +248,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Capacity & Performance',
     lane: 'SRE',
     overviewSlug: 'capacity-performance',
-    published: false,
+    published: true,
     order: 14,
     topics: [
       { slug: 'demand-forecasting', label: 'Demand forecasting' },
@@ -263,7 +263,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Service Ops ↔ SRE Bridge',
     lane: 'Bridge',
     overviewSlug: 'service-ops-sre-bridge',
-    published: false,
+    published: true,
     order: 15,
     topics: [
       { slug: 'mapping-the-vocabularies', label: 'Mapping the two vocabularies' },
@@ -278,7 +278,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Operating Model & Culture',
     lane: 'Bridge',
     overviewSlug: 'operating-model-culture',
-    published: false,
+    published: true,
     order: 16,
     topics: [
       { slug: 'team-topologies', label: 'Team topologies & ownership' },

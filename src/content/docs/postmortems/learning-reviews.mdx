@@ -1,0 +1,143 @@
+---
+title: Incident learning reviews
+description: Decide how to run the review meeting and spread what was learned — so the lesson reaches beyond the people who were in the war room and changes how the wider org operates.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+An incident learning review is the facilitated session where a team walks through
+a postmortem together, pressure-tests the timeline and contributing factors,
+agrees and owns the action items, and — crucially — *spreads the lesson beyond the
+room*. The document captures the analysis; the review is where it becomes shared
+understanding and committed change. Its dual purpose is depth (a group sees
+factors an individual author missed) and dissemination (the wider organisation
+learns from an incident it didn't live through).
+
+A postmortem read only by its authors has converted one team's pain into one
+team's lesson. The review, done well, converts it into an *organisation's* lesson.
+
+## When to use it
+
+Hold a learning review when:
+
+- **The incident cleared the major-severity or high-learning bar.** The same
+  trigger criteria that warrant a full postmortem usually warrant a review.
+- **The contributing factors span multiple teams.** A live discussion surfaces
+  cross-team conditions a single author can't see.
+- **The lesson generalises.** When other teams run similar systems and could hit
+  the same failure, the review is the dissemination vehicle.
+- **Action items need cross-team ownership or prioritisation.** The meeting is
+  where owners are agreed in the room, not assigned in absentia.
+- **You're building the muscle.** Early in a program, reviewing even moderate
+  incidents teaches the org how blameless analysis feels.
+
+## When NOT to use it
+
+- **Don't convene a meeting for a trivial incident.** A self-contained, low-impact
+  event with a clear cause doesn't need a room of people. Circulate the short
+  write-up async and move on.
+- **Don't run a review to read the document aloud.** If everyone's just listening
+  to a narration, the meeting adds nothing over async reading. Reviews are for
+  *discussion, challenge, and commitment* — pre-read the doc.
+- **Don't let the review become the dissemination.** A great meeting whose lessons
+  never leave the room has failed the harder half of the job. The review is a
+  step, not the whole act of sharing.
+- **Don't hold it so late the details are cold.** A review weeks after the
+  incident, when memory and urgency have faded, is going through the motions.
+
+## How it works
+
+1. **Pre-read, don't narrate.** Circulate the draft postmortem before the meeting;
+   attendees come having read it. The session is for challenge, not recitation.
+2. **Facilitate blamelessly.** A facilitator (ideally not the incident's lead)
+   keeps the frame on systems, re-routes blame in real time, and ensures quieter
+   voices contribute.
+3. **Pressure-test the analysis.** Challenge the timeline against the data;
+   stress-test the contributing factors — "is that really all that had to be
+   true?"; hunt for the detection chain, not just prevention.
+4. **Agree and own the actions in the room.** Each action gets a named owner and a
+   date *during* the meeting, with the owner present and consenting. Actions
+   assigned to absent people are the ones that don't close.
+5. **Capture the generalisable lesson.** Distil the one or two things other teams
+   should take away, separate from the incident-specific detail.
+6. **Disseminate deliberately.** Publish to a searchable, browsable archive; send
+   a digest to adjacent teams; surface recurring themes in a periodic
+   incident-review-of-reviews. Make past postmortems easy to find when the next
+   similar incident hits.
+7. **Close the loop later.** A follow-up checkpoint confirms the actions actually
+   closed — the review isn't truly done until they have.
+
+## Decision guidance
+
+The core decisions are *whether to meet at all* and *how widely to disseminate*.
+
+| Incident profile | Review format | Dissemination |
+| --- | --- | --- |
+| Trivial, contained | None — async note | Team channel only |
+| Moderate, single-team | Short async review or quick sync | Team + archive |
+| Major / cross-team | Full facilitated review meeting | Org digest + archive + adjacent teams |
+| Novel / high-learning | Full review, possibly org-wide share | Broad — talk, newsletter, all-hands |
+
+Default stance: **match meeting weight to learning value and blast radius, and
+treat dissemination as a first-class deliverable separate from the meeting
+itself.** The common failure is to invest in the meeting and neglect the spread —
+so the same lesson gets re-learned by team after team at full incident cost. A
+searchable archive plus a routed digest is cheap insurance against that waste. The
+stance flips toward a heavier, broader review whenever the lesson generalises
+beyond the team that lived it.
+
+The highest-leverage habit: **a periodic review *across* postmortems.** Reading
+ten reviews together reveals systemic themes — recurring alert fatigue, a
+chronically fragile subsystem — that no single review can show.
+
+## Common failure modes
+
+- **The narration meeting.** *Symptom:* the lead reads the doc aloud; nobody
+  challenges anything. *Cause:* no pre-read, no facilitation. *Fix:* require
+  pre-reading; structure the session around challenge and commitment.
+- **Lessons trapped in the room.** *Symptom:* another team hits the identical
+  failure six months later. *Cause:* the review happened but dissemination didn't.
+  *Fix:* treat the searchable archive and routed digest as required outputs, not
+  nice-to-haves.
+- **Absentee action owners.** *Symptom:* actions assigned to people not in the
+  meeting never close. *Cause:* ownership agreed without the owner's presence.
+  *Fix:* owners must be in the room and consent live.
+- **Review as theatre.** *Symptom:* the meeting happens on schedule but changes
+  nothing and everyone knows it. *Cause:* it's run to satisfy process, not to
+  learn. *Fix:* judge reviews by action closure and recurrence, not by attendance.
+- **No cross-incident view.** *Symptom:* the same systemic factor recurs across
+  many incidents and nobody connects them. *Cause:* reviews are only ever
+  per-incident. *Fix:* a periodic review-of-reviews that hunts for themes.
+
+## Signals & metrics
+
+- **Postmortem read / engagement rate** — *do people beyond the authors actually
+  engage?* *Good:* healthy reads and comments from adjacent teams. *Bad:* archive
+  pages with one view — the lesson never spread.
+- **Cross-team recurrence rate** — incidents recurring on a *different* team from a
+  factor a prior review already surfaced. The sharpest measure of dissemination
+  failure. *Good:* near zero. *Bad:* the same failure touring the org.
+- **Action ownership-in-meeting rate** — % of actions whose owner was present and
+  consenting when assigned. A leading indicator of whether they'll close.
+- **Time-to-review** — calendar days from resolution to the review while details
+  are fresh. *Good:* within a week or two. *Bad:* a month-plus, by which point
+  it's ceremonial.
+
+Avoid gaming: don't measure "number of reviews held" as a success metric — it's
+satisfied by holding empty meetings. The real signals are whether lessons *spread*
+(engagement, cross-team recurrence) and whether actions *close* (ownership-in-
+meeting feeding into closure rate).
+
+## Related practices
+
+- **Writing a postmortem** — the document the review interrogates and disseminates.
+- **Action items & follow-through** — actions are agreed and owned in the review,
+  then driven to closure afterward.
+- **Blameless culture** — the facilitation norm that makes the meeting honest.
+- **On-call & incident response** (SRE cluster) — the responders whose firsthand
+  account the review depends on, and who most benefit from the lessons spreading.
+- **Continual improvement** (operating-model cluster) — the org-wide loop that
+  cross-incident review themes feed into.

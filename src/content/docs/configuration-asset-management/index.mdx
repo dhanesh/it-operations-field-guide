@@ -1,0 +1,67 @@
+---
+title: Configuration & Asset Management
+description: How to build and keep an accurate model of what you run and how it connects — the configuration database, service maps, asset lifecycle, automated discovery, and the governance that stops the whole thing rotting into fiction.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Configuration and asset management is the discipline of knowing what you run,
+where it lives, who owns it, and — above all — how the pieces depend on each
+other. Two related but distinct jobs live here. *Asset* management tracks things
+as items of value across their financial and contractual life: procurement,
+ownership, cost, licence, and disposal. *Configuration* management tracks those
+same things (and the more abstract ones — services, applications, logical
+groupings) as a connected model you can query: change this database, and what
+breaks? This cluster is framework-neutral — it describes the operating reality of
+running an accurate model, not any vendor's branded database product.
+
+The single organising idea is **the map is only worth keeping if it is accurate
+enough to act on.** A configuration database exists to answer one question under
+pressure — "if this fails or changes, what else is affected?" — for incident
+impact analysis, change risk assessment, and recovery planning. A model that is
+60% accurate is not 60% useful; it is a trap, because responders trust it and act
+on dependencies that no longer exist. **A stale model is worse than no model at
+all**, because no model at least forces people to verify. Everything in this
+cluster bends toward keeping the model true.
+
+## What this cluster covers
+
+- **The configuration database & configuration items** — what a configuration
+  item is, what to record about one, and the over-modeling trap that kills more
+  databases than neglect does.
+- **Relationships & service maps** — the dependency edges that turn a flat
+  inventory into something that can answer "what is affected?", and how to model
+  them at a depth that stays maintainable.
+- **Asset lifecycle & inventory** — tracking hardware, software, licences, and
+  cloud resources from procurement to disposal, and where asset records and
+  configuration records overlap.
+- **Discovery & reconciliation** — automating the population of the model from
+  the live estate, and the reconciliation step without which discovery just
+  manufactures duplicate noise.
+- **Data accuracy & governance** — ownership, audit, accuracy targets, and the
+  operating cadence that keeps the model trustworthy after launch.
+
+## How to read this cluster
+
+Every topic page follows the same fixed shape — **What it is → When to use it →
+When NOT to use it → How it works → Decision guidance → Common failure modes →
+Signals & metrics → Related practices** — so you can skim predictably. The
+decision sections are the point: what to model and at what depth, when to trust
+discovery over manual entry, and how much accuracy is actually enough are the
+judgement calls that decide whether the database lives or rots.
+
+Read [the configuration database & configuration items](/configuration-asset-management/cmdb-and-cis/)
+first — it sets the unit of the model. Then
+[relationships & service maps](/configuration-asset-management/relationships-and-mapping/),
+because the relationships are what make the database useful to
+[incident management](/incident-management/) and
+[change enablement](/change-enablement/) at all.
+
+## Topics in this cluster
+
+- [The CMDB & configuration items](/configuration-asset-management/cmdb-and-cis/) — what to model as a configuration item, and at what depth.
+- [Relationships & service maps](/configuration-asset-management/relationships-and-mapping/) — the dependency edges that answer "what is affected?".
+- [Asset lifecycle & inventory](/configuration-asset-management/asset-lifecycle/) — tracking value-bearing assets from procurement to disposal.
+- [Discovery & reconciliation](/configuration-asset-management/discovery/) — populating the model automatically without manufacturing noise.
+- [Data accuracy & governance](/configuration-asset-management/data-quality/) — ownership, audit, and the cadence that keeps it true.

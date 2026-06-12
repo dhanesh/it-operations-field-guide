@@ -1,0 +1,164 @@
+---
+title: Approvals & request SLAs
+description: Decide where an approval gate earns its delay and where it's theatre — and how to put a credible, keepable time commitment on each request type instead of leaving requests to drift without a clock.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Two distinct controls sit on top of every request type. An **approval** is a gate
+that holds fulfillment until an authorised person confirms the request should
+proceed — used to manage cost, eligibility, or policy. A **request SLA** is the
+time commitment you make for delivering that request type: the clock against which
+cycle time is judged. Approvals govern *whether and on whose say-so* a request is
+fulfilled; SLAs govern *how fast*. Both are defined once per offering and applied
+to every instance.
+
+The two interact directly: an approval gate is a stage inside the SLA clock, so a
+slow or pointless approval is one of the most common ways a request type misses
+its time commitment. Designing them together — only the approvals that earn their
+delay, and an SLA that accounts for the ones that remain — is the whole craft here.
+
+## When to use it
+
+**Add an approval** to a request type when:
+
+- **It commits real money.** A licence seat, a device, a paid service — someone
+  accountable for the budget should authorise the spend.
+- **It grants meaningful access or privilege.** Access to sensitive data or
+  elevated rights needs an owner's confirmation that this person should have it.
+- **Eligibility is genuinely conditional.** When "may this person get this?"
+  depends on a judgement a human must make, not a rule the system can check.
+- **Policy or compliance demands a recorded authorisation.** Where an auditor will
+  ask "who approved this?", the gate produces the answer.
+
+**Set an SLA** for every request type, always — a request without a time
+commitment has no clock and will drift. The SLA's tightness varies by type; its
+existence does not.
+
+## When NOT to use it
+
+- **Don't gate a request whose approval is a rubber stamp.** If the approver
+  always says yes and adds no real check, the gate is pure delay and risk theatre.
+  Remove it and pre-authorise the request type — the design *is* the approval.
+- **Don't stack redundant approvers.** Three sign-offs where one accountable
+  person suffices multiplies delay without multiplying control. Each approver must
+  add a distinct check; if two check the same thing, drop one.
+- **Don't approve what the system can decide.** If eligibility is a rule a machine
+  can evaluate (is this person in the right group? under the quota?), encode it as
+  an automated check, not a human gate. Reserve human approval for genuine
+  judgement.
+- **Don't set an SLA you have no path to meet.** A time commitment the workflow
+  can't actually deliver is a promise you'll systematically break, which is worse
+  than an honest, looser target. Baseline the SLA against real delivery capability.
+- **Don't put a tight SLA on a request that depends on an external party.** If
+  fulfillment waits on a vendor or another team's queue, your SLA has to account
+  for that wait or carve it out — committing to a number you don't control sets
+  you up to breach.
+
+## How it works
+
+**Approvals.** Each offering declares an approval rule: none, a single approver
+(often the requester's manager or the resource owner), or a small set for
+higher-stakes asks. At fulfillment time the request routes to the approver(s),
+holds in an *awaiting-approval* state, and proceeds on approval or is rejected with
+a reason. Key design choices: who approves (role, not named person, so it survives
+turnover), what happens on timeout (escalate, auto-approve, or auto-reject — a
+deliberate choice per offering), and whether approvals run sequentially or in
+parallel when there are several.
+
+**SLAs.** Each offering declares a target time to fulfillment, set by:
+
+1. **Baseline against reality** — measure how long the
+   [workflow](/service-request-fulfillment/fulfillment-workflows/) actually takes
+   today; don't invent an aspirational number.
+2. **Account for the gates** — include approval and external-wait time in the
+   commitment, or explicitly stop the clock during them (and say so).
+3. **Tier by request type** — a password-style instant grant and a procured laptop
+   shouldn't share one SLA. Set targets per offering, not one blanket number.
+4. **Define the clock rules** — business hours vs calendar hours, when the clock
+   starts (submission vs approval), and what pauses it.
+5. **Measure and re-baseline** — track attainment per type and adjust targets that
+   are chronically missed or trivially beaten.
+
+The two combine in the SLA clock: total committed time must be realistic about the
+approval stage sitting inside it. Cut the pointless approvals first; then the SLA
+on what remains is achievable.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Add an approval to this offering? | No — pre-authorise low-risk standard requests | Real cost, privilege, or conditional eligibility is involved |
+| One approver or several? | One accountable approver | A second adds a genuinely distinct check (e.g. budget *and* security) |
+| Human approval or automated check? | Automate any eligibility a rule can decide | The decision needs human judgement no rule captures |
+| What happens on approval timeout? | Escalate to a backup approver | Low-risk request where auto-approve is safe, or high-risk where auto-reject is safer |
+| Tight SLA or loose? | Tight for fast, self-contained requests | Fulfillment depends on an external party → loose or carve the wait out |
+| One blanket SLA or per-type? | Per request type, always | (Blanket SLAs are an anti-pattern — they're wrong for most types at once) |
+
+Default stance: **approvals are a cost you must justify per offering, and every
+request type gets a tiered, reality-based SLA.** The instinct to "add an approval
+to be safe" is how request types accumulate gates that only add delay — each gate
+must earn its place by adding a real check. And the instinct to skip SLAs on
+"small" requests is how those requests drift forever — the clock is what makes a
+queue accountable. Cut approvals aggressively; apply SLAs universally.
+
+## Common failure modes
+
+- **Rubber-stamp gates.** *Symptom:* an approval step that's approved ~100% of the
+  time, usually after a delay. *Cause:* an approval added for appearance, not
+  control. *Fix:* measure approval rate per gate; where it's near-universal,
+  remove the gate and pre-authorise the request type.
+- **Approval bottleneck.** *Symptom:* a request type's SLA misses are almost all
+  spent in *awaiting-approval*. *Cause:* approvers are a delay-prone single point.
+  *Fix:* role-based approvers with backups, timeout escalation, and parallel rather
+  than serial sign-offs; consider whether the gate is needed at all.
+- **SLA-less requests.** *Symptom:* a class of requests has no time commitment, so
+  they sit in the queue indefinitely with no breach signal. *Cause:* offerings
+  published without an SLA. *Fix:* require an SLA on every catalog entry; an
+  offering with no clock isn't fulfillment-ready.
+- **The fantasy SLA.** *Symptom:* a target the workflow structurally can't meet,
+  so the type breaches constantly and everyone ignores the breach. *Cause:* an
+  aspirational number set with no baseline. *Fix:* re-baseline against actual
+  delivery; an honest looser SLA you keep beats a tight one you always miss.
+- **The uncontrolled-wait breach.** *Symptom:* breaches caused entirely by waiting
+  on an external party you don't control. *Cause:* an SLA that swallows external
+  wait time. *Fix:* stop the clock during defined external waits, or set the
+  target to account for them — and make that wait a visible state.
+
+## Signals & metrics
+
+- **Request cycle time vs SLA (attainment)** — share of each request type
+  delivered within its target. *Good:* high and stable per type; *bad:* chronic
+  misses concentrated in specific types or specific stages.
+- **Approval dwell time** — time requests spend in *awaiting-approval*, per
+  offering. *Bad:* approval consuming a large share of total cycle time — a gate
+  to streamline or remove.
+- **Approval rate per gate** — share of requests an approver approves. *Near
+  100%:* a rubber stamp — strong evidence to remove the gate. A meaningful
+  rejection rate is what justifies the gate's existence.
+- **Breach reason breakdown** — what stage caused each missed SLA (approval,
+  fulfillment work, external wait). This is the metric that tells you *where* to
+  fix, not just that you're breaching.
+- **% of request types with a defined SLA** — coverage of the time-commitment
+  discipline. *Target:* effectively all; gaps are SLA-less drift waiting to happen.
+
+Avoid gaming: don't hit SLA attainment by setting targets so loose they're
+meaningless, nor by quietly stopping the clock to mask real delay. The SLA should
+reflect a commitment consumers actually feel; pair attainment with cycle time so a
+loosened target shows up as slower delivery, not better numbers.
+
+## Related practices
+
+- **Fulfillment workflows** — the path the SLA clock runs across and where
+  approval gates live as states.
+- **The request catalog** — where each offering's approval rule and SLA are
+  defined, once.
+- **Request automation** — automating the eligibility checks that don't need human
+  judgement, removing approval delay.
+- **Service level management** — the broader discipline of defining and reporting
+  on service targets that request SLAs are a part of.
+- **Change enablement** — where heavier, risk-based approvals (change authorities)
+  belong, as distinct from routine request approvals.

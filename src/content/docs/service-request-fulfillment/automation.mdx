@@ -1,0 +1,171 @@
+---
+title: Request automation
+description: Decide which request types to automate first and which to leave alone — turning high-volume, mechanical fulfillment into zero- or low-touch delivery without automating the wrong thing or hard-coding a broken process.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Request automation is the replacement of manual fulfillment steps with system-driven
+execution: a request comes in and is fulfilled with little or no human touch —
+access provisioned by integration, a licence granted on approval, a mailbox
+created from a structured form. The goal is to remove repetitive toil from the
+highest-volume request types so agent capacity goes to the work that actually needs
+human judgement, and so consumers get faster, more consistent delivery.
+
+The distinction that matters is *touch level*. **Zero-touch** fulfillment runs end
+to end with no human in the loop once submitted. **Low-touch** automates the
+mechanical steps but keeps a human for a judgement call (typically an approval or a
+verification). Most valuable automation is low-touch — you automate the toil and
+keep the judgement — rather than fully autonomous fulfillment of everything.
+
+## When to use it
+
+Automate a request type when it clears these bars:
+
+- **High volume.** Automation has a fixed build-and-maintain cost; it pays back on
+  request types ordered often. Rank candidates by volume and start at the top.
+- **Mechanical, deterministic steps.** The fulfillment tasks are rule-based with no
+  judgement — the same inputs always produce the same correct action. Judgement
+  steps stay human (low-touch), but the toil around them automates.
+- **A defined, stable workflow.** The [fulfillment workflow](/service-request-fulfillment/fulfillment-workflows/)
+  is explicit and not still churning. You automate a path; it must exist and be
+  settled first.
+- **Clean, structured inputs.** Ideally from [self-service](/service-request-fulfillment/self-service/)
+  intake, so the automation gets validated data, not free text it must interpret.
+- **Reliable target systems.** The systems the automation acts on have stable,
+  trustworthy interfaces. Automating against a flaky target just automates failure.
+
+## When NOT to use it
+
+- **Don't automate a broken or unstable process.** Automating a bad workflow makes
+  it produce wrong outcomes faster and harder to fix — you've cast the mess in
+  concrete. Stabilise and fix the manual process first, then automate the good
+  version.
+- **Don't automate the low-volume long tail.** The build-and-maintain cost of
+  automating a request ordered a few times a year never pays back. Leave it
+  assisted; spend the engineering on the high-volume head.
+- **Don't automate genuine judgement.** Where fulfillment needs a human decision
+  no rule captures — risk, eligibility nuance, exception handling — automating it
+  produces confidently wrong results. Keep the judgement human; automate the toil
+  around it.
+- **Don't automate a high-risk action behind a thin trigger.** If the automated
+  action can cause real damage, the controls (approval, verification, rollback)
+  have to be as strong as the action is dangerous — and at that point it may be
+  [change enablement](/change-enablement/), not routine request automation.
+- **Don't automate against an unreliable target.** If the target system's
+  interface is flaky or changes often, the automation will break constantly and
+  cost more to maintain than it saves.
+
+## How it works
+
+A practical path to automating a request type:
+
+1. **Select by volume.** Use [request volume by type](/service-request-fulfillment/request-catalog/)
+   to find the highest-volume, most mechanical candidates. Automate the head of
+   the distribution, not the tail.
+2. **Stabilise the workflow.** Confirm the manual path is correct and settled. Fix
+   it first if it isn't — never automate a process you're still arguing about.
+3. **Structure the inputs.** Drive intake through validated self-service fields so
+   the automation receives clean, machine-usable data.
+4. **Decide the touch level.** Identify which steps are mechanical (automate) and
+   which need judgement (keep human → low-touch). Pure-mechanical types can go
+   zero-touch.
+5. **Build with guardrails.** Encode the mechanical steps with validation,
+   error handling, and a clear failure path — when automation can't complete, it
+   must fall back cleanly to a human, not silently fail or do half the job.
+6. **Verify outcomes.** Automated fulfillment still confirms delivery — system
+   verification at minimum, consumer confirmation for anything they experience.
+7. **Monitor and maintain.** Track automation success rate and failures; a target
+   system change or an edge case will break it, and unmonitored automation rots.
+
+The non-negotiable design property is the **clean fallback**. Automation handles
+the common case; the moment it hits something it can't (bad input, target error,
+an edge case), it must hand off to a human with context, not leave the request
+stuck or half-fulfilled. Automation without a fallback is a new failure mode, not
+a productivity gain.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Automate this request type? | Only if high-volume and mechanical | Low volume or judgement-heavy → leave assisted |
+| Zero-touch or low-touch? | Low-touch — automate toil, keep judgement steps human | Every step is genuinely mechanical and low-risk → zero-touch |
+| Automate now or fix the process first? | Fix and stabilise the manual workflow first | The workflow is already clean and settled → automate |
+| Build automation or improve self-service? | Self-service first (clean inputs), then automate fulfillment | Intake is already structured → go straight to fulfillment automation |
+| Full autonomy or human verification? | Keep verification on anything the consumer experiences | Genuinely invisible back-end action with reliable system checks |
+
+Default stance: **automate the head of the volume distribution, keep judgement
+human, and never automate a process you haven't fixed.** The biggest, safest wins
+come from low-touch automation of your top few request types — the ones that
+consume the most agent time on the most mechanical work. Resist two opposite
+temptations: automating exotic low-volume requests because they're technically
+interesting (no payback), and chasing full zero-touch autonomy on requests that
+still need a human judgement (confidently wrong outcomes). Automate toil, not
+decisions.
+
+## Common failure modes
+
+- **Automating the toil that should've been eliminated.** *Symptom:* heavy
+  engineering spent automating a request type that, examined, shouldn't exist or
+  could be eliminated entirely. *Cause:* jumping to "how do we automate this?"
+  before "should this work exist?" *Fix:* before automating, ask whether the
+  request type can be removed, simplified, or made unnecessary — eliminate before
+  you automate.
+- **Cast-in-concrete bad process.** *Symptom:* automation now produces wrong
+  outcomes fast and is painful to change. *Cause:* automating an unstable or broken
+  workflow. *Fix:* revert to fixing the manual process, then re-automate the
+  corrected version; treat automation as the last step, not the first.
+- **The silent half-fulfillment.** *Symptom:* automated requests occasionally
+  complete partially — access granted but licence not, say — with no one noticing.
+  *Cause:* no clean fallback or verification when automation hits an edge case.
+  *Fix:* design explicit failure paths that hand off to a human with context, and
+  verify the full outcome, not just that the job "ran."
+- **Long-tail automation sprawl.** *Symptom:* a pile of brittle automations for
+  rarely-used request types, costing more to maintain than they ever save. *Cause:*
+  automating by interest, not by volume. *Fix:* prioritise strictly by volume;
+  retire automations whose maintenance cost exceeds their toil savings.
+- **Unmonitored rot.** *Symptom:* an automation quietly breaks after a target
+  system change and requests pile up failing. *Cause:* no monitoring on automation
+  success. *Fix:* alert on automation failure rate and treat a broken automation
+  as an incident, not a silent degradation.
+
+## Signals & metrics
+
+- **% automated** — share of request volume fulfilled with zero- or low-touch
+  automation, ideally weighted by volume so it reflects toil removed, not entry
+  count. *Good:* rising and concentrated on high-volume types; *bad:* flat, or
+  spread thin across the long tail.
+- **Automation success rate** — share of automated attempts that complete cleanly
+  without falling back to a human. *Good:* high and stable; *bad:* falling
+  (target drift or edge cases) — the early-warning of automation rot.
+- **Fallback / exception rate** — how often automation hands off to a human, and
+  why. A healthy fallback path is fine; a *rising* rate signals the automation no
+  longer fits the request type's reality.
+- **Request cycle time on automated types** — should drop sharply versus the
+  manual baseline. If automation didn't move cycle time, question whether it
+  removed real toil.
+- **Toil hours reclaimed** — agent time freed by automating a type, the metric
+  that actually justifies the build. Tie automation priorities to this, not to
+  automation count.
+
+Avoid gaming: don't inflate "% automated" by automating trivial low-volume types
+— it lifts the percentage while reclaiming almost no toil and adding maintenance
+burden. Weight the metric by volume and pair it with toil hours reclaimed, so
+automation effort is judged by capacity freed, not by how many things you
+automated.
+
+## Related practices
+
+- **Fulfillment workflows** — the explicit, stable path that automation encodes; a
+  precondition, not an afterthought.
+- **Self-service & portals** — the structured intake that gives automation clean
+  inputs to act on.
+- **The request catalog** — supplies the volume-by-type data that should drive
+  what you automate first.
+- **Approvals & request SLAs** — the judgement gates kept human in low-touch
+  automation, and the targets automation helps you beat.
+- **Change enablement** — where automated actions belong once their risk demands
+  per-instance assessment rather than a routine, pre-approved path.

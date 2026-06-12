@@ -1,0 +1,160 @@
+---
+title: Scheduling & change calendar
+description: Decide when changes run and how to keep them from colliding — using a shared change calendar and freeze windows that protect peak periods without becoming a permanent block on delivery.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A change calendar (sometimes a change schedule) is the single, shared view of what
+is changing, when, and to which services. Its job is twofold: **collision
+avoidance** — stopping two changes from hitting the same system or dependency at
+once and turning a clean diagnosis into a guessing game — and **timing control** —
+ensuring changes land when impact is cheapest and people are available, not during
+peak load or a skeleton-staffed holiday. A **freeze window** is a deliberate
+period when non-essential change is paused to protect a high-stakes interval: a
+sale, a quarter-end, a major event.
+
+The purpose is visibility and coordination. Most change collisions and badly-timed
+outages are not failures of any single change but failures of *awareness* — nobody
+saw that two changes overlapped, or that a deploy was scheduled into the busiest
+hour of the week. The calendar makes that visible before it becomes an incident.
+
+## When to use it
+
+You need a real change calendar once:
+
+- **Multiple teams change shared systems.** The moment more than one team can
+  touch the same service or dependency, you need a shared view to avoid collisions.
+- **You have peak periods worth protecting.** Predictable high-load windows —
+  business hours, month-end, seasonal peaks — are exactly when a bad change is most
+  expensive and most worth scheduling around.
+- **Changes need coordination.** When a change depends on another going first, or
+  several must land in sequence, the calendar is how that ordering is made visible
+  and agreed.
+- **You're running freeze windows.** Any freeze is only as good as the calendar
+  that defines its scope, dates, and exceptions.
+
+## When NOT to use it
+
+- **Don't gate every change through a manual calendar booking.** For high-frequency
+  standard changes and pipeline deploys, requiring a human to book a slot
+  reintroduces exactly the bottleneck change models were meant to remove. Let
+  automated, low-risk changes flow and *record* themselves on the calendar rather
+  than queue for a slot.
+- **Don't run permanent or near-permanent freezes.** A freeze that is always on, or
+  on for weeks at a time, doesn't reduce risk — it batches change into a dangerous
+  pile that all lands at once when the freeze lifts, and it pushes urgent work into
+  the emergency path. Freezes are surgical and time-boxed.
+- **Don't use the calendar as an approval mechanism.** The calendar is for *timing
+  and visibility*; whether a change is allowed is the
+  [authority's](/change-enablement/approval-and-authorities/) job. Conflating them
+  turns scheduling into another gate.
+- **Don't freeze the very fixes a peak period might need.** A blanket freeze that
+  also blocks the reliability and security fixes you'd want available during a peak
+  is counter-productive — freezes pause *new feature risk*, not the ability to
+  respond.
+
+## How it works
+
+1. **Every scheduled change is recorded** — normal changes when approved,
+   standard/automated changes as they execute — with the service(s) affected, the
+   window, the owner, and the expected impact.
+2. **Collision detection runs against the schedule.** Before a change is confirmed,
+   it's checked against what else is touching the same services or dependencies in
+   the same window. Overlaps on a shared system are flagged for de-confliction. This
+   is where [service and dependency mapping](/configuration-asset-management/)
+   matters — you can only detect a collision if you know what shares a dependency.
+3. **Timing is chosen by impact, not convenience.** Changes are scheduled into
+   low-impact windows where possible, with people available to respond. Higher-risk
+   changes get the safest slots and the most attention.
+4. **Freeze windows are declared in advance** with a clear scope (which services,
+   which change types), start and end dates, and a defined exception path — usually
+   "emergency changes and pre-agreed critical fixes only, via the
+   [emergency authority](/change-enablement/approval-and-authorities/)".
+5. **The calendar is the shared artifact** everyone consults: teams planning work,
+   responders during an incident ("did anything change just now?"), and the
+   [advisory board](/change-enablement/approval-and-authorities/) when it
+   coordinates the high-risk tail.
+
+The single most valuable use of the calendar is during an incident: the first
+question in many outages is "what changed?", and a good calendar answers it in
+seconds.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Manual slot booking or self-recording? | Self-record; book only high-risk slots | A change is high-risk or must coordinate with others → book deliberately |
+| Freeze for a peak period? | Yes, time-boxed and scoped | The "peak" is constant → you have a reliability problem, not a freeze case |
+| What does a freeze block? | New feature/non-essential change | Never block emergency or pre-agreed critical fixes |
+| Two changes collide on a shared system? | Serialise them; don't run concurrently | They're provably independent (different blast radii, no shared dependency) |
+| Schedule into business hours? | Prefer low-impact windows | The change is safer *with* full staff present and low-load isn't available |
+
+Default stance: **the calendar is a visibility and de-confliction tool, not a
+gate.** Its value is that everyone can see what's happening and catch collisions —
+that value collapses the moment it becomes a queue you book slots in. Keep freezes
+rare, short, and scoped; a freeze is an admission that you can't currently ship
+safely during that window, so the long-game fix is engineered safety (staged
+rollouts, fast rollback) that lets you *narrow or eliminate* freezes over time
+rather than widen them. Teams that have invested in progressive delivery often
+replace blanket freezes with "extra-caution windows" — heightened review and
+canary-only rollouts — rather than a hard stop.
+
+## Common failure modes
+
+- **Change collisions.** *Symptom:* an incident where two changes hit the same
+  system and nobody can tell which one broke it. *Cause:* no shared calendar, or one
+  nobody consults. *Fix:* mandate recording on a single calendar; run collision
+  detection against shared dependencies before confirming a window.
+- **The invisible change.** *Symptom:* a change caused an outage but wasn't on the
+  calendar, so responders wasted time. *Cause:* informal or out-of-band changes
+  that bypass recording. *Fix:* make "if it's not on the calendar it didn't get
+  approved" a hard rule; have pipelines record their deploys automatically.
+- **The permanent freeze.** *Symptom:* a freeze that keeps getting extended, a
+  backlog of changes piling up behind it, then a risky flood when it lifts.
+  *Cause:* using a freeze as a substitute for reliability. *Fix:* time-box freezes
+  hard; if you can't ship safely outside them, fix the safety, not the freeze.
+- **Freeze-driven emergency abuse.** *Symptom:* a spike in "emergency" changes
+  during freezes. *Cause:* a freeze too broad to live with, so real work gets
+  reclassified to slip through. *Fix:* narrow the freeze scope and provide a sane,
+  fast exception path for legitimately needed changes.
+- **Calendar rot.** *Symptom:* the calendar exists but is out of date, so nobody
+  trusts it. *Cause:* recording is manual and skipped. *Fix:* automate recording
+  from the change and deployment systems so the calendar is a byproduct, not extra
+  work.
+
+## Signals & metrics
+
+- **Change-related incident rate** — incidents traceable to a change, especially
+  those caused by *collisions* or bad timing. A falling collision-caused rate is the
+  calendar working. *Bad:* recurring "two changes at once" incidents.
+- **% of changes visible on the calendar** — coverage. *Good:* near-total,
+  including automated deploys; *bad:* a large shadow of unrecorded change, which
+  blinds both scheduling and incident response.
+- **Time-to-answer "what changed?"** — during an incident, how fast can a responder
+  see recent changes to the affected service. *Good:* seconds; *bad:* minutes of
+  asking around.
+- **Freeze duration and frequency** — total time under freeze. *Good:* short,
+  infrequent, scoped; *bad:* long or near-permanent, which is a reliability smell.
+- **Emergency change rate during freezes** — a spike signals freezes too broad to
+  be workable.
+
+Avoid gaming: don't measure calendar "completeness" by counting bookings if half
+your changes are happening off-book — the honest metric is the share of *actual*
+changes that were visible, which the change-related incident rate cross-checks.
+
+## Related practices
+
+- **Standard, normal & emergency** — the type shapes scheduling: standard self-
+  records, normal is scheduled, emergency is the freeze exception path.
+- **Approvals & change authorities** — boards lean on the calendar for collision
+  avoidance; the calendar is not itself an approval gate.
+- **Risk & impact assessment** — timing is a risk dimension; a freeze raises the
+  effective risk of changing during it.
+- **Configuration & asset management** ([later cluster](/configuration-asset-management/))
+  — dependency and service maps are what make real collision detection possible.
+- **Release & deployment management** ([later cluster](/release-deployment-management/))
+  — deployment pipelines should feed the calendar automatically so it stays honest.

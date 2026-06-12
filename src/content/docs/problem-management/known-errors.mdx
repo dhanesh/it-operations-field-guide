@@ -1,0 +1,155 @@
+---
+title: Known errors & workarounds
+description: Decide what to capture once you understand a cause but haven't fixed it — a documented known error plus a vetted workaround — so the next recurrence is a fast lookup, without letting the temporary fix quietly become permanent.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A **known error** is a problem whose root cause is understood but not yet
+permanently fixed. A **workaround** is the vetted, documented way to restore
+service when that error recurs — a failover step, a restart, a config toggle, a
+manual reconciliation. Together they form a record that turns the second, third,
+and tenth occurrence of a problem from a fresh investigation into a thirty-second
+lookup: "we know what this is, here is how to make it go away, here is the ticket
+tracking the real fix."
+
+The known-error record exists to decouple two things that move at different
+speeds: *understanding a cause* (often fast) and *removing it* (often slow,
+because it needs a funded change). In the gap between the two, the known error
+keeps incidents cheap. The danger lives in that same gap — a workaround that
+restores service relieves the pressure to ever do the permanent fix, so known
+errors that should be temporary calcify into permanent operating procedure.
+
+## When to use it
+
+Create a known-error record when:
+
+- **Root-cause analysis has identified a cause** but the permanent fix isn't
+  shipped yet — the record bridges the wait.
+- **An incident was restored by a workaround** — capture the workaround
+  immediately so the next responder doesn't reinvent it under pressure.
+- **A problem will recur before it can be fixed** — anything with a known cause
+  and a non-trivial lead time to remediation needs a documented interim answer.
+- **A supplier or upstream dependency has a defect you can't fix** — you can still
+  document the cause and the local workaround even when the fix isn't yours to make.
+
+Document a **workaround** specifically when there is a repeatable action that
+restores service faster than rediscovering it each time — which is almost always.
+
+## When NOT to use it
+
+- **Don't write a known-error record with no link to a permanent fix or an
+  explicit accept decision.** A known error that points to neither a remediation
+  ticket nor a recorded "we accept this risk" is just a workaround with no exit —
+  the calcification trap.
+- **Don't treat the workaround as the deliverable.** If documenting the workaround
+  becomes the end of the work, you have institutionalised the problem. The
+  workaround buys time for the fix; it is not the fix.
+- **Don't bother for a one-off you're about to permanently fix anyway.** If the
+  real fix lands before the problem could plausibly recur, the known-error record
+  is overhead.
+- **Don't let known-error records substitute for fixing high-frequency,
+  high-impact problems.** A workaround applied fifty times a week is not a clever
+  efficiency — it is a loud signal the permanent fix is overdue.
+
+## How it works
+
+1. **Promote problem to known error.** Once RCA validates the cause, mark the
+   problem record as a known error: cause understood, fix pending.
+2. **Record the cause clearly.** In plain terms a future responder can act on —
+   not just "DB issue" but the actual mechanism, so the workaround makes sense and
+   the eventual fix targets the right thing.
+3. **Document and vet the workaround.** Write the exact steps to restore service.
+   *Vet* them — an unvetted workaround pasted from a stressful incident may carry
+   risk (data loss, masking a worse failure). Note any such risk explicitly.
+4. **Make it findable.** The record's whole value is fast retrieval during a
+   recurrence — it must be searchable from the incident tooling by symptom, not
+   buried where only its author can find it. An unfindable known error is no known
+   error at all.
+5. **Link to remediation.** Attach the change/remediation ticket that will remove
+   the cause, or the explicit, dated accept-the-risk decision if you've chosen to
+   tolerate it. This link is what stops the workaround becoming permanent by
+   default.
+6. **Review and retire.** When the permanent fix ships and is verified, retire the
+   known error. Periodically review open ones — especially old ones with
+   frequently-applied workarounds — to re-justify or re-prioritise the fix.
+
+When a matching incident recurs, the flow is: responder searches by symptom →
+finds the known error → applies the vetted workaround → service restored fast →
+recurrence count on the problem ticks up, feeding its remediation priority.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Document a workaround? | Yes, whenever a repeatable restore action exists | The permanent fix lands before recurrence is possible |
+| Workaround now, or hold out for the real fix? | Workaround now to keep incidents cheap | The workaround itself risks data integrity or a worse failure |
+| Accept the risk vs fund the fix? | Fund the fix if recurrence × impact is high | Cost to eliminate clearly exceeds the cost of tolerating it — then record an explicit accept decision |
+| Retire the known error? | Only after the fix is verified in production | Never retire on "fix shipped" alone without confirming recurrence stopped |
+
+Default stance: **a known error is a clock, not a resting place.** Every one
+should carry a visible exit — a linked remediation ticket or a dated, owned
+accept-the-risk decision. The single most useful discipline is making the
+workaround's *application count* visible on the record: a workaround applied once
+a quarter is fine; one applied daily is a fix you are choosing not to do, and the
+count makes that choice impossible to ignore.
+
+## Common failure modes
+
+- **The permanent workaround.** *Symptom:* a "temporary" workaround has been the
+  standard operating procedure for two years. *Cause:* the workaround relieved the
+  pain, so the fix never got prioritised. *Fix:* require every known error to link
+  a remediation ticket or an explicit accept decision; surface workaround
+  application frequency and use it to drive prioritisation.
+- **The unfindable record.** *Symptom:* responders reinvestigate a problem you've
+  already solved because they couldn't find the record. *Cause:* known errors
+  stored where incident responders don't look, or unsearchable by symptom. *Fix:*
+  integrate the known-error store with incident tooling; index by symptom and
+  affected service, not by internal problem ID.
+- **The unvetted workaround.** *Symptom:* applying the documented workaround causes
+  a second incident. *Cause:* steps captured hastily mid-outage and never reviewed.
+  *Fix:* vet workarounds before publishing; document known risks and pre-conditions
+  alongside the steps.
+- **Stale known errors.** *Symptom:* the known-error list is full of entries for
+  problems long since fixed or no longer relevant. *Cause:* no retirement
+  discipline. *Fix:* retire on verified fix; periodically review the open set.
+- **Cause-free records.** *Symptom:* a "known error" that documents a workaround but
+  not the actual cause. *Cause:* RCA was skipped or incomplete. *Fix:* a record
+  without a validated cause is a workaround, not a known error — send it back to RCA.
+
+## Signals & metrics
+
+- **Known-error coverage** — share of recurring problems that have a documented
+  known error and vetted workaround. *Good:* high — recurrences are cheap; *bad:*
+  low means responders keep reinvestigating solved problems.
+- **Workaround age** — how long each workaround has been in place. *Good:* short,
+  with a clear path to retirement; *bad:* a long tail of aged workarounds is the
+  calcification signature.
+- **Workaround application frequency** — how often each is invoked. A high count on
+  an old workaround is the strongest signal a permanent fix is overdue.
+- **Mean time to restore for known-error incidents** — should be markedly *lower*
+  than for novel incidents; if it isn't, your records aren't being found or used.
+- **Known-error reuse rate** — how often a recurrence is resolved by an existing
+  record versus a fresh investigation. *Good:* high reuse on recurring symptoms.
+
+Avoid gaming: don't inflate coverage by mass-documenting workarounds while letting
+their ages and application counts climb unchecked — that optimises the lookup
+metric while the real-fix backlog rots. Coverage and workaround age must be read
+together.
+
+## Related practices
+
+- [Root cause analysis](/problem-management/root-cause-analysis/) — supplies the
+  validated cause that promotes a problem to a known error.
+- [Error control & remediation](/problem-management/error-control/) — the
+  downstream practice that removes the cause and retires the known error.
+- [Incident management](/incident-management/) — the consumer of workarounds; known
+  errors make recurrences fast to restore.
+- [Change enablement](/change-enablement/) — the route through which the permanent
+  fix is delivered safely.
+- [Configuration & asset management](/configuration-asset-management/) — the
+  component and relationship data that helps scope which services a known error
+  affects.

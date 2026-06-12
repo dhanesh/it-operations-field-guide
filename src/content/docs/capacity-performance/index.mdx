@@ -1,0 +1,69 @@
+---
+title: Capacity & Performance
+description: The headroom-and-cost toolkit — how to forecast demand, hold enough spare capacity to absorb spikes, prove the system performs under load, fix the bottlenecks that limit it, and do all of it without overspending.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster treats capacity and performance as two faces of one engineering
+decision: *how much resource to stand behind a service, and how hard to make
+each unit of that resource work.* The framing that ties it together is that
+capacity is simultaneously a **reliability** concern and a **cost** concern.
+Saturation — running out of headroom — is one of the classic golden signals of
+an outage in the making, so under-provisioning fails customers. But idle
+capacity is money set on fire, so over-provisioning fails the budget. The whole
+discipline is the search for the narrow band in between: enough spare capacity
+to absorb the spikes you can foresee and a margin of the ones you can't, without
+paying for a fleet that sits half-idle the rest of the time.
+
+## The shape of the problem
+
+Most teams get capacity wrong in one of two equal-and-opposite ways. They size
+for the average and then fall over the first time a marketing push, a quarter-end
+batch, or a viral moment lands — because the average tells you nothing about the
+peak. Or they size for an imagined worst case with a fat safety multiplier
+nobody ever revisits, and quietly burn a large fraction of the infrastructure
+bill on capacity that has never once been used. Both are failures of the same
+missing number: a defensible estimate of *peak demand*, *the headroom margin
+above it*, and *what that headroom costs*.
+
+The work splits into five connected questions, one per topic:
+
+- **What will demand be?** Forecasting future load from history, growth, and
+  known events, with an honest error bar.
+- **How much capacity do we hold?** Turning a forecast into a provisioning
+  decision with a deliberate headroom margin sized by how much the service
+  matters.
+- **Does it actually hold up?** Proving the chosen capacity survives realistic
+  and abusive load before customers do the testing for you.
+- **Where does it break first?** Finding and removing the specific bottleneck
+  that caps throughput or inflates tail latency.
+- **What does it cost?** Driving the cost-per-unit-of-traffic down without
+  trading away the headroom that keeps the service reliable.
+
+## Why this matters operationally
+
+- **Saturation is a leading indicator, not a lagging one.** A service at 95%
+  utilisation is not "fine" — it is one spike away from an incident, with no
+  room left to absorb it. Capacity work is how you keep that number in the safe
+  zone *before* the page fires.
+- **Headroom is the price of resilience.** The spare capacity you hold is
+  exactly what lets you survive a node failure, a traffic surge, or a slow
+  dependency without cascading. Removing it to save money quietly removes your
+  margin for error.
+- **Cost is an engineering metric, not just a finance one.** Cost-per-request
+  and utilisation efficiency are signals an engineer can move with better
+  scaling, right-sizing, and bottleneck fixes — and ignoring them lets spend
+  grow faster than traffic.
+- **Performance and capacity are coupled.** A bottleneck fixed is capacity
+  bought for free: doubling a service's throughput per node halves the fleet you
+  need to serve the same load. Tuning and provisioning are the same budget.
+
+## Topics in this cluster
+
+- [Demand forecasting](/capacity-performance/demand-forecasting/) — turning history, growth and known events into a peak-demand estimate with an explicit error bar.
+- [Capacity planning](/capacity-performance/capacity-planning/) — converting a forecast into a provisioning decision, with a headroom margin sized to the service's criticality.
+- [Load & stress testing](/capacity-performance/load-and-stress-testing/) — proving capacity holds under realistic load and finding the breaking point under abusive load.
+- [Performance tuning](/capacity-performance/performance-tuning/) — locating the one bottleneck that limits throughput or inflates tail latency, and removing it methodically.
+- [Cost & efficiency](/capacity-performance/cost-and-efficiency/) — driving cost-per-unit-of-traffic down without spending the headroom that keeps the service reliable.

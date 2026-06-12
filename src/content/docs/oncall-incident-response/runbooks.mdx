@@ -1,0 +1,169 @@
+---
+title: Runbooks & playbooks
+description: Decide when and how to write operational guides a tired responder can actually follow at 3am — what belongs in a runbook, how to keep them from rotting, and when automation should replace them.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A runbook is a step-by-step operational guide for handling a specific, known
+situation — diagnosing a particular alert, performing a failover, recovering a
+service — written so that someone who is *not* the resident expert, possibly
+half-asleep at 3am, can follow it and get the right outcome. A playbook is the
+broader-scope cousin: a decision-oriented guide for a class of situations
+("database is degraded") that branches based on what the responder finds. Both
+exist to move operational knowledge out of one person's head and into a form
+anyone on-call can execute, turning "only Sam knows how to do this" into "the
+runbook covers it".
+
+## When to use it
+
+Write a runbook when:
+
+- **A condition can page on-call.** Every paging alert deserves a runbook starting
+  from "you just got paged for this" — that's the moment a responder most needs
+  guidance and least wants to improvise.
+- **A procedure is performed rarely but matters when it's needed.** Failover,
+  restore-from-backup, region evacuation — things you do seldom enough to forget
+  the steps but where errors are costly.
+- **Knowledge lives in one person's head.** If a single engineer is the only one
+  who can handle something, a runbook is how you remove that single point of
+  failure.
+- **A procedure is error-prone or sequence-sensitive.** Where doing steps out of
+  order or skipping a check causes damage, a written sequence with built-in checks
+  reduces mistakes.
+- **An incident just revealed a gap.** "We figured it out, but it took an hour of
+  fumbling" is a direct prompt to capture the steps while they're fresh.
+
+## When NOT to use it
+
+- **Don't write a runbook for something you should automate instead.** If a
+  procedure is fully deterministic — same steps, same outcome, no judgement — a
+  runbook is a worse version of a script. Automate it and let the runbook just say
+  "run this tool". A human mechanically copy-pasting commands from a doc is toil
+  waiting to be eliminated.
+- **Don't document the obvious or the volatile.** A runbook for "restart the
+  service" that any responder knows by heart is clutter; a runbook tied to a
+  fast-changing internal tool will be wrong within a sprint and actively
+  misleading. Write for the rare, the risky, and the stable.
+- **Don't write a runbook nobody can find.** A perfect guide buried where the
+  paged responder won't reach it at 3am is worthless — discoverability is part of
+  the requirement, not an afterthought.
+- **Don't let runbooks substitute for fixing the problem.** A runbook for a
+  recurring manual workaround is a smell: it documents toil rather than removing
+  it. Use it as a stopgap while you fix the root cause, not as the permanent answer.
+
+## How it works
+
+A good operational runbook has a predictable shape so a responder can navigate it
+under stress:
+
+1. **Title and trigger.** What situation this is for and how you'd know you're in
+   it ("you were paged for X" / "symptom Y is occurring"). The responder must
+   confirm they're in the right runbook before acting.
+2. **Severity / impact context.** What's at stake and how urgent — so the responder
+   calibrates their pace and whether to escalate first.
+3. **Pre-checks / safety.** What to verify before touching anything (is a failover
+   already in progress? is this a known maintenance window?) and any "do not do
+   this if…" guards.
+4. **Diagnosis steps.** Ordered, concrete checks — exact commands, dashboards to
+   open, queries to run — to confirm what's actually wrong, not just guesses.
+5. **Remediation steps.** The actual fix, step by step, with the *expected result*
+   of each step so the responder knows if it worked. Flag any irreversible or
+   high-stakes step explicitly ("this drops traffic — get IC sign-off first").
+6. **Verification.** How to confirm the problem is actually resolved, not just
+   apparently quiet.
+7. **Escalation path.** If the runbook doesn't resolve it, who/what to escalate to
+   — so a stuck responder isn't trapped.
+8. **Links to context.** Dashboards, related runbooks, the service's owners.
+
+Operationally, runbooks live close to the alert (linked from the page itself),
+are version-controlled and reviewed like code, and are validated periodically —
+ideally exercised during game days or real incidents and corrected the moment they
+prove wrong.
+
+## Decision guidance
+
+The first decision is **runbook vs automation vs nothing**:
+
+| Procedure character | Best form |
+| --- | --- |
+| Deterministic, no judgement, frequent | Automate; runbook just points to the tool |
+| Rare, high-stakes, some judgement | Runbook (with any safe sub-steps automated) |
+| Branches heavily on what you find | Playbook (decision tree) |
+| Obvious to any responder, low-stakes | Nothing — don't clutter |
+| Recurring manual workaround | Runbook *as a stopgap* + a ticket to fix the cause |
+
+Default stance: **every paging alert gets a runbook, and any fully deterministic
+runbook is a candidate for automation.** The runbook should start from the
+responder's actual entry point (the page) and get them to a safe, verified
+resolution without requiring them to already be an expert. The decision flips
+toward *automation* whenever a runbook's steps require no human judgement — at that
+point a human executing it is toil, and the runbook's value is only as a fallback
+when the automation fails. It flips toward a *playbook* when a single linear
+sequence can't capture the branching ("if X do A, if Y do B").
+
+On **maintenance**: an out-of-date runbook is worse than none, because it
+confidently leads the responder astray. Treat staleness as a defect. Tie runbook
+review to the alert it serves, validate during real incidents (if you followed it
+and it was wrong, fix it before you close the incident), and prefer linking to live
+dashboards over pasting screenshots that rot.
+
+## Common failure modes
+
+- **No runbook at all.** *Symptom:* responders improvise from scratch on every
+  page, mean-time-to-resolve is high and erratic. *Cause:* runbooks were never
+  written or never required. *Fix:* make a linked runbook a precondition for any
+  alert being allowed to page; backfill from recent incidents.
+- **The rotted runbook.** *Symptom:* the responder follows the steps and they don't
+  work — wrong command, renamed dashboard, changed procedure. *Cause:* the system
+  changed and the runbook didn't. *Fix:* version-control runbooks, review them on a
+  cadence, and correct them live during any incident where they fail.
+- **The expert-only runbook.** *Symptom:* the guide assumes context only the author
+  has ("just check the usual place"). *Cause:* written for the writer, not the
+  3am stranger. *Fix:* write exact commands and locations; have someone *else* test
+  the runbook by following it literally.
+- **The undiscoverable runbook.** *Symptom:* a good runbook exists but the paged
+  responder can't find it in time. *Cause:* it's not linked from the alert. *Fix:*
+  link the runbook directly from the page; standardise where runbooks live.
+- **The automation-shaped runbook.** *Symptom:* responders copy-paste the same
+  block of commands every shift. *Cause:* a deterministic procedure documented
+  instead of automated. *Fix:* turn the steps into a script/tool; reduce the
+  runbook to "run this".
+- **The screenshot graveyard.** *Symptom:* the runbook shows a dashboard that no
+  longer matches reality. *Cause:* pasted static images instead of live links.
+  *Fix:* link to the live dashboard/query.
+
+## Signals & metrics
+
+- **Runbook coverage of paging alerts** — the fraction of alerts that can page which
+  have a linked, current runbook. *Healthy:* near 100%; gaps are known blind spots.
+- **Runbook freshness** — share of runbooks reviewed/validated within their review
+  window. Stale runbooks are latent traps; track and prune.
+- **Time-to-mitigate for runbook-covered incidents** — incidents with a good
+  runbook should mitigate faster and with less variance than improvised ones; a
+  gap suggests the runbook isn't usable under stress.
+- **Runbook-followed-and-failed rate** — how often a responder followed the runbook
+  and it didn't work. Every instance is a defect with a clear owner and fix.
+- **Automation conversion rate** — runbooks promoted to automation over time. A
+  healthy ops team is steadily moving deterministic runbooks into tooling, not
+  accumulating manual ones.
+
+Avoid gaming: don't inflate *coverage* by attaching token runbooks that say nothing
+useful — a linked-but-empty runbook scores the metric while failing the responder.
+Coverage only counts if the runbook actually gets someone from page to resolution.
+
+## Related practices
+
+- **Alerting & paging hygiene** — every paging alert should link a runbook; the two
+  are authored as a pair.
+- **Incident command system** — during a live incident the IC and ops lead execute
+  runbooks for known mitigations rather than improvising.
+- **Sustainable on-call & toil load** — good runbooks lower the cognitive and
+  emotional load of being on-call; mechanical runbooks are toil to be automated.
+- **Toil & automation** ([cluster](/toil-automation/)) — the destination for any
+  runbook deterministic enough to become a tool.
+- **Postmortems** ([cluster](/postmortems/)) — postmortems routinely produce
+  action items to write or fix runbooks revealed as missing or wrong.

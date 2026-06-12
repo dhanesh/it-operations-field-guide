@@ -1,0 +1,149 @@
+---
+title: Mapping the two vocabularies
+description: Decide whether two terms from the service-management world and the reliability-engineering world name the same thing — so you stop running parallel processes that do identical work under different labels.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Traditional IT service management and site reliability engineering grew up in
+different rooms, so they evolved different words for many of the same activities —
+and a few genuinely different ideas that happen to sound similar. This topic is a
+Rosetta stone: a deliberate mapping of one world's vocabulary onto the other's, so
+a team that speaks both can tell when "major incident handling" and "incident
+command" are the same job, when "root cause analysis" and "blameless postmortem"
+are the same investigation with a different culture, and when two terms only
+*look* alike but mean different things. The payoff is avoiding the most common
+integration waste: running two parallel processes that produce the same artifact
+because nobody noticed they were the same activity.
+
+## When to use it
+
+Reach for an explicit vocabulary map when:
+
+- **Two teams in your org use different words for the same work** and keep
+  duplicating effort — one files a "problem record", the other writes a
+  "postmortem", and they describe the same failure twice.
+- **You are merging or aligning a service-management function with an engineering
+  reliability function** and need a shared glossary before you can agree on a
+  single process.
+- **A handoff keeps breaking on terminology** — an alert that one side calls an
+  "event" and the other an "incident", with different response expectations
+  attached to each word.
+- **You are onboarding people who fluently speak one dialect into a team that
+  speaks the other** and want to short-circuit months of translation friction.
+
+## When NOT to use it
+
+- **Don't force a one-to-one mapping where the concepts genuinely differ.** An SLA
+  is not an SLO with a different name; a change advisory board is not a deploy
+  pipeline. Pretending distinct ideas are synonyms is as damaging as missing a
+  real synonym — it collapses a useful distinction (see
+  [SLAs vs SLOs](/service-ops-sre-bridge/slas-vs-slos/)).
+- **Don't turn the map into a renaming project.** The goal is mutual
+  comprehension, not forcing one side to abandon its working vocabulary. A team
+  that ships fine using its own words doesn't need to relabel everything to satisfy
+  a glossary.
+- **Don't map terms you don't actually both use.** If your org only does one
+  world's practices, building a translation table for the other is premature; map
+  what you have, not what a textbook says you should have.
+
+## How it works
+
+1. **List the activities, not the words.** Start from what actually happens —
+   "someone investigates why a failure recurred", "someone decides whether a risky
+   change can proceed" — independent of what each team calls it.
+2. **Attach both dialects to each activity.** For every activity, record the term
+   each world uses, and flag whether the mapping is *equivalent*, *overlapping*, or
+   *false-friend* (looks similar, means different).
+3. **Resolve the false friends explicitly.** Where the words collide but the
+   concepts differ, write the distinction down so nobody conflates them.
+4. **Pick a working term per activity** for shared conversations — usually the
+   most neutral one — without forcing either team to abandon its internal usage.
+5. **Keep it living.** Add to the map whenever a new handoff exposes a
+   translation gap.
+
+A starting map of the most consequential pairs:
+
+| Activity | Service-management term | Reliability-engineering term | Relationship |
+| --- | --- | --- | --- |
+| Restoring a degraded service fast | Incident management | Incident response | Equivalent |
+| Coordinating a big outage | Major incident handling | Incident command | Equivalent in intent; the engineering version is more role-structured |
+| Finding why failures recur | Root cause analysis / problem management | Postmortem / contributing-factor analysis | Same goal, different culture (formal vs blameless) |
+| Recording a known fault + workaround | Known-error record | Documented mitigation / runbook entry | Overlapping |
+| Deciding a risky change can proceed | Change approval / authority | Progressive rollout + budget gate | Overlapping mechanism, different default |
+| Promising reliability to a customer | Service level agreement | — (no direct equivalent) | Service-management only |
+| Targeting reliability internally | Service target | Service level objective | Overlapping; the SLO is the measured, engineering form |
+| Allowed unreliability | (implicit slack in a target) | Error budget | Reliability-engineering only |
+| Repetitive manual operational work | Routine operational task | Toil | Overlapping; "toil" carries an explicit reduce-it mandate |
+
+## Decision guidance
+
+The decision for each pair is *which of three relationships it has*, because that
+determines what you do with it:
+
+| Relationship | What it means | Action |
+| --- | --- | --- |
+| Equivalent | Same activity, same intent, different word | Pick one working term; merge any duplicated process |
+| Overlapping | Related, but one carries extra meaning or a different default | Keep both terms; document where they diverge |
+| False friend | Sound or look alike, mean different things | Write the distinction down loudly; never substitute one for the other |
+
+Default stance: **treat a pair as equivalent only when merging the underlying
+process would lose nothing — otherwise keep both words and document the
+difference.** The bias toward merging saves duplicated effort, but the moment a
+distinction does real work (an SLA's contractual teeth, an error budget's spend
+mechanic, toil's reduction mandate), the words are load-bearing and must stay
+separate. Equivalence is about the work, never about which textbook the word came
+from.
+
+## Common failure modes
+
+- **The forced synonym.** *Symptom:* an SLA and an SLO get used
+  interchangeably, and the team promises its internal target to a customer.
+  *Cause:* over-eager mapping that collapsed a real distinction. *Fix:* mark the
+  pair a false friend; restore the headroom between the two layers.
+- **Parallel duplicate processes.** *Symptom:* the same outage produces both a
+  formal problem record and a separate postmortem, with two owners and two
+  meetings. *Cause:* the equivalence was never noticed. *Fix:* map them as
+  equivalent and run a single investigation that satisfies both needs (see
+  [incidents in both worlds](/service-ops-sre-bridge/incidents-both-worlds/)).
+- **Dialect tribalism.** *Symptom:* arguments about whether to say "incident
+  command" or "major incident process" eat the meeting. *Cause:* treating
+  vocabulary as identity. *Fix:* agree a neutral working term and move on; the
+  map serves comprehension, not victory.
+- **Stale glossary.** *Symptom:* the map was written once and never updated, so
+  new handoff frictions aren't captured. *Cause:* treating it as a deliverable
+  rather than a living reference. *Fix:* add to it whenever a translation gap
+  surfaces.
+
+## Signals & metrics
+
+- **Duplicate-artifact rate** — how often a single event generates two
+  equivalent records (a problem record *and* a postmortem) under two names.
+  *Good:* near zero after mapping; *bad:* persistent duplication signals an
+  unmapped equivalence.
+- **Handoff-clarification time** — time lost per cross-team handoff to "wait, what
+  do you mean by that?". Trends down as the shared vocabulary lands.
+- **Onboarding-to-fluency time** — how long a new hire from one dialect takes to
+  operate in the other. A good map shortens it markedly.
+- **False-friend incidents** — count of mistakes traceable to two terms being
+  wrongly treated as synonyms (e.g. an internal target leaked into a contract).
+  Each one is a lesson to sharpen the map.
+
+Avoid gaming: don't measure "size of the glossary". A bloated map of rarely-used
+term pairs is worse than a short one covering the handoffs that actually break.
+Measure whether comprehension improved, not how many rows you wrote.
+
+## Related practices
+
+- **Incidents in both worlds** — the highest-value equivalence to get right, where
+  formal investigation and blameless postmortems meet.
+- **SLAs vs SLOs** — the most important *false friend* in the whole map.
+- **Incident management** (/incident-management/) — the service-management dialect
+  for the response phase.
+- **On-call & incident response** (/oncall-incident-response/) — the
+  reliability-engineering dialect for the same phase.
+- **Problem management** (/problem-management/) and **Postmortems**
+  (/postmortems/) — the two cultures' names for learning from failure.

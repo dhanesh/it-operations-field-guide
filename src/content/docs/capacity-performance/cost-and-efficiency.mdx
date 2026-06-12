@@ -1,0 +1,165 @@
+---
+title: Cost & efficiency
+description: Decide how to drive infrastructure cost-per-unit-of-traffic down without spending the headroom that keeps a service reliable — treating cost as an engineering metric, not just a finance one.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Cost and efficiency is the practice of getting more useful work out of each unit
+of infrastructure spend — lowering the cost per request, per transaction, or per
+user — while holding the reliability the service needs. Its defining tension is
+the one that runs through this whole cluster: idle capacity is wasted money, but
+the spare capacity you remove to save it is exactly the headroom that absorbs
+spikes and survives failures. So efficiency work is never "minimise cost"; it is
+"minimise cost *subject to* keeping enough margin." Treated well, cost becomes an
+engineering signal an on-call or platform engineer can move — through right-
+sizing, autoscaling, better scheduling, and bottleneck fixes — rather than a
+quarterly surprise the finance team raises.
+
+## When to use it
+
+Pursue cost efficiency when:
+
+- **Spend is growing faster than traffic** — the clearest signal that
+  cost-per-unit is rising and efficiency is slipping.
+- **Utilisation is chronically low** — a fleet sitting at 20% is paying for
+  capacity it never uses; the margin is fat and unmanaged.
+- **You're right-sizing after a forecast or test** — load testing revealed the
+  real per-unit capacity and the provisioned fleet is now demonstrably oversized.
+- **A cheaper resource model is available** — committed/reserved capacity,
+  spot/preemptible instances, or a better-fit instance type for a steady
+  workload.
+- **Cost-per-request is a competitive or margin concern** — in a business where
+  unit economics matter, infra efficiency is a product lever.
+
+## When NOT to use it
+
+- **Don't cut headroom to cut cost.** The single most damaging "saving" is
+  trimming the spare capacity that keeps a critical service out of saturation. If
+  the cut removes margin a revenue-path service needs to survive a spike or a node
+  loss, it isn't a saving — it's a deferred incident.
+- **Don't optimise spend that isn't material.** Hours spent shaving a few dollars
+  off a tiny service is negative-return work. Aim cost effort at the big line
+  items.
+- **Don't chase efficiency on a service still finding its shape.** A young,
+  rapidly-changing system will have its architecture rewritten before any
+  fine-grained cost tuning pays back; stabilise first.
+- **Don't trade reliability discounts blindly.** Spot/preemptible capacity is
+  cheap because it can vanish; using it for a tier that can't tolerate sudden
+  loss buys a discount and a fragility you'll pay for later.
+- **Don't let a cost target override an SLO.** When efficiency and the SLO
+  conflict, the SLO wins for anything that matters — cost is optimised within the
+  reliability constraint, not above it.
+
+## How it works
+
+1. **Attribute cost to traffic.** Establish a cost-per-unit metric — per request,
+   per transaction, per active user — so spend is comparable to the work it buys
+   and growth is normalised out.
+2. **Find the waste.** Look for the classic sources: over-provisioned (oversized)
+   instances, idle capacity outside peak hours, orphaned resources, and
+   inefficient hot paths inflating the fleet.
+3. **Right-size to measured capacity.** Use the real per-unit capacity from load
+   testing to set instance sizes and counts — not spec sheets or habit. Keep the
+   criticality-set headroom; remove only the margin above it.
+4. **Match capacity to demand over time.** Autoscale or schedule so you pay for
+   peak capacity at peak and shed it off-peak, instead of running the peak fleet
+   24/7.
+5. **Exploit cheaper resource models where safe.** Commit to reserved/committed
+   capacity for the stable baseline; use spot/preemptible only for
+   interruption-tolerant work.
+6. **Tune the hot paths.** Efficiency gains from performance tuning shrink the
+   fleet directly — faster code needs fewer machines, which is a permanent cost
+   reduction.
+7. **Watch the trade-off.** After each change, confirm utilisation didn't climb
+   past the headroom ceiling. Efficiency that eats margin is borrowed, not saved.
+
+## Decision guidance
+
+The core decisions are *autoscaling versus steady provisioning*, *which resource
+model*, and *how far to push utilisation*.
+
+Autoscaling vs provisioned:
+
+| Choose | When |
+| --- | --- |
+| Autoscaling | Demand is variable/spiky, scaling is fast relative to the spike, baseline is small |
+| Steady provisioned (often reserved) | Demand is flat and predictable; scaling lag risks saturation; reserved is cheaper for the baseline |
+| Both (baseline reserved + autoscale on top) | The common answer — commit the predictable floor, flex the variable peak |
+
+Resource model by workload:
+
+| Workload | Model | Why |
+| --- | --- | --- |
+| Stable baseline | Reserved / committed | Biggest discount for predictable use |
+| Variable peak | On-demand / autoscaled | Pay only for the spike |
+| Interruption-tolerant batch | Spot / preemptible | Cheapest, loss is acceptable |
+| Critical, must-not-drop | On-demand / reserved | Never trade availability for a discount |
+
+Default stance: **optimise cost as "lowest spend that preserves the
+criticality-set headroom," commit the predictable baseline to reserved capacity,
+and autoscale the variable peak on top.** The capacity-versus-cost trade-off is
+not symmetric: under-provisioning a critical service risks an incident whose cost
+dwarfs any infrastructure saving, while over-provisioning only wastes money — so
+the default leans toward keeping margin and clawing cost back through right-sizing
+and efficiency, not through thinner headroom. The stance flips toward aggressive
+utilisation and spot capacity only for work where interruption and brief
+saturation are genuinely cheap.
+
+## Common failure modes
+
+- **Saving by spending headroom.** *Symptom:* a cost cut lands, then a routine
+  spike causes an incident. *Cause:* the "idle" capacity removed was the margin
+  for spikes and failures. *Fix:* right-size to the criticality-set utilisation
+  ceiling, never below it; claw cost from efficiency, not margin.
+- **Running peak capacity 24/7.** *Symptom:* utilisation graph is a tall daytime
+  hump on a flat, expensive baseline. *Cause:* fixed provisioning sized for peak,
+  never shed off-peak. *Fix:* autoscale or schedule capacity to follow demand.
+- **Spot for the wrong tier.** *Symptom:* a preemptible reclaim takes down a
+  user-facing path. *Cause:* a reliability-critical tier was put on
+  interruptible capacity to save money. *Fix:* reserve spot/preemptible for
+  interruption-tolerant work; keep critical tiers on stable capacity.
+- **Cost blindness.** *Symptom:* spend grows quietly until finance escalates.
+  *Cause:* no cost-per-unit metric in front of engineers. *Fix:* surface
+  cost-per-request alongside the reliability dashboards so it's an engineering
+  signal, not a billing afterthought.
+- **Over-committing reserved capacity.** *Symptom:* paying for reserved capacity
+  that demand never grew into. *Cause:* committing to a forecast that didn't
+  materialise. *Fix:* commit only the confirmed baseline; flex the rest.
+
+## Signals & metrics
+
+- **Cost-per-unit-of-traffic** — cost per request, transaction, or active user;
+  the headline efficiency metric, because it normalises out growth and exposes
+  whether each unit of work is getting cheaper or dearer.
+- **Utilisation / saturation %** — the efficiency-versus-reliability balance in
+  one number: too low wastes money, too high spends headroom. The target band is
+  set by criticality, not by "as high as possible".
+- **Idle / waste ratio** — provisioned capacity that goes unused, especially
+  off-peak; the most directly recoverable spend.
+- **Headroom margin** — watched *alongside* cost so a cost win that quietly ate
+  the margin is caught; efficiency that reduces headroom below the ceiling is a
+  false saving.
+- **Committed vs on-demand mix** — the share of spend on reserved/committed
+  capacity versus flexible; a lever on baseline cost that must track actual
+  baseline demand.
+
+Avoid gaming: don't make cost-per-request look good by pushing utilisation past
+the safe ceiling — that's not efficiency, it's spending reliability you'll be
+billed for in an incident. Always read the cost metric next to the headroom
+metric.
+
+## Related practices
+
+- **Capacity planning** — headroom is the dominant cost lever, so planning and
+  cost optimisation are the same trade-off from opposite ends.
+- **Performance tuning** — efficiency in the hot path shrinks the fleet
+  permanently; tuning is one of the strongest cost levers.
+- **Demand forecasting** — an accurate forecast lets you commit baseline capacity
+  confidently and avoid both over-commitment and reactive premium spend.
+- **SLOs & error budgets** (SLO cluster) — the SLO is the reliability floor that
+  cost optimisation must stay above; efficiency is pursued within it, never over
+  it.

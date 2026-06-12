@@ -1,0 +1,153 @@
+---
+title: Performance tuning
+description: Decide how to find and remove the one bottleneck that actually limits a system — measuring before changing, fixing the binding constraint, and not optimising the tier that isn't the problem.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Performance tuning is the disciplined work of finding the *specific* resource or
+code path that limits a system's throughput or inflates its latency, and removing
+that limit — then repeating, because every system has a next bottleneck waiting.
+The discipline is as much about *not* tuning as tuning: at any moment one
+constraint binds, and effort spent anywhere else moves no needle while adding
+risk and complexity. Done well, tuning is measurement-led — you profile to locate
+the bottleneck, change one thing, and measure again to confirm the change helped
+and didn't just relocate the problem. A bottleneck removed is capacity bought
+for free: doubling a service's throughput per node halves the fleet needed to
+serve the same load.
+
+## When to use it
+
+Tune performance when:
+
+- **A bottleneck is measurably capping throughput or latency** — a stress test or
+  production signal points at a specific saturating resource.
+- **Tail latency is breaching SLO under load** — p99 falls off a cliff at a
+  certain demand and you need to find why.
+- **Buying more capacity is expensive or hitting a ceiling** — when scaling out
+  is costly or you've outgrown the biggest single unit, efficiency gains buy the
+  same headroom cheaper.
+- **Cost-per-request is too high** — inefficient code or queries directly inflate
+  the fleet size and the bill.
+- **A regression appeared** — a deploy made a hot path slower and you need to find
+  and reverse the cause.
+
+## When NOT to use it
+
+- **Don't tune before you've measured.** Optimising on a hunch is the classic
+  trap — you'll spend days speeding up code that isn't the bottleneck while the
+  real constraint sits untouched. Profile first, always.
+- **Don't tune when adding capacity is cheaper than engineering time.** If a few
+  more cheap instances solve the problem for less than the cost of an
+  optimisation project, scale out and spend the engineering elsewhere. Tuning
+  earns its keep when capacity is expensive or capped.
+- **Don't micro-optimise a path that isn't hot.** A 10× speedup on code that runs
+  0.1% of the time is rounding error. Spend effort where the time is actually
+  going.
+- **Don't tune for a load you'll never see.** Hardening a system against
+  hypothetical traffic that exceeds any realistic forecast adds complexity to
+  protect against nothing.
+- **Don't trade clarity for marginal gains.** A 3% improvement that makes the
+  code unmaintainable is usually a bad trade; reserve aggressive optimisation for
+  paths where it genuinely matters.
+
+## How it works
+
+1. **Confirm there's a real, measured problem.** Tie the tuning to an SLO breach,
+   a cost number, or a capacity ceiling — not a feeling that it "could be faster".
+2. **Profile to locate the bottleneck.** Use profiling and tracing to find where
+   time and resources actually go. The binding constraint is usually one of: CPU,
+   memory, I/O, network, a lock, or a downstream dependency.
+3. **Form one hypothesis.** State what you believe limits the system and what
+   you'll change. One variable at a time, so the measurement is attributable.
+4. **Change it and measure.** Apply the single change and re-run the same load
+   test or watch the same production signal under comparable conditions.
+5. **Check where the bottleneck went.** Tuning rarely removes a limit; it moves
+   it. Confirm the new binding constraint and decide whether it's worth chasing.
+6. **Stop at the point of diminishing returns.** When the next bottleneck costs
+   more to fix than it returns in capacity or latency, stop tuning and scale or
+   accept the limit.
+
+Common bottleneck classes and typical fixes:
+
+- **Database** — slow queries, missing indexes, lock contention, N+1 patterns.
+  The most common real bottleneck in service workloads.
+- **I/O and network** — chatty calls, serialised round-trips, oversized payloads.
+- **Concurrency** — lock contention, thread-pool or connection-pool exhaustion.
+- **CPU** — hot loops, expensive serialisation, inefficient algorithms.
+- **Memory** — pressure causing GC pauses, swapping, or cache eviction.
+
+## Decision guidance
+
+The core decision is *tune the bottleneck versus scale around it* — and *which
+tier* to touch.
+
+| Situation | Tune | Scale instead |
+| --- | --- | --- |
+| Cheap to add capacity, expensive to optimise | | ✓ |
+| Bottleneck is a shared, hard-to-scale tier (e.g. a primary DB) | ✓ | (scaling doesn't help) |
+| Cost-per-request must come down | ✓ | (more instances raises cost) |
+| Hit a single-unit ceiling, can't go bigger | ✓ | (then scale horizontally) |
+| Quick spike, temporary | | ✓ (autoscale, tune later) |
+
+Default stance: **measure first, fix the one binding constraint, and prefer
+tuning over scaling when the bottleneck is a tier you can't cheaply add more of
+— typically the database.** The single biggest mistake in tuning is scaling the
+wrong tier: throwing more application servers at a system whose real limit is a
+saturated primary database just spreads the same starvation across more idle
+machines and raises the bill. Profiling tells you which tier binds; fix that one.
+The stance flips toward scaling when capacity is genuinely cheap and elastic, and
+toward accepting the limit when the next gain costs more than it returns.
+
+## Common failure modes
+
+- **Scaling the wrong tier.** *Symptom:* you add application nodes and throughput
+  doesn't move. *Cause:* the real bottleneck is a shared tier (often the
+  database) that more app servers only hammer harder. *Fix:* profile to find the
+  binding constraint and fix *that* tier; more of the non-bottleneck does nothing.
+- **Tuning without measuring.** *Symptom:* days of optimisation, no improvement.
+  *Cause:* the effort went into a path that wasn't the bottleneck. *Fix:* profile
+  first; let data choose the target.
+- **Relocating, not removing.** *Symptom:* one fix lands and latency barely
+  changes. *Cause:* the bottleneck moved to the next-tightest resource. *Fix:*
+  re-profile after each change; expect to chase the constraint and know when to
+  stop.
+- **Ignoring tail latency.** *Symptom:* average latency improved, the p99 users
+  are still furious. *Cause:* the fix sped up the common case and left the slow
+  tail — lock waits, GC pauses, cold caches — untouched. *Fix:* profile the tail
+  specifically; the median and the tail often have different causes.
+- **Premature optimisation.** *Symptom:* complex, fragile code that's marginally
+  faster. *Cause:* optimising before there was a measured need. *Fix:* tune only
+  against a real signal; keep the simple version until data demands otherwise.
+
+## Signals & metrics
+
+- **p99 latency under load** — the headline outcome of tuning; the tail is what
+  hurts users and what tuning should target. Track p50/p95/p99 so you know which
+  part of the distribution you moved.
+- **Requests-per-second ceiling** — per-unit throughput before SLO breaks;
+  tuning should raise it, and the rise is the capacity you bought.
+- **Utilisation / saturation per resource** — which resource saturates first
+  names the current bottleneck; watch it shift as you tune.
+- **Cost-per-unit-of-traffic** — cost per request or per transaction; efficiency
+  gains show up directly here and justify the tuning spend.
+- **Bottleneck location** — qualitative: which tier currently binds. Tracking how
+  it moves over successive fixes tells you when you've hit diminishing returns.
+
+Avoid gaming: don't optimise a benchmark that doesn't reflect the real workload —
+a microbenchmark that looks great but exercises a path users don't hit is a
+vanity win. Measure improvement against production-representative load.
+
+## Related practices
+
+- **Load & stress testing** — supplies the controlled load that exposes the
+  bottleneck and confirms a fix raised the ceiling.
+- **Capacity planning** — every throughput gain from tuning shrinks the fleet the
+  plan needs; the two share one budget.
+- **Cost & efficiency** — tuning is one of the most direct levers on
+  cost-per-request, since faster code needs fewer machines.
+- **Metrics, logs & traces** (monitoring cluster) — tracing and profiling
+  telemetry are how the bottleneck is located in the first place.

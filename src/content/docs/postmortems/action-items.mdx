@@ -1,0 +1,144 @@
+---
+title: Action items & follow-through
+description: Decide how to write incident action items that actually close — owned, dated, and verifiable — and how to drive follow-through so the same failure can't recur.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Action items are the concrete changes a postmortem commits to making so the
+incident — or its class — cannot recur. They are the entire point of the
+exercise: a postmortem with a perfect timeline and zero closed actions has
+changed nothing. A good action item is *owned* (a named person, not a team),
+*dated* (a real due date), *verifiable* (you can tell unambiguously when it's
+done), and *tracked* in the same system as regular work so it competes for
+priority instead of living in a document nobody reopens.
+
+The failure mode this practice exists to defeat is the most common way
+postmortem programs die: actions get written, applauded in the review, and never
+done. Closure rate, not generation rate, is the metric that matters.
+
+## When to use it
+
+Generate and track action items when:
+
+- **A postmortem identified a contributing factor that can be fixed.** Each
+  high-leverage factor should map to at least one action.
+- **A detection or response gap was exposed.** "It took 40 minutes to notice"
+  yields an alerting action; "the runbook was stale" yields a documentation one.
+- **A near-miss revealed a latent risk.** The cheapest actions come from incidents
+  that *almost* happened — fix them before they cost a real outage.
+- **A prior fix turned out to be incomplete.** Recurrence generates a sharper,
+  better-scoped action than the original.
+
+## When NOT to use it
+
+- **Don't manufacture actions to look thorough.** A postmortem padded with vague
+  "improve monitoring" items dilutes the real ones and trains people to ignore the
+  list. If a factor has no tractable fix, say so explicitly rather than inventing
+  a hollow action.
+- **Don't write actions you have no intent or capacity to do.** An action item
+  that everyone knows won't be staffed is worse than none — it teaches the team
+  that the list is fiction.
+- **Don't assign to a team instead of a person.** "The platform team will…" is
+  where action items go to die — no single throat means no driver. Always a named
+  owner, even if they delegate.
+- **Don't let actions live only in the postmortem.** A doc-only action is invisible
+  to sprint planning and never competes for priority. It must enter the normal
+  backlog.
+
+## How it works
+
+1. **Derive each action from a specific factor.** Trace it back: this action exists
+   to neutralise *this* contributing factor or detection gap. Orphan actions with
+   no parent factor are suspect.
+2. **Make it SMART-ish.** Specific, owned, with a due date and a clear
+   done-condition. "Add a confirmation prompt to the destructive-migration path,
+   owner: A. Patel, due: 2 weeks" beats "make migrations safer."
+3. **Classify by horizon.** *Mitigations* (stop the bleeding, often already done),
+   *short-term* (prevent immediate recurrence), *long-term* (address systemic
+   conditions). Make the split visible so long-term work isn't quietly dropped.
+4. **Prioritise honestly.** Not every action is P0. Tie priority to the severity
+   and recurrence likelihood of the factor it addresses; let low-value ones be
+   explicitly deprioritised rather than silently rotting.
+5. **Track in the team's real backlog.** Tag them so they're queryable as a set,
+   and so closure rate and age can be reported.
+6. **Verify, don't just close.** "Done" means the change shipped *and* was
+   confirmed to work — ideally tested against the original failure. A ticket marked
+   resolved without verification is a closure-rate lie.
+7. **Review ageing actions on a cadence.** A standing check on open postmortem
+   actions, with escalation for ones past their due date.
+
+## Decision guidance
+
+The core decisions are *what makes an action item legitimate* and *how hard to
+push closure*.
+
+| Attribute | Weak action (avoid) | Strong action (use) |
+| --- | --- | --- |
+| Owner | "The SRE team" | A named individual |
+| Due date | "Soon" / none | A concrete date, tracked |
+| Done-condition | "Improve resilience" | "Canary blocks deploy on >1% error rate" |
+| Location | Only in the postmortem | In the backlog, tagged, prioritised |
+| Verification | Ticket marked closed | Change shipped *and* re-tested against the failure |
+
+Default stance: **a postmortem is not complete until its action items are owned,
+dated, and in the backlog — and the program is not healthy until they close on
+time.** The reason to be strict is structural: writing actions is satisfying and
+free; doing them costs real engineering time that competes with features, so they
+lose by default unless the process forces them to compete openly and visibly. The
+stance softens only on prioritisation — it is legitimate to *consciously*
+deprioritise a low-leverage action, but never to let it silently lapse.
+
+The single highest-impact habit: **verify closure against the original failure.**
+The point isn't a closed ticket; it's that the failure genuinely can't happen the
+same way again.
+
+## Common failure modes
+
+- **The action graveyard.** *Symptom:* dozens of open postmortem actions, months
+  past due, untouched. *Cause:* actions live in docs, never enter the backlog,
+  have no owner or escalation. *Fix:* tag them into the real backlog; review
+  ageing actions on a cadence; escalate overdue ones.
+- **Team-owned orphans.** *Symptom:* an action assigned to a group sits forever.
+  *Cause:* no single accountable person. *Fix:* always name an individual owner.
+- **Closure without verification.** *Symptom:* the same incident recurs despite a
+  "completed" action. *Cause:* the ticket was closed but the fix didn't actually
+  work or wasn't deployed. *Fix:* require verification — ideally a test that
+  reproduces the original failure and now passes.
+- **Vague-action inflation.** *Symptom:* lists full of "improve X" with no
+  done-condition. *Cause:* writing actions to look diligent. *Fix:* reject any
+  action without a testable done-condition.
+- **Long-term work always dropped.** *Symptom:* short-term patches ship; systemic
+  fixes never do. *Cause:* long-term actions lose every sprint to urgent work.
+  *Fix:* track long-term actions separately with their own protected capacity.
+
+## Signals & metrics
+
+- **Action-item closure rate** — *% of postmortem actions completed.* The single
+  most important program-health metric. *Good:* a high steady-state closure rate
+  with actions closing near their due dates. *Bad:* a low rate or a growing open
+  backlog — the program generates intentions, not changes.
+- **Action-item age** — *time open, and the age distribution of the open set.*
+  *Good:* most close within their horizon; few stragglers. *Bad:* a long tail of
+  months-old open items — the graveyard forming.
+- **Overdue open actions** — count past their due date, the leading edge of the
+  graveyard. Drives the escalation cadence.
+- **Recurrence after closure** — incidents that recur despite a "completed"
+  action, exposing closure-without-verification. Should trend to zero.
+
+Avoid gaming: do **not** target a high closure *rate* in isolation — it's trivially
+hit by writing only trivial actions, or by closing tickets without verifying. Pair
+closure rate with recurrence-after-closure so cosmetic closures get caught.
+
+## Related practices
+
+- **Contributing factors & systems thinking** — each action should trace to a
+  specific factor; orphan actions are suspect.
+- **Writing a postmortem** — actions are the payload the document exists to carry.
+- **Incident learning reviews** — the meeting where actions are agreed, owned, and
+  later reviewed for closure.
+- **Error control & remediation** (problem-management cluster) — the service-ops
+  framing of driving identified fixes through to completion.

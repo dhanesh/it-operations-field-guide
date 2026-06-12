@@ -1,0 +1,73 @@
+---
+title: Monitoring & Observability
+description: The visibility toolkit — what to collect (metrics, logs, traces), what to watch (the golden signals), how to alert without drowning, and how to tell the difference between knowing your system is broken and being able to ask why.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is about seeing inside your systems. Every other reliability
+practice in the guide — incident response, error budgets, capacity planning —
+depends on telemetry you can trust. Without it you are flying blind: you learn
+about outages from angry users, you debug by guessing, and your dashboards are
+a wall of graphs nobody reads. This cluster covers how to instrument systems so
+that when something breaks you can detect it fast, page the right human, and
+answer "why?" without redeploying to add a log line.
+
+## Monitoring vs observability, kept straight
+
+These two words are used interchangeably and the conflation is expensive. They
+are different jobs:
+
+- **Monitoring** answers *known questions*. You decided in advance what to watch
+  — error rate, latency, queue depth — and you alert when those cross a line.
+  It is excellent at catching the failure modes you anticipated, and useless for
+  the ones you didn't.
+- **Observability** is a property of the system: can you ask *new* questions of
+  it without shipping new code? A system is observable when its telemetry is
+  rich enough that you can explore a novel failure — "why are requests from this
+  one tenant on this one build slow?" — by slicing existing data, not by
+  guessing and redeploying.
+
+You need both. Monitoring catches the known-unknowns and pages you. Observability
+lets you debug the unknown-unknowns once you're paged. A team with great
+monitoring and poor observability detects outages fast then flails for an hour
+working out why.
+
+## The raw material: three signal types
+
+Almost everything is built from three kinds of telemetry, each with a different
+cost/answer trade-off:
+
+- **Metrics** — cheap, aggregated numbers over time (request rate, error count,
+  CPU %). Constant low cost regardless of traffic; great for dashboards and
+  alerting; poor at explaining a specific failed request.
+- **Logs** — discrete timestamped events, often with detail. Great for the
+  "what exactly happened" of one event; cost and volume scale with traffic and
+  can explode.
+- **Traces** — the path of one request across services, with timing per hop.
+  The tool for "where in this chain of ten services did the latency come from?"
+  Usually sampled because storing every trace is expensive.
+
+## Why this matters operationally
+
+- **It decides how fast you detect.** Mean-time-to-detect is set almost entirely
+  by your monitoring. Good signals page in minutes; bad ones let you find out
+  from a customer.
+- **It decides how fast you diagnose.** Mean-time-to-resolve is dominated by the
+  "why?" phase, and that is an observability question. Rich, queryable telemetry
+  is the difference between a 10-minute and a 2-hour incident.
+- **It is a cost centre that quietly grows.** Logs and high-cardinality metrics
+  can cost more than the infrastructure they observe. Left ungoverned,
+  telemetry spend becomes a line item nobody can explain.
+- **It is where alert fatigue is born or avoided.** What you choose to alert on,
+  and whether you alert on symptoms or causes, determines whether on-call is
+  sustainable or a grind.
+
+## Topics in this cluster
+
+- [Metrics, logs & traces](/monitoring-observability/metrics-logs-traces/) — the three pillars, what each is good and bad at, and how to choose between them for a given question.
+- [The four golden signals](/monitoring-observability/the-four-golden-signals/) — latency, traffic, errors and saturation, plus the RED and USE methods that operationalise them.
+- [Instrumentation & telemetry](/monitoring-observability/instrumentation/) — how to add signals to a system, what to collect at which layer, and how to keep cardinality and cost under control.
+- [Dashboards & visualization](/monitoring-observability/dashboards/) — designing dashboards people actually use, and why a dashboard is not an alert.
+- [Observability vs monitoring](/monitoring-observability/observability-vs-monitoring/) — the deeper distinction, when investing in observability pays off, and when classic monitoring is enough.

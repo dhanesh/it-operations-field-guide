@@ -1,0 +1,64 @@
+---
+title: Operating Model & Culture
+description: How to organise and culturally run an operations function that blends service-management discipline with reliability engineering — who owns what, which metrics belong on a leadership dashboard, and how to make reliability a habit rather than a mandate.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Every other cluster in this guide teaches a practice — how to run an incident,
+set an SLO, manage a change. This final cluster is about the container those
+practices live in: the way you *organise* the people, draw the ownership lines,
+choose what to measure, and build the norms that decide whether any of it sticks.
+You can adopt every technique in this site and still fail, because the operating
+model put the wrong work on the wrong team, the dashboard rewarded the wrong
+behaviour, and "reliability" was a slogan on a wall instead of something the
+incentives actually paid for.
+
+The hard truth of this cluster is that structure and culture are *load-bearing*,
+not decoration. A reorg can fix a genuine ownership problem or it can be a
+silver-bullet fantasy that reshuffles the same dysfunction. A metric can sharpen
+focus or quietly drive people to game it. A blameless norm can be real or
+performative. The difference is rarely the choice of model — it is whether the
+authority, the incentives, and the measurement line up behind it.
+
+## The four levers this cluster pulls
+
+- **Structure — who owns what.** The ownership model: a central operations team,
+  reliability engineers embedded in product groups, a platform team that paves
+  the road, or "you build it, you run it". Each fits a different org size,
+  maturity, and risk profile; none is universally right.
+- **Ways of working — how the work flows.** The interfaces, rituals, and
+  handoffs between teams; how on-call, change, and improvement actually run day
+  to day; whether the people on the hook have the authority to act.
+- **Measurement — what the dashboard says.** A small, balanced set of metrics
+  that reflects reliability, flow, health, and learning — chosen so it can't be
+  satisfied by a single number gamed at everyone else's expense.
+- **Change & culture — how new norms take hold.** Rolling out reliability
+  practice and a learning culture without ruling by decree; making improvement
+  continuous rather than an annual initiative that fades by March.
+
+## Why this matters operationally
+
+- **Ops becomes a dumping ground without deliberate design.** Left undefined,
+  "operations" silently accretes every unglamorous task no one else wants, until
+  the team is buried in toil and owns outcomes it has no power to change.
+- **The wrong metric is worse than no metric.** A dashboard that rewards ticket
+  volume, or shows green while users suffer, actively steers the org away from
+  the outcomes that matter. Measurement is a lever, and levers move things in
+  both directions.
+- **Culture by poster doesn't survive contact with pressure.** Stated values
+  that aren't backed by incentives and leadership behaviour evaporate the first
+  time a deadline collides with reliability. The structure has to make the right
+  thing the easy thing.
+- **On-call without authority burns people out and fixes nothing.** Putting a
+  team on the hook for reliability they can't influence is the fastest route to
+  attrition and learned helplessness.
+
+## Topics in this cluster
+
+- [Team topologies & ownership](/operating-model-culture/team-topologies/) — choosing between centralised ops, embedded reliability engineers, a platform team, and you-build-it-you-run-it, by org size, maturity, and risk.
+- [Ways of working](/operating-model-culture/ways-of-working/) — designing the interfaces, rituals, and authority so the daily flow of operational work actually functions across teams.
+- [Continual improvement](/operating-model-culture/continual-improvement/) — making improvement a steady, evidence-driven habit instead of a periodic initiative that fades.
+- [Metrics & operational maturity](/operating-model-culture/metrics-and-maturity/) — the small balanced metric set that belongs on a leadership dashboard, and how to read operational maturity honestly.
+- [Adopting & sustaining change](/operating-model-culture/adopting-change/) — rolling out new operating practice and a reliability culture without mandate-by-decree, and keeping it alive after launch.

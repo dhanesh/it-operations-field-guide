@@ -1,0 +1,168 @@
+---
+title: Change enablement vs release engineering
+description: Decide when an approval board genuinely reduces risk and when it has become a bottleneck — and how progressive delivery, standard changes, and error-budget gating replace human review with engineered safety.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Both worlds want the same thing from a change: it should improve the service
+without breaking it. They differ on *how to get that assurance*. The
+service-management instinct is to review the change before it runs — assess its
+risk, route it to an approval authority or a board, schedule it, and keep a record.
+The reliability-engineering instinct is to make the *act of changing* inherently
+safe — deploy in small increments behind feature flags, roll out progressively to a
+fraction of traffic, watch the telemetry, and roll back automatically if it
+misbehaves — so that no human gate is needed for most changes. This topic is about
+when each approach earns its cost, and how to combine them: human review where the
+risk is novel and the blast radius wide, engineered safety where the change is
+frequent and the automation is mature.
+
+## When to use it
+
+This decision becomes live when:
+
+- **Your approval process is slowing delivery without a matching drop in failures.**
+  Changes queue for days, engineers route around the process, and the failure rate
+  isn't actually lower than teams who deploy freely with good automation.
+- **You're moving from infrequent, large releases to frequent, small ones** and the
+  per-change board model can no longer keep up with the volume.
+- **You have strong observability and automated rollback** and want to convert
+  human gates into engineered ones — promoting routine changes to a pre-authorised
+  standard path or an error-budget-gated pipeline.
+- **You're regulated or high-blast-radius** and need to decide which changes still
+  genuinely warrant a board and which can safely move to automation.
+
+## When NOT to use it
+
+- **Don't remove the board before the automation exists to replace it.** This is
+  the cardinal error. An approval gate is a control; tearing it down before you
+  have progressive rollout, automated rollback, and the observability to detect a
+  bad change leaves you with *no* control. Build the engineered safety first, prove
+  it, then retire the gate.
+- **Don't board-review changes that are demonstrably low-risk and repeatable.** A
+  cert rotation that has run safely a hundred times doesn't need a human looking at
+  it; that's a standard change (/change-enablement/). Reviewing it is theatre.
+- **Don't apply progressive delivery where you can't observe the outcome.** A
+  canary you can't measure isn't a canary — it's just a slow rollout of an unknown.
+  If you lack the telemetry to tell good from bad during a partial rollout, the
+  human gate is still doing real work.
+- **Don't let "we do CI/CD" stand in for actual change safety.** A pipeline that
+  ships fast but has no progressive exposure and no automated rollback is *faster
+  blast radius*, not safety. Velocity without guardrails is worse than a slow board.
+
+## How it works
+
+The two models map onto a single spectrum of *where the assurance comes from*:
+
+1. **Human-gated (normal change).** Risk is assessed per instance, an authority or
+   board approves, the change is scheduled and executed, and the outcome verified.
+   Assurance comes from a human judging the change beforehand. Appropriate for
+   novel, high-risk, wide-blast-radius work.
+2. **Pre-authorised (standard change).** A repeatable, low-risk change matches a
+   pre-approved model; no per-instance review. Assurance was banked once, when the
+   model was assessed. The human review was paid up front and amortised over every
+   run.
+3. **Progressively delivered.** The change ships behind a flag and is exposed to a
+   growing fraction of traffic — 1%, 10%, 50%, 100% — with health checks at each
+   step. Assurance comes from *observing real behaviour* on a small blast radius
+   before full exposure.
+4. **Budget-gated.** Releases proceed automatically while the service's error
+   budget is healthy; if the budget is being burned too fast, the gate closes and
+   shipping pauses until reliability recovers. Assurance comes from a numeric
+   reliability signal, not a meeting (see
+   [SLAs vs SLOs](/service-ops-sre-bridge/slas-vs-slos/)).
+
+The progression from 1 to 4 trades human judgement for engineered judgement. Each
+step requires more automation and observability investment than the last, and each
+delivers more velocity in return. A mature estate runs all four, matched to the
+risk of each change.
+
+## Decision guidance
+
+The decision is *which assurance mechanism each class of change gets*:
+
+| Change profile | Use a board / human gate | Use standard pre-authorisation | Use progressive + budget gate |
+| --- | --- | --- | --- |
+| Novel, wide blast radius, hard to roll back | Yes | No | Only with very mature tooling |
+| Repeatable, low-risk, proven procedure | No | Yes | Yes, if pipeline exists |
+| Frequent, small, well-observed, fast rollback | No | Maybe | Yes — this is the target state |
+| Regulated action requiring an audit trail | Yes (or automated gate that *records* the decision) | Yes, if the model is auditable | Yes, if the gate logs an auditable decision |
+
+Default stance: **a human approval board earns its keep only for changes that are
+novel, high-blast-radius, or hard to undo — everything else should migrate to
+standard pre-authorisation or progressive, budget-gated delivery as fast as your
+automation maturity allows.** The board is a scarce, expensive control; spend it
+where engineered safety can't yet reach. The stance leans more toward boards in
+regulated, low-deploy-frequency, high-blast-radius contexts, and more toward
+automation in high-velocity contexts with strong observability — but in *every*
+context, automation replaces the gate only *after* it's proven, never before.
+
+Crucially: audit and automation are not enemies. A budget-gated pipeline that logs
+who approved the policy, what the budget was, and why a release proceeded produces
+a *better* audit trail than a board's meeting minutes — automated, complete, and
+tamper-evident.
+
+## Common failure modes
+
+- **The board as bottleneck.** *Symptom:* changes queue for days, the board
+  rubber-stamps most of them, and emergency changes spike as engineers route
+  around the delay. *Cause:* every change is forced through human review
+  regardless of risk. *Fix:* promote routine low-risk changes to standard
+  pre-authorisation; reserve the board for genuine novelty.
+- **Controls torn down too early.** *Symptom:* the team killed the approval process
+  to "go faster" and change-failure rate jumped. *Cause:* the gate was removed
+  before progressive rollout and automated rollback existed to replace it. *Fix:*
+  reinstate the gate; build the engineered safety; retire the gate only once it's
+  proven on real changes.
+- **CI/CD theatre.** *Symptom:* "we deploy continuously" but a bad change still
+  reaches 100% of users before anyone notices. *Cause:* a fast pipeline with no
+  progressive exposure and no automated rollback. *Fix:* add canary stages,
+  health-gated promotion, and automatic rollback — the safety, not just the speed.
+- **Audit panic.** *Symptom:* a regulator asks for change records and the
+  automated pipeline can't produce them. *Cause:* automation was built for speed
+  with no thought to the audit trail. *Fix:* make the pipeline emit a recorded,
+  attributable decision for every release — automation *and* auditability.
+- **Budget gate ignored.** *Symptom:* the error budget is exhausted but releases
+  keep shipping. *Cause:* the gate is advisory, not enforced, and nobody holds the
+  line. *Fix:* pre-agree the policy and enforce it (/slo-error-budgets/).
+
+## Signals & metrics
+
+- **Change failure rate** — the share of changes that cause an incident or need
+  remediation. The decisive metric: if removing a gate doesn't raise it, the gate
+  wasn't reducing risk. *Good:* low and stable as you shift to automation.
+- **Deployment frequency** — how often you ship. Higher frequency with flat-or-
+  falling failure rate is the signature of engineered safety working; the two
+  together are the real prize.
+- **% standard (pre-authorised) changes** — share of volume on the
+  pre-authorised path. Rising as you mature; a low stuck number means routine work
+  is still hand-reviewed.
+- **Change lead time** — proposal to production. A board that adds days of lead
+  time with no failure-rate benefit is pure drag.
+- **Mean time to restore (MTTR)** — fast rollback is what makes progressive
+  delivery safe; falling MTTR is what *permits* removing human gates.
+- **Audit/compliance pass rate** — proof the automated trail actually satisfies
+  the controls the board used to provide.
+
+Avoid gaming: don't drive deployment frequency up by reclassifying risky changes
+as standard to dodge review — watch change failure rate *per path* to catch it.
+And don't suppress the failure rate by under-reporting incidents caused by
+changes; tie change records to incident records so the link can't be hidden.
+
+## Related practices
+
+- **Change enablement** (/change-enablement/) — the service-management discipline
+  of typing, assessing, and authorising changes that this topic blends with
+  engineering practice.
+- **Release & deployment management** (/release-deployment-management/) — the
+  machinery of pipelines, deployment models, and rollback that powers progressive
+  delivery.
+- **SLOs & error budgets** (/slo-error-budgets/) — the reliability signal that
+  powers budget-gated releases.
+- **Toil & automation** (/toil-automation/) — the engineering investment that has
+  to exist before a human gate can be safely retired.
+- **A unified operating picture** (/service-ops-sre-bridge/unified-operating-picture/)
+  — how this change-vs-release blend fits the wider operating model.

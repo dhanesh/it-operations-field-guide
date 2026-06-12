@@ -1,0 +1,162 @@
+---
+title: The CMDB & configuration items
+description: Decide what deserves to be a configuration item and how much to record about it — so the database stays accurate and useful instead of collapsing under the weight of everything you tried to model.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A configuration management database (CMDB) is the system of record for the things
+you operate and how they relate. Each tracked thing is a **configuration item
+(CI)**: a server, a database instance, an application, a network device, a
+business service — anything whose state you need to know to assess impact, plan a
+change, or recover from a failure. A CI is not just a row in an inventory; it is a
+node you can attach relationships, ownership, status, and change history to.
+
+The CMDB exists to answer one operational question reliably: *if this CI fails or
+changes, what else is affected, and who owns it?* That makes it the foundation for
+impact analysis in [incident management](/incident-management/) and risk
+assessment in [change enablement](/change-enablement/). Its value is entirely a
+function of its accuracy — a CMDB nobody trusts is just an expensive spreadsheet
+that lies.
+
+## When to use it
+
+Build and maintain a CMDB when:
+
+- **You run enough that no one person holds the whole map in their head.** Once
+  the estate spans more services, teams, and dependencies than tribal knowledge
+  can cover, you need a queryable model.
+- **Impact analysis is repeatedly slow or wrong.** If "what does this server
+  support?" takes a Slack thread and a guess during every incident, that latency
+  is the cost a CMDB removes.
+- **Changes cause surprises.** Recurring "we didn't know that depended on it"
+  outages are a missing dependency model — the core thing a CMDB provides.
+- **Audit, security, or compliance needs an authoritative answer** to "what do we
+  run, who owns it, and is it accounted for?" — common in regulated environments.
+
+## When NOT to use it
+
+- **Don't model the whole estate before you have a consumer for the data.** A
+  CMDB built "because best practice says so", with no incident or change process
+  actually querying it, will rot the moment the project team moves on. Build it to
+  serve a named question, not to be comprehensive.
+- **Don't model what you can cheaply rediscover and never reason about.** If a
+  detail is trivially re-fetched from the live system and no decision depends on
+  having it pre-recorded, recording it just adds a field to keep accurate.
+- **A handful of services with one owner doesn't need a formal CMDB.** A small,
+  stable estate is well served by a simple inventory and a diagram. The CMDB's
+  overhead only pays off at the scale where the dependency graph exceeds human
+  memory.
+- **Don't push high-velocity, ephemeral infrastructure into a manually-maintained
+  CMDB.** Autoscaling pods and short-lived cloud instances churn faster than
+  manual records can track; either model them at the stable abstraction (the
+  service, not the pod) or feed them from live discovery — never by hand.
+
+## How it works
+
+A CMDB is built and operated through a repeating cycle:
+
+1. **Define CI types and scope.** Decide the categories of thing you will track
+   (service, application, host, database, network device, …) and, critically, the
+   *boundary* — what is in scope and what is deliberately out. This is the single
+   most consequential design decision.
+2. **Set the modeling depth per type.** For each CI type, define the few
+   attributes that decisions actually depend on: owner, environment, status,
+   criticality, and the keys needed to relate it to other CIs. Resist the urge to
+   record everything the source system exposes.
+3. **Populate.** Load CIs via automated [discovery](/configuration-asset-management/discovery/)
+   where possible, manual entry only where discovery can't reach (business
+   services, ownership, contractual context).
+4. **Relate.** Attach the dependency edges that make the model answer impact
+   questions — covered in [relationships & service maps](/configuration-asset-management/relationships-and-mapping/).
+5. **Maintain through change.** Every authorised change that alters a CI updates
+   its record; discovery re-verifies on a cadence and flags drift. Without this
+   feedback loop the model decays from the day it ships.
+6. **Govern.** Assign ownership, measure accuracy, and retire CIs as their
+   underlying items are decommissioned — see [data accuracy & governance](/configuration-asset-management/data-quality/).
+
+The artifacts are the **CI records** (typed nodes with attributes), the
+**relationships** between them, and the **change history** that explains how each
+got to its current state.
+
+## Decision guidance
+
+The defining choice is **what to model as a CI, and at what depth.** The failure
+mode at both extremes is real: model too little and the database can't answer
+impact questions; model too much and you can't keep any of it accurate.
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Should this thing be a CI? | Yes only if a decision (impact, change, recovery, audit) depends on knowing its state or relationships | It's a detail you'd only ever rediscover, never reason about → leave it out |
+| How deep to model an attribute set? | The minimum that supports the decisions above | A specific audit/compliance obligation mandates more |
+| Model the concrete instance or the abstraction? | The most stable level that answers the question — often the service or application, not every host | You genuinely operate at the instance level (e.g. a named production database) |
+| Manual entry or discovery for this CI type? | Discovery wherever the data is machine-observable | The data is human/contractual (ownership, business criticality) — manual, with an owner |
+| Track ephemeral infra individually? | No — model the stable parent, let it scale beneath | A specific instance has independent significance worth its own record |
+
+Default stance: **model the smallest set of CIs and attributes that lets you
+answer "what is affected?" and govern ownership — then stop.** The over-modeling
+trap is the more dangerous error because it is self-reinforcing: every extra
+attribute and CI type is another thing to keep accurate, and accuracy is the only
+property that makes the CMDB worth anything. A lean, true model beats a rich,
+stale one in every operational moment that matters.
+
+## Common failure modes
+
+- **The over-modeled database.** *Symptom:* hundreds of CI types and dozens of
+  attributes each, most fields empty or wrong. *Cause:* modeling for completeness
+  instead of for decisions. *Fix:* prune to the CI types and attributes a real
+  process queries; delete the rest. Comprehensiveness is not the goal — accuracy
+  is.
+- **CMDB rot.** *Symptom:* the database looked right at launch and is fiction a
+  year later. *Cause:* no feedback loop from change and discovery back into the
+  records. *Fix:* wire change and discovery to update CIs automatically; measure
+  accuracy continuously so rot is visible before it's total.
+- **The orphaned model.** *Symptom:* a beautifully populated CMDB that no incident
+  or change process actually consults. *Cause:* built as a project deliverable,
+  not to serve a live consumer. *Fix:* connect it to impact analysis and change
+  risk so its accuracy has consequences; an unused model is never maintained.
+- **Instance sprawl.** *Symptom:* thousands of dead CIs for hosts that no longer
+  exist. *Cause:* tracking ephemeral infrastructure by hand at instance level.
+  *Fix:* model the stable abstraction and let discovery manage the volatile layer,
+  or retire instance records automatically when discovery stops seeing them.
+- **No ownership.** *Symptom:* CIs with no accountable owner, so nothing gets
+  corrected when it drifts. *Cause:* population without an ownership model. *Fix:*
+  every CI (or CI type) gets a named owner responsible for its accuracy.
+
+## Signals & metrics
+
+- **CI accuracy %** — sampled CIs whose recorded attributes match reality. The
+  master metric. *Good:* high and stable for critical CI types; *bad:* unknown,
+  because nobody audits it.
+- **CI coverage %** — share of the in-scope estate actually represented. *Good:*
+  high for the scope you committed to; beware chasing 100% of *everything*, which
+  drives over-modeling.
+- **Stale-record age** — how long since each CI was last verified by change or
+  discovery. *Good:* a low, bounded ceiling; *bad:* a long tail of records last
+  touched at launch.
+- **% incidents/changes that used the CMDB** — does the model actually inform
+  decisions? *Good:* rising and high; *bad:* near zero, signalling an orphaned
+  model regardless of how accurate it is.
+- **Orphaned-CI count** — CIs with no owner or no relationships. A leading
+  indicator of rot.
+
+Avoid gaming: don't inflate coverage % by importing everything discovery can see
+— raw import without curation tanks accuracy while the coverage number looks
+great. Coverage and accuracy must be read together; coverage alone rewards the
+over-modeling that destroys the database.
+
+## Related practices
+
+- **Relationships & service maps** — the dependency edges that turn this flat set
+  of CIs into a model that can answer impact questions.
+- **Discovery & reconciliation** — the automated population that keeps CI records
+  current without manual toil.
+- **Data accuracy & governance** — the ownership and audit cadence that protects
+  the accuracy everything else depends on.
+- **Incident management** — the downstream consumer that uses CIs and their
+  relationships for impact analysis during an outage.
+- **Change enablement** — uses CI records and dependencies to assess the risk and
+  blast radius of a proposed change.

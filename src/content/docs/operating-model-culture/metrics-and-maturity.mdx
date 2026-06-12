@@ -1,0 +1,168 @@
+---
+title: Metrics & operational maturity
+description: Decide which operational metrics belong on a leadership dashboard — a small balanced set across reliability, flow, health, and learning — and how to read maturity honestly without letting a single number tyrannise behaviour.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+This is the question of *what to measure to know whether the operation is
+actually healthy* — and, just as important, what to put in front of leadership.
+The trap is that operations metrics are easy to generate and easy to game, so
+most dashboards fill up with numbers that are either vanity (big, impressive,
+meaningless) or actively perverse (they go green while users suffer, or they
+reward the wrong behaviour). The discipline here is to choose a *small, balanced
+set* that spans the dimensions that genuinely matter — reliability, flow, health,
+and learning — so no single metric can be optimised at the others' expense.
+Operational maturity is the honest read of where you are across those dimensions:
+not a certificate or a level badge, but a clear-eyed assessment of which
+capabilities are solid and which are fragile.
+
+## When to use it
+
+Define your metric set deliberately when:
+
+- **You're building a leadership dashboard** and need to decide what the few
+  numbers on it should be — this is exactly where vanity and perverse metrics
+  creep in.
+- **Your current metrics are driving the wrong behaviour.** Teams optimising
+  ticket counts, gaming MTTR, or hitting green dashboards while customers
+  complain are signs the measurement is steering badly.
+- **You can't answer "are we getting better?"** with evidence. No baseline means
+  no way to know if any change helped — and no way to fund improvement credibly.
+- **You're assessing maturity** — making an honest call on which operational
+  capabilities are real and which are aspirational, to decide where to invest.
+
+## When NOT to use it
+
+- **Don't build a sprawling metrics program for a small operation.** A handful of
+  services doesn't need a 40-tile executive dashboard. A few honest numbers beat a
+  wall of charts no one acts on.
+- **Don't reduce health to a single number.** Any attempt to roll everything into
+  one "operational score" guarantees gaming and hides the trade-offs that matter.
+  The whole point is the *balance* across dimensions; a single composite destroys
+  it.
+- **Don't measure what you won't act on.** A metric no decision depends on is
+  overhead and noise. If a number's movement wouldn't change anything you do,
+  don't track it on the dashboard.
+- **Don't treat a maturity model as a target to grind.** Maturity levels are a
+  diagnostic, not a leaderboard. Chasing the next "level" for its own sake
+  produces box-ticking, not capability.
+
+## How it works
+
+Build the dashboard from four balanced dimensions, a few metrics each:
+
+1. **Reliability — are we meeting the bar users need?**
+   - *SLO adherence* — performance against committed objectives (see
+     [SLOs & error budgets](/slo-error-budgets/)).
+   - *MTTR* (mean time to restore) — how fast service is recovered once
+     impaired.
+2. **Flow — how fast and smoothly does change move?**
+   - *Deployment frequency* — how often you ship.
+   - *Lead time for change* — time from committed change to running in
+     production.
+   These reflect whether the operating model enables delivery or strangles it.
+3. **Health — is the human and toil load sustainable?**
+   - *Toil percentage* — share of operational time spent on manual,
+     repetitive, automatable work (see [toil & automation](/toil-automation/)).
+   - *On-call load* — pages per person per rotation, and out-of-hours load.
+   - *Attrition / engagement* — sustained turnover on operational teams is a
+     lagging health alarm.
+4. **Learning — are we converting incidents into durable change?**
+   - *Action-item closure rate* — fraction of postmortem/improvement items that
+     actually ship (see [postmortems](/postmortems/)).
+   - *Recurring-incident rate* — incidents from previously-seen causes.
+
+Then:
+
+5. **Pick the leadership subset.** Leadership doesn't need all of them — choose one
+   or two per dimension so the four-way balance is visible at a glance and no
+   dimension can be quietly sacrificed.
+6. **Pair every metric with a guard.** Each headline number gets a counter-metric
+   that exposes the obvious way to game it (deploy frequency paired with change-
+   failure rate; MTTR paired with incident rate). Metrics travel in pairs so one
+   can't be juiced at the other's cost.
+7. **Read maturity across dimensions, not as one level.** Assess each capability
+   honestly — solid, fragile, or absent — and let the weakest, highest-risk one
+   guide where to invest next.
+
+## Decision guidance
+
+The core decision is *which few metrics go on the leadership dashboard* and how to
+keep any of them from becoming a tyrant.
+
+| Dimension | Put on the dashboard | Guard / pair it with |
+| --- | --- | --- |
+| Reliability | SLO adherence, MTTR | Incident frequency (so MTTR can't hide more incidents) |
+| Flow | Deployment frequency, lead time | Change-failure rate (so speed isn't bought with breakage) |
+| Health | Toil %, on-call load | Attrition (the lagging confirmation health is real) |
+| Learning | Action-item closure, recurring-incident rate | Time-to-close (so "closure" isn't gamed by closing late items quietly) |
+
+Default stance: **put one to two metrics per dimension on the leadership
+dashboard, always paired with a guard metric, and never roll them into a single
+composite score.** A balanced four-way view wins because operational health is
+inherently multi-dimensional — speed, reliability, sustainability, and learning
+trade against each other, and a dashboard that hides those trade-offs lets the
+org optimise one into the ground. The stance flips toward *fewer* metrics (not a
+single one) for a small operation, where two or three honest numbers beat a full
+matrix. Whatever you choose, the invariant is **single-metric tyranny is the
+enemy**: no one number should be able to look healthy while the operation rots.
+
+## Common failure modes
+
+- **Watermelon metrics.** *Symptom:* the dashboard is green while customers and
+  on-call are miserable — green outside, red inside. *Cause:* the metric measures
+  internal compliance, not user-experienced reality (e.g. tickets closed within
+  SLA by reclassifying them). *Fix:* anchor reliability metrics to user-visible
+  outcomes (SLIs), and pair every metric with a guard.
+- **Vanity metrics.** *Symptom:* impressive numbers — "5 million events
+  processed", "99.99% uptime on a service no one uses" — that no decision depends
+  on. *Cause:* measuring what's big and easy instead of what's decision-relevant.
+  *Fix:* for every dashboard tile, name the decision it informs; drop the ones
+  with no answer.
+- **Single-metric tyranny.** *Symptom:* the whole org chases one number (MTTR, or
+  deploy frequency) and quietly wrecks everything that number doesn't capture.
+  *Cause:* a single headline metric with no counterweight. *Fix:* pair it; balance
+  the set across all four dimensions.
+- **MTTR gaming.** *Symptom:* MTTR looks great because small incidents are
+  resolved instantly while the painful ones are reclassified or split. *Cause:*
+  optimising the average instead of customer pain. *Fix:* pair MTTR with incident
+  frequency and look at the distribution, not just the mean.
+- **Maturity-level grinding.** *Symptom:* effort goes into ticking maturity-model
+  boxes rather than improving real capability. *Cause:* treating the model as a
+  target. *Fix:* use maturity as a diagnostic to find the weakest capability, then
+  improve *that*, not the score.
+
+## Signals & metrics
+
+The named balanced set, to be read together and never in isolation:
+
+- **Reliability:** *SLO adherence* (against committed targets) and *MTTR* (with
+  incident frequency as its guard). Healthy: SLOs met with budget to spare,
+  MTTR stable, incident rate flat or falling.
+- **Flow:** *deployment frequency* and *lead time for change*, guarded by
+  *change-failure rate*. Healthy: frequent deploys, short lead time, failures not
+  rising with speed.
+- **Health:** *toil percentage* (a common ceiling is roughly half an engineer's
+  time as the point of alarm), *on-call load* (pages per shift trending down,
+  out-of-hours pages rare), and *attrition* as the lagging confirmation. Healthy:
+  toil bounded and falling, on-call survivable, retention stable.
+- **Learning:** *action-item closure rate* and *recurring-incident rate*. Healthy:
+  most items close and stay closed, repeats trend toward zero.
+
+Avoid gaming: the cardinal rule is **never elevate one of these into the metric**.
+Each is meaningful only in the context of its guard and the other three
+dimensions. A dashboard that shows record deploy frequency, a green SLO, and a
+falling MTTR can still be a failing operation if toil is crushing the team and
+nothing learned ever ships. Read the balance, not the highlight.
+
+## Related practices
+
+- **Continual improvement** — these metrics are the baselines and effect-measures
+  the improvement loop runs on.
+- **SLOs & error budgets** ([SLOs & error budgets](/slo-error-budgets/)) — SLO adherence is the reliability anchor of the whole set and the antidote to watermelon metrics.
+- **Sustainable on-call & toil load** ([on-call & incident response](/oncall-incident-response/)) — on-call load and toil % are the health metrics that protect people.
+- **Action items & follow-through** ([postmortems](/postmortems/)) — action-item closure is the learning metric, and the one most often gamed by volume.

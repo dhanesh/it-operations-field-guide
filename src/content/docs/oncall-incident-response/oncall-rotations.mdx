@@ -1,0 +1,165 @@
+---
+title: On-call rotations & handoffs
+description: Decide how to size, shape, and schedule an on-call rotation — length, team size, primary/secondary, follow-the-sun — and hand off cleanly so context never drops between shifts.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A rotation is the schedule that assigns responsibility for responding to
+production problems to a specific person for a specific window of time. It exists
+to answer one question unambiguously at any moment — *who is the human on the
+hook right now?* — and to spread that load fairly across a team so no single
+person carries it indefinitely. The handoff is the moment responsibility passes
+from one person to the next; a good handoff transfers not just the pager but the
+context (what's degraded, what's being watched, what's mid-fix) so the incoming
+responder isn't blind.
+
+## When to use it
+
+A formal rotation is warranted when:
+
+- **You run a service with off-hours impact.** If something breaking at 2am costs
+  money, data, or trust, you need a named person responsible at 2am — not "whoever
+  happens to see the alert".
+- **More than one person can respond.** With two or more capable responders, an
+  explicit schedule beats ad-hoc "I'll grab it" coverage, which silently
+  concentrates on whoever feels most responsible.
+- **You have alerting that can page.** A rotation without a paging path is just a
+  list; the two are a pair.
+- **The load is uneven or unfair.** If one engineer is fielding most after-hours
+  issues by default, a rotation redistributes it deliberately.
+- **You're scaling past a single timezone** and want to avoid waking people in the
+  small hours (a trigger for follow-the-sun).
+
+## When NOT to use it
+
+- **Don't build a 24/7 paging rotation for a service with no real off-hours
+  impact.** If a failure overnight can wait until morning with zero customer
+  consequence, use business-hours on-call or a next-business-day ticket queue.
+  A 3am page for something that didn't need one is pure burnout with no payoff.
+- **Don't formalise a rotation you can't staff humanely.** A rotation of two or
+  three people means every member is on-call a third of the time forever — that's
+  not a schedule, it's a slow-motion resignation letter. Fix the team size (or
+  the scope) first, or share the load with a partner team.
+- **Don't impose follow-the-sun before you have the headcount in each region.**
+  A "follow-the-sun" rotation that is really one person per region with no backup
+  is more fragile than a single well-staffed timezone.
+- **Don't run a rotation as a substitute for fixing the system.** If the same
+  service pages every shift, the rotation is a bandage over a reliability problem
+  that automation or a fix should solve.
+
+## How it works
+
+1. **Define the scope.** What services/alerts does this rotation own? One
+   rotation per clear ownership boundary; avoid a single mega-rotation covering
+   everything, which guarantees the on-call has no idea about half of it.
+2. **Set the shape.** Choose shift length, team size, and tiers (primary,
+   secondary, and any escalation tier). The primary takes the page; the secondary
+   is the backstop if the primary doesn't acknowledge.
+3. **Pick a coverage model.** A single timezone with overnight paging, or
+   follow-the-sun where each region covers its own daytime and hands off at
+   region close. Follow-the-sun trades scheduling complexity for nobody being
+   paged while asleep.
+4. **Schedule fairly and predictably.** Publish the rotation weeks ahead so people
+   can plan life around it. Build in swap mechanics and an override path for
+   illness or holidays.
+5. **Run the handoff.** At shift change the outgoing responder briefs the incoming
+   one — ideally a short written handoff note plus a live sync for anything hot:
+   open incidents, things being watched, known-fragile areas, recent changes,
+   silenced alerts and why. The incoming responder confirms they have the pager.
+6. **Backstop with escalation.** If the primary doesn't ack within a set time, the
+   page auto-escalates to the secondary, then to a manager/escalation tier — so a
+   missed page never means an unhandled incident.
+
+## Decision guidance
+
+The two decisions that matter most are **shift length** and **team size**,
+because together they set how often each person is on-call and how heavy each
+shift is.
+
+| Decision | Default | When it shifts |
+| --- | --- | --- |
+| Shift length | One week (handoff at a weekday boundary, not a weekend) | Shorten to a few days if page volume is high (a heavy week is brutal); lengthen only for very quiet rotations where context-switching cost dominates |
+| Team size | 6–8 responders per rotation | Below 6, frequency hurts; above 8, people lose familiarity from being on too rarely |
+| Tiers | Primary + secondary | Add a dedicated escalation/manager tier for high-severity services; solo (no secondary) only for low-stakes systems |
+| Coverage model | Single-timezone with overnight paging | Move to follow-the-sun once you have ≥4–5 capable responders in each of 2+ regions |
+| Weekend handling | Same rotation, but handoff mid-week so no one inherits a fresh week *and* a weekend | Split weekday/weekend rotations if weekends are materially heavier |
+
+Default stance: **a one-week primary/secondary rotation of 6–8 engineers, handing
+off on a weekday with a written handoff note, is the right starting point for most
+production services.** That puts each person on-call roughly one week in seven,
+with a secondary backstop so a single missed page is never an outage. It flips to
+**follow-the-sun** once you genuinely have the regional headcount to staff each
+region with a real rotation (not one person) — at which point eliminating
+overnight pages is worth the scheduling complexity. It flips to **shorter shifts**
+when a week of the current page volume is more than a person can absorb without
+recovery time — but treat that as a signal to fix paging hygiene first.
+
+On **escalation timing**: set the primary's ack timeout to a few minutes (long
+enough to wake up and grab a laptop, short enough that a truly missed page reaches
+the secondary fast). Auto-escalate; never rely on the primary to manually hand a
+page they're not responding to.
+
+## Common failure modes
+
+- **The too-small rotation.** *Symptom:* every member is on-call constantly and
+  morale is sinking. *Cause:* 2–4 people carrying a 24/7 rotation. *Fix:* grow the
+  responder pool (cross-train adjacent engineers), narrow the rotation's scope, or
+  partner with another team — frequency is the dominant burnout driver.
+- **The silent handoff.** *Symptom:* the incoming on-call gets paged about
+  something the outgoing person already knew about and was watching, and starts
+  from zero. *Cause:* the pager moved but the context didn't. *Fix:* a mandatory
+  written handoff note covering open issues, silences, and recent changes, plus a
+  brief live overlap for anything active.
+- **The acknowledged-but-abandoned page.** *Symptom:* an alert was acked, then
+  nothing happened for 20 minutes. *Cause:* ack stopped the escalation, but the
+  responder got distracted or stuck and no backstop fired. *Fix:* treat ack as
+  "I'm on it", separate from resolution; auto-escalate again if there's no
+  progress signal within a window.
+- **The unstaffable follow-the-sun.** *Symptom:* a region's "rotation" is one
+  person who is therefore on-call permanently. *Cause:* going multi-region before
+  having multi-person regions. *Fix:* keep overnight paging in a single
+  well-staffed timezone until each region can field a real rotation.
+- **The mega-rotation.** *Symptom:* the on-call is paged for services they've
+  never touched and can't fix. *Cause:* one rotation spanning too many unrelated
+  systems. *Fix:* split rotations along ownership boundaries so the responder can
+  actually act on what pages them.
+
+## Signals & metrics
+
+- **Pages per shift** — the headline load number. *Healthy:* a responder can sleep
+  most nights of their shift; a shift that is paged repeatedly overnight is a red
+  flag regardless of how the pages resolve.
+- **After-hours page %** — the share of pages landing outside working hours. High
+  after-hours load is the most direct burnout predictor and the strongest case for
+  follow-the-sun or better paging hygiene.
+- **Time-to-acknowledge** — how long from page to a human acking. Rising ack times
+  hint at alert fatigue (people ignoring the pager) or a too-thin rotation.
+- **Escalation rate** — share of pages that escalated to the secondary or beyond.
+  *Healthy:* low and mostly explained (genuine unavailability). A creeping rate
+  means primaries are missing pages — investigate fatigue or coverage gaps.
+- **Rotation frequency** — how often each person is on-call (e.g. one week in
+  seven). Track it as a fairness and sustainability metric; if it's trending
+  toward one-in-three, the rotation is too small.
+- **Handoff completeness** — softer, but worth a periodic check: did the incoming
+  on-call have what they needed? Surfaced via "I got paged blind" feedback.
+
+Avoid gaming: don't reduce *pages per shift* by silencing alerts that should
+fire — that trades a quiet pager for missed incidents. Reduce it by fixing the
+underlying instability and tightening what's allowed to page.
+
+## Related practices
+
+- **Alerting & paging hygiene** — the rotation only works if what reaches it is
+  worth waking for; paging discipline sets the load this rotation carries.
+- **Sustainable on-call & toil load** — rotation shape (length, size, after-hours
+  load) is the primary input to whether on-call is sustainable.
+- **Incident command system** — once a page becomes a real incident, the rotation
+  hands off into a command structure for the live response.
+- **Incident management** ([cluster](/incident-management/)) — the organisation's
+  incident process that the responder's actions feed into for serious events.
+- **Monitoring & observability** ([cluster](/monitoring-observability/)) — the
+  signals that decide what pages this rotation in the first place.

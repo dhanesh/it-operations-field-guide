@@ -1,0 +1,66 @@
+---
+title: Service Ops ↔ SRE Bridge
+description: The reconciliation cluster — how traditional IT service management and site reliability engineering are two cultures solving the same problem, where each is strongest, and how to blend them without cargo-culting either.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This is the intellectual centre of the guide. Up to now the two lanes have run in
+parallel: clusters 1–8 taught the established service-management practices —
+incidents, problems, changes, service levels, configuration — and clusters 9–14
+taught the reliability-engineering toolkit — SLOs, observability, on-call,
+postmortems, toil reduction. This cluster is where they meet.
+
+The core claim is simple and worth stating plainly: **these are two cultures
+trying to solve the same problem — running services that stay reliable — and they
+default to opposite tools.** One leans on process, documentation, boards, and
+audit trails; the other leans on automation, measurement, fast feedback, and
+engineering investment. Neither is wholly right, and neither is a rebrand of the
+other. The teams that operate best take the honest strengths of both and let the
+context decide the blend.
+
+## Two answers to one question
+
+Both worlds are answering "how do we keep this service reliable and improve it
+over time?" Their instincts diverge:
+
+- **The service-management instinct** is to make the system *legible and
+  governed*: write down who is responsible, route risky actions through a review,
+  keep a record of what changed and why, and agree the targets contractually. Its
+  strength is control, auditability, and predictability — exactly what you want
+  when the blast radius is large, the change rate is low, or a regulator is
+  watching.
+- **The reliability-engineering instinct** is to make the system *measured and
+  self-correcting*: instrument everything, set numeric reliability targets,
+  automate the repetitive work away, and learn fast from failure without blame.
+  Its strength is velocity, scale, and resilience — exactly what you want when you
+  deploy many times a day and humans can't be in the loop for every action.
+
+The mistake both sides make is assuming their default is the universal answer. A
+high-velocity product team drowning in change tickets is over-governed. A
+regulated payments platform that tore down its approval controls before it had
+the automated guardrails to replace them is under-governed. Same question,
+different right answer.
+
+## Why the bridge matters
+
+- **The two vocabularies hide their overlap.** "Major incident" and "incident
+  command", "root cause analysis" and "blameless postmortem", "SLA" and "SLO" —
+  these are often the *same activity* dressed in different words, and treating
+  them as rivals wastes effort. Mapping them is the first step.
+- **Adoption goes wrong when it's cargo-culted.** Teams copy the visible rituals
+  of one world — a blameless postmortem template, a change advisory board — without
+  the underlying investment that makes them work, and get the ceremony with none
+  of the payoff.
+- **The blend is a dial, not a switch.** You don't pick a side; you tune how much
+  process versus how much automation each part of your estate needs, and you
+  re-tune as your automation and observability mature.
+
+## Topics in this cluster
+
+- [Mapping the two vocabularies](/service-ops-sre-bridge/mapping-the-vocabularies/) — a Rosetta stone for the terms each world uses, and where the overlap is real versus where the concepts genuinely differ.
+- [Incidents in both worlds](/service-ops-sre-bridge/incidents-both-worlds/) — how formal root-cause investigation and blameless postmortems pursue the same goal, and how to run one process that satisfies both.
+- [Change enablement vs release engineering](/service-ops-sre-bridge/change-vs-release/) — when an approval board adds value and when it becomes a bottleneck, and how progressive delivery and budget-gated releases relate to standard changes.
+- [SLAs vs SLOs](/service-ops-sre-bridge/slas-vs-slos/) — how the contractual layer and the engineering layer stack, why they must not be the same number, and how an error budget sits between them.
+- [A unified operating picture](/service-ops-sre-bridge/unified-operating-picture/) — how to run one operating model that draws on both worlds, and a decision framework for how heavily to lean process versus engineering.

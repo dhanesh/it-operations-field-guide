@@ -1,0 +1,159 @@
+---
+title: Incident lifecycle
+description: Decide how to move an incident from detection to closure deliberately — and find where your response is actually leaking time so you can fix the slow stage, not the loud one.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+The incident lifecycle is the defined path every incident travels: from the
+moment a service is detected to be unhealthy, through logging, classification,
+diagnosis, and restoration, to a verified close. Its purpose is to make response
+*repeatable* — so the quality of an outage's handling does not depend on which
+engineer happened to pick it up. The lifecycle also gives you named stages to
+measure, which is the only way to discover that, say, you are losing forty
+minutes to detection on every incident while obsessing over a five-minute fix.
+
+The governing principle is **restore service first, diagnose only as much as
+restoration requires, and leave root-cause analysis for afterwards.** The
+lifecycle is a recovery process, not an investigation.
+
+## When to use it
+
+Run the formal lifecycle when:
+
+- **A service consumers depend on is degraded or down** — partially or fully,
+  for one user or thousands. The unplanned-interruption test is what makes it an
+  incident rather than a request.
+- **The work needs a record** — for handoff across shifts, for later trend
+  analysis, or because the outage will be asked about.
+- **More than one person may touch the response** — the lifecycle's logging and
+  state are how a second responder picks up where the first left off.
+- **You need to measure response performance** — you cannot improve detection or
+  restoration time without staged timestamps.
+
+## When NOT to use it
+
+- **A standard, pre-approved request is not an incident.** "Please reset my
+  password" or "provision a new laptop" is request fulfilment — there is nothing
+  broken. Routing requests through the incident process inflates your incident
+  counts and trains responders to treat the queue as noise.
+- **A planned change behaving as designed is not an incident**, even if it
+  causes a brief outage you announced in advance. If the maintenance window was
+  communicated and the impact is expected, it is change work, not an incident —
+  unless it goes wrong.
+- **Don't over-ceremony a trivial, self-resolving blip.** A single transient
+  timeout that auto-recovered before anyone acted does not always need a full
+  logged lifecycle; auto-close low-severity, self-healed events rather than
+  making someone hand-walk each one through every stage.
+- **Don't run the lightweight lifecycle for a genuine major incident.** Once
+  impact crosses your major-incident threshold, the standard flow is
+  insufficient — escalate to the heavier [major incident](/incident-management/major-incidents/)
+  process with a dedicated commander.
+
+## How it works
+
+The stages, in order:
+
+1. **Detect.** The incident becomes known — via monitoring/alerting, a consumer
+   report, or a responder noticing. Time-to-detect is dead time you usually
+   can't see without instrumentation.
+2. **Log & record.** Open a ticket/record with a timestamp, the reporting
+   source, and initial symptoms. This is the system of record everything else
+   hangs off.
+3. **Categorise & prioritise.** Classify the affected service and assign a
+   priority from impact × urgency (see [prioritization](/incident-management/prioritization/)).
+   Priority sets the response intensity and the clock you're working against.
+4. **Diagnose.** Form and test hypotheses about what is wrong — only to the depth
+   needed to restore. Capture a timeline of what you observe and try.
+5. **Escalate if needed.** If the current responder can't restore within the
+   priority's expectations, pull in help — functionally (more expertise) or
+   hierarchically (more authority). See [escalation](/incident-management/escalation/).
+6. **Restore / resolve.** Recover service for consumers — via fix, failover,
+   rollback, restart, or workaround. Restoration is the goal; a workaround that
+   restores service counts.
+7. **Verify & confirm with consumers.** Don't declare victory from a green
+   dashboard alone — confirm the consumer-visible symptom is actually gone.
+8. **Close.** Record resolution details, final categorisation, and timestamps.
+   Flag whether it warrants a postmortem or a problem record.
+
+Two clocks run across these stages: **time-to-detect** (incident start → step 1)
+and **time-to-restore** (step 1 → step 6). Most improvement work targets one
+specific stage, which is why staged timestamps matter.
+
+## Decision guidance
+
+The recurring judgement calls and the default stance on each:
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Is this an incident or a request? | Incident only if something is unexpectedly broken | Pre-approved, nothing broken → request fulfilment |
+| Diagnose deeper or restore now? | Restore now; diagnose only enough to restore | A restore action is risky/irreversible and you must understand impact first |
+| Use a workaround or wait for the real fix? | Take the workaround that restores service | The workaround risks data integrity or a worse failure |
+| Close now or hold open? | Close once consumer-verified and stable | Symptom is intermittent — hold and watch before closing |
+| Spawn a problem record? | Yes, if cause is unknown or recurrence is likely | One-off with a fully understood, non-recurring cause |
+
+Default stance: **bias hard toward restoration over understanding during the
+live incident.** The instinct to "find out why first" is the single biggest
+source of avoidable downtime. The exception that justifies pausing is an
+irreversible restore action (data deletion, a destructive failover) where getting
+it wrong is worse than the outage — there, confirm before you act.
+
+## Common failure modes
+
+- **Root-cause rabbit hole.** *Symptom:* the service is down and a smart engineer
+  is deep in logs hunting the "why" instead of failing over. *Cause:* treating
+  the incident as an investigation. *Fix:* explicitly separate restore from
+  diagnose; ask "what is the fastest safe way to make the symptom go away right
+  now?" first, every time.
+- **Detection blindness.** *Symptom:* consumers report outages before your tools
+  do. *Cause:* missing or mis-tuned monitoring on the consumer-facing symptom.
+  *Fix:* alert on the outcome (can users complete the transaction?), not just on
+  host health; measure time-to-detect and drive it down.
+- **The silent record.** *Symptom:* an incident is "handled" but there's no
+  usable timeline, so the next shift and the postmortem are blind. *Cause:*
+  logging treated as paperwork done last. *Fix:* capture timestamps and actions
+  as you go; the record is part of the response, not an afterthought.
+- **Premature close.** *Symptom:* the ticket is closed, then re-opens an hour
+  later — same outage. *Cause:* closing on a green dashboard without consumer
+  verification. *Fix:* confirm the actual consumer symptom is gone, and for
+  intermittent faults, hold open through a watch period.
+- **Workaround amnesia.** *Symptom:* service restored via a workaround, incident
+  closed, no problem record — the same outage recurs next week. *Cause:* no
+  handoff from restoration to problem management. *Fix:* any incident closed with
+  a workaround (not a true fix) opens a known-error/problem record.
+
+## Signals & metrics
+
+- **Time-to-detect (TTD)** — incident start to detection. *Good:* a small,
+  shrinking fraction of total downtime; *bad:* consumers routinely beating your
+  monitoring to it.
+- **MTTA (mean time to acknowledge)** — alert fired to a human owning it.
+  *Good:* single-digit minutes for high priority; *bad:* alerts sitting
+  unacknowledged (a paging/ownership problem, covered in escalation).
+- **MTTR (mean time to restore)** — detection to verified restoration. Track it
+  *per priority band*; a blended average hides that your P1s are slow. *Good:*
+  trending down and within target for each band.
+- **Reopen rate** — proportion of incidents that re-open after close. *Good:*
+  low single digits; *bad:* a rising rate signals premature closes.
+- **% closed with a workaround vs true fix** — high and persistent means
+  recurring problems aren't being driven to root cause downstream.
+
+Avoid gaming: don't optimise MTTR by closing incidents the moment a dashboard
+greens — that just moves the cost into a rising reopen rate. Measure restoration
+from the consumer's symptom, not your monitoring's recovery.
+
+## Related practices
+
+- **Impact, urgency & priority** — the categorise/prioritise stage; priority sets
+  the intensity of everything downstream.
+- **Escalation & swarming** — the "escalate if needed" stage when the first
+  responder can't restore in time.
+- **Major incident handling** — the heavier lifecycle variant once impact crosses
+  the major threshold.
+- **Problem management** (later cluster) — the downstream home of root-cause
+  analysis; the lifecycle hands off to it rather than doing it inline.
+- **Postmortems** (later cluster) — where significant incidents are learned from
+  after closure.

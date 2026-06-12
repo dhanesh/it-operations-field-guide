@@ -1,0 +1,174 @@
+---
+title: Incident command system
+description: Decide how to structure a live incident response — naming a single commander, splitting roles, and running a clear comms channel — so a serious incident becomes coordinated instead of a chaotic group chat.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+An incident command system is the role structure you put on top of a live
+incident so that, in the middle of pressure and uncertainty, it's always clear who
+is deciding, who is fixing, and who is talking to the outside world. It separates
+the *coordination* of a response from the *technical work* of the response, on the
+principle that one person cannot both debug a database and keep stakeholders
+informed and decide whether to fail over — and trying to do all three is how a
+serious incident spirals. It's borrowed from emergency services for exactly the
+reason it's needed here: chaos under pressure is solved by predefined roles, not by
+talent.
+
+## When to use it
+
+Spin up incident command when:
+
+- **The incident exceeds one person.** As soon as more than one responder is
+  involved, someone needs to coordinate them, or two people debug the same thing
+  while a third thing burns.
+- **It's a high-severity / major incident.** Significant customer impact, data at
+  risk, multiple systems affected — the situations where uncoordinated response is
+  most costly.
+- **Stakeholders need updates while you work.** When leadership, support, or
+  customers are asking "what's happening?", you need someone owning that so it
+  doesn't pull responders off the fix.
+- **The response is dragging.** A long-running incident with no clear owner is a
+  signal to formalise command even if it started small.
+- **Multiple teams are converging.** Cross-team incidents especially need a single
+  point of decision to prevent conflicting actions.
+
+## When NOT to use it
+
+- **Don't stand up full command for a routine single-responder page.** If one
+  on-call engineer can diagnose and fix it in a few minutes, declaring an incident
+  commander and roles is ceremony that slows them down. The structure earns its
+  cost only when coordination cost is real.
+- **Don't let the framework become the work.** If responders spend more energy
+  filling roles and updating a process than actually fixing the problem, you've
+  over-applied it. Scale the structure to the incident, not the reverse.
+- **Don't make the most senior engineer commander by default.** Command is a
+  coordination role, not a seniority prize — and your best debugger is usually most
+  valuable *doing the debugging*, not running comms. Conflating the two wastes your
+  strongest responder.
+- **Don't invent roles you can't staff.** A three-person team can't field a
+  commander, comms lead, ops lead, scribe, and liaison as five different people.
+  Collapse roles sensibly rather than leaving them nominally assigned and actually
+  empty.
+
+## How it works
+
+The core idea is one decision-maker plus a small set of explicit roles, sized to
+the incident:
+
+1. **Declare the incident.** Someone calls it — states severity, opens a dedicated
+   channel/bridge, and announces "I'm incident commander" (or hands that off).
+   Declaring early and standing down quickly is better than hesitating.
+2. **The Incident Commander (IC) coordinates, does not fix.** The IC owns the
+   response: tracks what's known, decides next actions, delegates, and keeps the
+   response moving. The IC's job is the *whole picture*, which is why they
+   deliberately keep their hands off the keyboard.
+3. **The Operations / tech lead does the fixing.** One or more responders execute
+   the actual diagnosis and mitigation, reporting findings and proposed actions up
+   to the IC, who approves high-stakes moves (failover, rollback, data changes).
+4. **The Communications lead owns the outside world.** Drafts and sends stakeholder
+   updates on a regular cadence, fields "what's the status?" so it never interrupts
+   the people fixing. For customer-facing incidents this includes the status page.
+5. **The Scribe keeps the timeline.** Records key events, decisions, and timestamps
+   in the channel as they happen — invaluable both for live coordination and for
+   the postmortem afterward.
+6. **Run on a single channel with a regular cadence.** All response coordination
+   happens in one place. The IC drives periodic check-ins ("what do we know, what
+   are we trying, what's next?") so everyone stays synced.
+7. **Hand off cleanly for long incidents.** If it runs long, the IC role is handed
+   off explicitly — new IC restates current state — so fatigue doesn't degrade
+   command.
+8. **Declare resolution and hand to follow-up.** The IC calls the incident
+   resolved, ensures the timeline is captured, and triggers the postmortem process.
+
+For small incidents these roles collapse onto one or two people; for major ones
+they split out to dedicated humans. The roles are constant; the headcount scales.
+
+## Decision guidance
+
+The central decision is **how much structure to apply**, which scales with
+severity and the number of people involved.
+
+| Incident shape | Structure | Roles |
+| --- | --- | --- |
+| Single responder, minutes to fix | None — just fix it | Responder is everything |
+| Two or three responders, contained | Lightweight | One person acts as IC *and* comms; others fix |
+| Major / high-severity, multi-person | Full command | Separate IC, Ops lead, Comms lead, Scribe |
+| Cross-team / prolonged | Full command + handoffs | Above, plus explicit IC rotation and team liaisons |
+
+Default stance: **declare an incident commander the moment a response involves more
+than one person or crosses a severity threshold, and keep the IC's hands off the
+keyboard.** The single most common and most damaging mistake is the IC trying to
+also be the fixer — the picture goes dark the instant they tunnel into a debugging
+session. The structure stays light for contained incidents (one person wears two
+hats) and splits into dedicated roles as severity and headcount grow. The trigger
+to add a dedicated Comms lead is "stakeholder questions are pulling responders off
+the fix"; the trigger to add a Scribe is "we'll struggle to reconstruct this
+afterward".
+
+On **who should be IC**: pick for coordination and communication, not raw technical
+depth. Train multiple people to hold the role so it isn't a single point of failure,
+and rotate it on long incidents.
+
+## Common failure modes
+
+- **The player-coach commander.** *Symptom:* the IC disappears into a terminal and
+  coordination evaporates; nobody's tracking the whole picture. *Cause:* the IC is
+  also trying to fix. *Fix:* enforce hands-off command — if the IC must dig in, they
+  hand the IC role to someone else first.
+- **No declared owner.** *Symptom:* a serious incident runs as a sprawling group
+  chat with everyone and no one in charge; duplicate work, conflicting actions.
+  *Cause:* nobody explicitly took command. *Fix:* lower the bar to declaring an
+  incident and naming an IC; "who's IC?" should be answerable within minutes.
+- **Comms starvation.** *Symptom:* stakeholders escalate and barge into the
+  response channel demanding updates, derailing the fix. *Cause:* no one owns
+  outward communication. *Fix:* assign a Comms lead early; commit to a fixed update
+  cadence even when the update is "still investigating".
+- **Conflicting actions.** *Symptom:* two responders take contradictory steps (one
+  restarts a service the other is mid-failover on). *Cause:* high-stakes actions
+  taken without coordination. *Fix:* route risky actions through the IC for
+  go/no-go; announce actions in-channel before taking them.
+- **Lost timeline.** *Symptom:* the postmortem can't reconstruct what happened
+  when. *Cause:* no scribe; decisions made in side-channels and DMs. *Fix:* assign a
+  scribe, keep coordination in one channel, timestamp key decisions live.
+- **Command fatigue.** *Symptom:* a 6-hour incident degrades into sloppy decisions.
+  *Cause:* the same exhausted IC never handed off. *Fix:* explicit IC rotation with a
+  state restatement at handoff.
+
+## Signals & metrics
+
+- **Time-to-declare** — how long from "this is a real incident" to a declared
+  incident with a named IC. *Healthy:* short; a long gap means responders flail
+  before structure arrives.
+- **Time-to-mitigate vs time-to-resolve** — how fast customer impact was *stopped*
+  (mitigated) vs fully fixed. Command quality shows up most in faster mitigation.
+- **Role-coverage on major incidents** — were IC / comms / scribe actually filled
+  on incidents that warranted them? A pattern of unfilled roles predicts chaotic
+  responses.
+- **Update cadence adherence** — for customer-facing incidents, did stakeholder
+  updates go out on the committed schedule? Gaps mean comms broke down.
+- **Timeline completeness** — can the postmortem reconstruct the sequence of
+  decisions? A measure of scribe discipline and single-channel coordination.
+- **IC bench depth** — how many people are trained and willing to be IC. A bus
+  factor of one or two on command is a latent failure.
+
+Avoid gaming: don't optimise *time-to-declare* by declaring full command on trivial
+pages — that's ceremony inflation that desensitises the team. The right balance is
+fast declaration *with structure scaled to severity*.
+
+## Related practices
+
+- **On-call rotations & handoffs** — the rotation produces the first responder who
+  may then declare an incident and become (or appoint) the IC.
+- **Alerting & paging hygiene** — a trustworthy pager is what surfaces the incident
+  in the first place; noise delays declaration.
+- **Runbooks & playbooks** — the IC and ops lead lean on runbooks for known
+  mitigations so the response isn't improvised from scratch.
+- **Incident management** ([cluster](/incident-management/)) — the org-level
+  incident process (prioritisation, major-incident procedure, stakeholder comms)
+  that this live-response structure plugs into.
+- **Postmortems** ([cluster](/postmortems/)) — the timeline and decisions captured
+  during command feed directly into the blameless review afterward.

@@ -1,0 +1,84 @@
+---
+title: Service Level Management
+description: The contractual and reporting layer of operations — how to promise service quality you can keep, prove you kept it, and run the relationship when you don't.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is about the *promises* you make about a service and the machinery
+that keeps those promises honest. It sits one layer above the engineering math
+of reliability: where an SLO is a number your team chooses for itself, a service
+level agreement is a number you commit to *someone else* — a customer, a
+business unit, an auditor — usually with money or credibility attached. Most
+teams either over-promise (and live in permanent breach) or under-instrument
+(and can't prove what they delivered). Service level management replaces both
+with a deliberate cycle: agree a target, measure it the way the customer
+experiences it, report it without spin, review it, and have a pre-agreed answer
+for when you miss.
+
+## The three agreements, kept straight
+
+The whole discipline turns on knowing *who* each promise is between. Confusing
+them is how teams end up committing externally to a target nobody internal ever
+signed up to deliver.
+
+- **SLA — Service Level Agreement.** The *external, customer-facing* promise:
+  between the service provider and the customer who pays for or consumes the
+  service. It carries consequences — credits, penalties, escalation rights.
+  This is the only one the customer ever sees.
+- **OLA — Operational Level Agreement.** An *internal* promise between teams
+  inside the same organisation that together deliver the service — the database
+  team's response commitment to the application team, say. OLAs exist to make
+  the external SLA *deliverable*: each internal handoff has to be fast enough
+  that the sum still meets the customer promise.
+- **UC — Underpinning Contract.** A promise from an *external supplier* to you —
+  your cloud provider's uptime commitment, a payment gateway's response SLA.
+  You don't control it; you can only design around it. Your SLA can never be
+  tighter than what your underpinning contracts can support.
+
+The arithmetic that ties them together: your external **SLA** must sit *inside*
+the envelope formed by your **OLAs** and **UCs**. If a customer-facing journey
+depends on three internal teams and one supplier, the customer promise has to be
+achievable given every one of those underlying commitments combined — including
+their failure correlations. Promise tighter than your weakest underpinning and
+you've signed up to breach.
+
+## How this differs from SLOs and error budgets
+
+The [SLOs & error budgets](/slo-error-budgets/) cluster is the *engineering*
+layer; this cluster is the *business* layer. They are related but distinct, and
+collapsing them is a classic mistake:
+
+- An **SLO** is internal, chosen by the team, tuned to drive deploy decisions,
+  and meant to be occasionally at risk so the error budget actually bites.
+- An **SLA** is external, negotiated with a customer, deliberately *looser* than
+  the internal SLO so you have warning headroom, and meant to almost never be
+  breached because a breach costs money.
+
+The healthy pattern: **SLA looser than SLO, SLO with budget to spare against the
+SLA.** You breach the internal target — and react — well before the contractual
+one. If your SLA and SLO are the same number, you've removed your own early
+warning system. The [SLAs vs SLOs](/service-ops-sre-bridge/) bridge topic draws
+this line in full.
+
+## Why this matters operationally
+
+- **It turns "good service" into something testable.** A signed target with a
+  defined measurement is falsifiable; "we'll do our best" is not.
+- **It surfaces unkeepable promises before they're signed.** Decomposing an SLA
+  into OLAs and UCs exposes whether the promise is even arithmetically possible.
+- **It separates measured reality from customer perception.** The two diverge
+  constantly — your dashboard says 99.95%, the customer remembers the one outage
+  during their busiest hour. Managing both is the job.
+- **It gives breaches a pre-agreed script.** When you do miss, the consequence,
+  the communication, and the remediation are already decided — not improvised
+  under pressure with a lawyer on the call.
+
+## Topics in this cluster
+
+- [SLAs, OLAs & underpinning contracts](/service-level-management/slas-olas-ucs/) — the three agreement types, who each is between, and how they nest so an external promise stays deliverable.
+- [Defining service targets](/service-level-management/service-targets/) — how to set a target that's both meaningful to the customer and achievable by the team, with real headroom.
+- [Measurement & reporting](/service-level-management/measurement-and-reporting/) — measuring the thing the customer actually experiences, and reporting it without watermelon spin.
+- [Service reviews & improvement](/service-level-management/service-reviews/) — the recurring cadence where attainment is reviewed, trends are caught, and targets are renegotiated.
+- [Breach handling & penalties](/service-level-management/breach-management/) — what happens when you miss: detection, communication, credits, and the remediation that stops a repeat.

@@ -1,0 +1,151 @@
+---
+title: Capacity planning
+description: Decide how much capacity to stand behind a service and how much headroom to hold above forecast peak — sizing the margin by criticality so you absorb spikes without paying for an idle fleet.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Capacity planning converts a demand forecast into a concrete provisioning
+decision: how many machines, how much database, how big a connection pool, what
+autoscaling bounds. The defining move is choosing a **headroom margin** — the
+deliberate gap between the capacity you provision and the peak you expect — that
+is large enough to absorb the spikes and failures the forecast can't fully
+predict, but no larger, because every unit of headroom is paid for whether it's
+used or not. It is the practice that sits between "we think peak will be X" and
+"so we will run Y", and the quality of the answer is judged on whether the
+service stays out of saturation without the bill ballooning.
+
+## When to use it
+
+Plan capacity explicitly when:
+
+- **You have a forecast and a provisioning decision to make** — planning is the
+  step that turns one into the other.
+- **A tier can't scale instantly** — databases, stateful services, reserved
+  capacity, and anything with a long procurement lead time must be planned ahead,
+  not reacted to.
+- **Saturation has caused incidents** — recurring "we ran out of headroom" pages
+  are the signal the margin is too thin or unmanaged.
+- **Cost is climbing faster than traffic** — the opposite signal: the margin is
+  too fat or never right-sized.
+- **You're setting autoscaling bounds** — min/max instance counts and scale
+  triggers are capacity-planning decisions even when scaling is automatic.
+
+## When NOT to use it
+
+- **Don't plan static capacity for a fully elastic, bursty workload.** If the
+  tier autoscales reliably within the spike's rise time, let it — pinning a fixed
+  fleet wastes the elasticity you're paying a premium for. Plan the *bounds* and
+  the *floor*, not a fixed size.
+- **Don't plan to a tail you can't afford and don't need.** Sizing a best-effort
+  internal service to survive a once-a-decade spike burns money to protect
+  something nobody would page for. Match the margin to the consequence.
+- **Don't plan around a forecast you don't trust.** If the demand number is a
+  guess with a huge error bar, fix the forecast first — a precise plan on a bad
+  forecast is precisely wrong.
+- **Don't treat the plan as one-and-done.** Capacity planned once and never
+  revisited drifts out of date as traffic grows; a stale plan is as dangerous as
+  no plan.
+
+## How it works
+
+1. **Start from the forecast peak.** Take the pessimistic peak demand for the
+   horizon, not the expected value — headroom is layered on top of an already
+   conservative number.
+2. **Find the per-unit capacity.** Establish how much of the demand metric one
+   unit (a node, a pod, a shard) can serve *at a safe utilisation*, not at 100%.
+   Measure this under load, don't assume the spec sheet.
+3. **Size the headroom margin.** Choose the target utilisation ceiling — the
+   highest you'll let the system run at forecast peak — leaving room for spikes,
+   a node failure, and forecast error. This is the central decision.
+4. **Compute the fleet.** Capacity needed = forecast peak ÷ (per-unit capacity ×
+   target utilisation). Round up to whole units and to survive the loss of one.
+5. **Set autoscaling bounds, if elastic.** The min handles the baseline and the
+   scale-up lag; the max is a cost-and-blast-radius guardrail.
+6. **Re-plan on a cadence.** Recompute as the forecast, per-unit capacity, and
+   actual utilisation move. Capacity planning is a loop, not a one-off.
+
+## Decision guidance
+
+The core decisions are *how much headroom* and *vertical versus horizontal*
+scaling.
+
+How much headroom, by criticality:
+
+| Service criticality | Target peak utilisation | Headroom rationale |
+| --- | --- | --- |
+| Critical / revenue-path | ~50–60% | Survive a node loss + a spike + forecast error simultaneously |
+| Standard production | ~65–75% | Absorb normal spikes and one failure |
+| Best-effort / internal | ~80–85% | Run lean; brief saturation is tolerable |
+| Batch / deferrable | up to ~90%+ | Lateness is cheap; maximise utilisation |
+
+Vertical vs horizontal scaling:
+
+| Choose | When |
+| --- | --- |
+| Vertical (bigger units) | Workload doesn't shard cleanly; single-node limits not yet hit; simplest first step |
+| Horizontal (more units) | Need fault tolerance, want spike elasticity, or have outgrown the biggest single unit |
+
+Default stance: **size headroom by what it costs to be saturated, and prefer
+horizontal scaling for anything reliability-critical.** A revenue-path service
+runs at roughly half its measured ceiling at forecast peak, because the headroom
+has to cover a traffic spike *and* the loss of a node *and* a forecast miss at
+the same time — those failures correlate, they don't politely queue. Vertical
+scaling is the right *first* move (it's simpler and often cheaper per unit), but
+it caps out and gives no fault tolerance, so reliability-critical tiers go
+horizontal even at a small efficiency cost. The stance flips toward thin
+headroom and high utilisation only when saturation is genuinely cheap — batch
+and deferrable work.
+
+## Common failure modes
+
+- **No headroom for spikes.** *Symptom:* the service is "fine" at 90%
+  utilisation until a routine spike tips it into saturation and an incident.
+  *Cause:* sized to forecast peak with no margin. *Fix:* set a target utilisation
+  ceiling below 100% sized to criticality, and provision to it.
+- **Planning to the average.** *Symptom:* saturates at peak hour every day.
+  *Cause:* the plan used mean load, not peak. *Fix:* plan from the forecast peak,
+  layered with headroom.
+- **Ignoring the failure case.** *Symptom:* one node dies and the rest cascade
+  under the redistributed load. *Cause:* headroom didn't account for losing a
+  unit. *Fix:* size so the surviving fleet stays under the utilisation ceiling
+  with N-1 capacity.
+- **Set-and-forget.** *Symptom:* slow saturation creep over months. *Cause:* the
+  plan was never re-run against growing traffic. *Fix:* re-plan on a cadence tied
+  to the growth rate.
+- **Fat unmanaged margin.** *Symptom:* utilisation sits at 20% and the bill is
+  enormous. *Cause:* a one-time worst-case multiplier nobody revisits. *Fix:*
+  right-size the margin to the measured criticality, not a habitual fudge factor.
+
+## Signals & metrics
+
+- **Utilisation / saturation %** — current load against capacity per tier. The
+  primary signal; sustained values near the ceiling mean headroom is gone. *Good:*
+  comfortably below the criticality-set ceiling; *bad:* repeatedly bumping it.
+- **Headroom margin** — the gap between current peak utilisation and 100%,
+  expressed as spare capacity. This is the number you're deliberately buying;
+  track it as a managed quantity, not an accident.
+- **N-1 survivability** — whether the fleet stays under its utilisation ceiling
+  after losing its largest single unit. A binary health check on the headroom.
+- **Time-to-provision** — how long it takes to add a unit of the slow tier,
+  which sets how far ahead the plan must look.
+- **Forecast-to-provisioned ratio** — provisioned capacity divided by forecast
+  peak; the realised headroom multiplier, watched for drift in either direction.
+
+Avoid gaming: don't quietly raise the target utilisation ceiling to make a
+crowded fleet look healthy on a dashboard — that's spending real headroom to
+improve a number. Change the ceiling only when the criticality genuinely changes.
+
+## Related practices
+
+- **Demand forecasting** — supplies the peak demand number planning sizes
+  against; the two are inseparable.
+- **Load & stress testing** — measures the true per-unit capacity and validates
+  that the planned fleet holds, rather than trusting spec-sheet numbers.
+- **Cost & efficiency** — headroom is the dominant cost lever, so planning and
+  cost optimisation are the same trade-off viewed from two sides.
+- **SLOs & error budgets** (SLO cluster) — saturation is the path to SLO breach;
+  the error budget is one input to how much headroom a service warrants.

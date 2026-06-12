@@ -1,0 +1,64 @@
+---
+title: Change Enablement
+description: How to let teams change production safely and often — classifying change by risk, pre-authorising the routine, reserving heavyweight review for what actually warrants it, and scheduling so changes don't collide.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Change enablement is the discipline of moving changes into production with the
+least friction that still controls risk. A change is any addition, modification,
+or removal of something that could affect a service — a deploy, a config edit, a
+firewall rule, a database migration, a vendor cut-over. The job is not to stop
+change or to slow it down for its own sake; it is to make the *safe* path the
+*easy* path, so that low-risk changes flow and only the genuinely dangerous ones
+attract scrutiny.
+
+The organising idea of this cluster is **proportionate control**. Most outages
+are self-inflicted — they trace back to a change someone made — yet most changes
+are harmless and routine. Treating every change as equally dangerous produces a
+review queue that becomes a rubber stamp, a bottleneck, or both, and pushes
+engineers toward working around the process rather than through it. The modern
+answer is to sort changes by risk and let the routine majority through with
+pre-authorisation or automated gates, spending human review only where the blast
+radius justifies it. That tension — heavyweight approval boards versus
+progressive delivery and pre-approved standard changes — runs through every page
+here and sets up the [Service Ops to SRE bridge](/service-ops-sre-bridge/).
+
+## What this cluster covers
+
+- **Standard, normal & emergency** — the three change types, what separates them,
+  and why getting a change into the right type is the highest-leverage decision
+  you make.
+- **Risk & impact assessment** — how to score a change's risk consistently so the
+  type and the approval path follow from evidence, not from who is loudest.
+- **Approvals & change authorities** — who says yes, and the spectrum from
+  lightweight peer review to a full advisory board — when each is warranted.
+- **Scheduling & change calendar** — visibility into what is changing when,
+  collision avoidance, and freeze windows that protect peak periods.
+- **Change models & automation** — turning repeatable changes into pre-defined
+  models and pipelines so the safe path is encoded, not remembered.
+
+## How to read this cluster
+
+Every topic page follows the same fixed shape — **What it is → When to use it →
+When NOT to use it → How it works → Decision guidance → Common failure modes →
+Signals & metrics → Related practices** — so you can skim predictably. The
+decision sections are the point: classifying a change, deciding whether it can be
+pre-authorised, choosing peer review versus a board, and handling an emergency
+under pressure are all judgement calls, and the pages are written to support
+exactly those.
+
+Read [Standard, normal & emergency](/change-enablement/change-types/) first — it
+is the spine the rest hangs off, because the type drives the assessment, the
+approval path, the scheduling, and whether a model applies. Then
+[Risk & impact assessment](/change-enablement/risk-assessment/), since a defensible
+risk score is what lets you push routine work into the pre-approved lane.
+
+## Topics in this cluster
+
+- [Standard, normal & emergency](/change-enablement/change-types/) — the three change types and how to route a change into the right one.
+- [Risk & impact assessment](/change-enablement/risk-assessment/) — scoring risk so the approval path follows from evidence.
+- [Approvals & change authorities](/change-enablement/approval-and-authorities/) — peer review versus advisory boards, and when each fits.
+- [Scheduling & change calendar](/change-enablement/change-calendar/) — visibility, collision avoidance, and freeze windows.
+- [Change models & automation](/change-enablement/change-models/) — encoding repeatable changes so the safe path is the default.

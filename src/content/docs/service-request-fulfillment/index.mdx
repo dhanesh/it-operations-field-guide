@@ -1,0 +1,62 @@
+---
+title: Service Request Fulfillment
+description: How to handle the predictable, low-risk demand that floods every operations queue — what belongs in a catalog, how requests get fulfilled, where approvals and SLAs apply, and which request types to automate first.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+Service request fulfillment is the discipline of handling the routine, expected
+demand consumers place on IT: access to a system, a new laptop, a software
+licence, a mailbox, a quota increase. None of it is broken; all of it is
+foreseeable; most of it repeats hundreds of times a year. The whole point of
+treating these as a distinct stream — separate from incidents and changes — is
+that predictable demand can be pre-designed, priced into an SLA, and increasingly
+handed to automation, instead of being improvised one ticket at a time.
+
+The organising distinction this cluster keeps returning to is **request vs
+incident vs change**. A *request* is a pre-defined, low-risk, repeatable ask with
+a known fulfillment path — the answer is "yes, here is how." An *incident* is
+something unexpectedly broken — the answer is "restore it." A *change* is a
+modification to the environment whose risk has to be assessed before it proceeds.
+Misfiling demand across these three lanes is the single most common reason a
+service desk drowns: incidents get throttled behind laptop orders, and risky
+modifications slip through dressed as routine requests.
+
+## What this cluster covers
+
+- **The request catalog** — the curated menu of what consumers can ask for, with
+  each offering defined well enough to fulfill consistently; and the discipline
+  that keeps the catalog from sprawling into an unmaintainable list.
+- **Self-service & portals** — letting consumers raise and track their own
+  requests, when a portal genuinely deflects work versus when it just adds a
+  layer in front of the same manual effort.
+- **Fulfillment workflows** — the defined path each request type travels from
+  submission to delivery, including the tasks, hand-offs, and states in between.
+- **Approvals & request SLAs** — where an approval gate earns its delay, how to
+  set approval thresholds that aren't theatre, and how to put a credible time
+  commitment on each request type.
+- **Request automation** — turning the highest-volume, most mechanical request
+  types into zero-touch or low-touch fulfillment, and choosing what to automate
+  before you automate the wrong thing.
+
+## How to read this cluster
+
+Every topic page follows the same fixed shape — **What it is → When to use it →
+When NOT to use it → How it works → Decision guidance → Common failure modes →
+Signals & metrics → Related practices** — so you can skim predictably. The
+decision sections are the substance: what belongs in the catalog, when to
+automate, self-service versus assisted, and where approvals are worth their cost.
+
+Start with [the request catalog](/service-request-fulfillment/request-catalog/) —
+it is the foundation the other four topics build on. Nothing downstream
+(self-service, workflows, SLAs, automation) works well if the catalog itself is
+poorly scoped.
+
+## Topics in this cluster
+
+- [The request catalog](/service-request-fulfillment/request-catalog/) — the curated menu of pre-defined offerings, and how to keep it lean.
+- [Self-service & portals](/service-request-fulfillment/self-service/) — letting consumers serve themselves, where it deflects work and where it doesn't.
+- [Fulfillment workflows](/service-request-fulfillment/fulfillment-workflows/) — the defined delivery path from submission to closure.
+- [Approvals & request SLAs](/service-request-fulfillment/approvals-and-sla/) — approval gates that earn their delay and time commitments you can keep.
+- [Request automation](/service-request-fulfillment/automation/) — turning high-volume requests into low-touch fulfillment, in the right order.

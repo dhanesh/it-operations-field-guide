@@ -1,0 +1,154 @@
+---
+title: The four golden signals
+description: Decide the small set of signals that catch most user-facing failures — latency, traffic, errors, saturation — and apply the RED and USE methods so you instrument services and resources consistently.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+The four golden signals are a deliberately tiny checklist of what to measure on
+any user-facing service: **latency** (how long requests take), **traffic** (how
+much demand there is), **errors** (the rate of failed requests) and
+**saturation** (how full the system is — how close to a resource limit). The
+point is focus: instead of a hundred graphs, these four cover the overwhelming
+majority of customer-visible failures, and a deviation in any one is usually
+your first sign of trouble. Two derived recipes operationalise them — **RED**
+(Rate, Errors, Duration) for request-driven services and **USE** (Utilisation,
+Saturation, Errors) for resources.
+
+## When to use it
+
+Reach for the golden signals when:
+
+- **You are standing up monitoring for a new service** and need a default set of
+  signals that will catch most failures without analysis paralysis.
+- **Your dashboards have sprawled** and you want a principled core to anchor the
+  top of every service dashboard.
+- **You're deciding what to alert on** — symptom-level golden signals (latency,
+  errors) make far better page triggers than cause-level resource metrics.
+- **You need a consistent shape across many services** so on-call can read any
+  team's dashboard without relearning it.
+- **You're triaging an unfamiliar service mid-incident** — checking the four in
+  order is a fast orientation.
+
+## When NOT to use it
+
+- **Don't treat the four as the whole story.** They are the headline, not the
+  diagnosis. Once a golden signal fires you still need traces, logs and
+  cause-level metrics to find the why. Teams that only collect the four can
+  detect but not debug.
+- **Don't apply RED to non-request workloads unchanged.** A batch pipeline or a
+  stream processor has no "request rate"; adapt to throughput, lag and freshness
+  rather than forcing a request-shaped frame.
+- **Don't alert on saturation as a primary page.** Saturation is a leading
+  *cause* indicator — useful for capacity and as a warning, but paging on "CPU
+  at 85%" generates noise when users are unaffected. Page on the symptom
+  (latency, errors); use saturation for forecasting and as context.
+- **Don't over-decompose early.** A new low-traffic service does not need the
+  four signals split across twelve endpoints and five percentiles. One latency
+  percentile, error rate, request rate and the binding resource is plenty.
+
+## How it works
+
+Each signal has a standard way to express it:
+
+1. **Latency** — measure the *distribution*, not the mean. Track p50, p95 and
+   p99, and separate successful-request latency from failed-request latency
+   (fast failures can flatter your average). The tail (p99) is where the unhappy
+   users live.
+2. **Traffic** — demand on the system: requests/second, transactions/second,
+   or for data systems messages or bytes per second. It's the denominator that
+   makes errors and latency interpretable.
+3. **Errors** — the rate of failed requests, as a ratio of total. Define
+   "failed" explicitly (which status codes, which timeouts, which wrong-but-200
+   responses) — silent errors that return 200 with a bad body are the dangerous
+   ones.
+4. **Saturation** — how full the most constrained resource is, relative to a
+   limit at which service degrades (CPU, memory, IO, connection pool, queue
+   depth). Often the best leading indicator: latency starts to rise as
+   saturation approaches 100%.
+
+**RED** packages this for services: **R**ate (traffic), **E**rrors, **D**uration
+(latency) — the three you put at the top of every request-serving dashboard.
+**USE** packages it for resources: for each resource, **U**tilisation (how busy),
+**S**aturation (queued/overflow work), **E**rrors (device/resource errors) — the
+checklist for hosts, disks, network and pools. RED tells you the service is
+unhappy; USE tells you which resource is the reason.
+
+## Decision guidance
+
+The core decisions are *which recipe fits the thing you're measuring* and *which
+signals page versus inform*.
+
+| What you're instrumenting | Use recipe | Page on | Inform only |
+| --- | --- | --- | --- |
+| Request/response service | RED (rate, errors, duration) | Errors, latency | Rate |
+| Host / disk / pool / queue | USE (util, saturation, errors) | Resource errors | Utilisation, saturation |
+| Data pipeline / stream | Adapted: throughput, lag, freshness, errors | Errors, freshness breach | Throughput, lag trend |
+| Whole user journey | Latency + errors end-to-end | Both | — |
+
+Default stance: **put RED at the top of every service dashboard and page on the
+symptom signals (errors and latency), reserving saturation and utilisation for
+capacity forecasting and as diagnostic context — not as primary pages.** Express
+latency as percentiles (p50/p95/p99), never as a mean, and always split success
+vs failure latency. The stance flips toward saturation-based *warning* alerts
+(not pages) when a resource has a hard ceiling and a slow lead time to fix —
+e.g. disk filling, where you want hours of notice. For non-request workloads,
+swap RED's request frame for throughput/lag/freshness but keep errors central.
+
+## Common failure modes
+
+- **Mean latency hides the tail.** *Symptom:* the latency graph is flat and green
+  while a chunk of users are furious. *Cause:* tracking average instead of
+  percentiles; the mean is dominated by fast requests. *Fix:* chart p95/p99 and
+  alert on the tail.
+- **Saturation paging.** *Symptom:* on-call woken for "CPU 85%" with no user
+  impact. *Cause:* paging on a cause-level leading indicator. *Fix:* demote to a
+  warning/forecast signal; page on the symptom it would eventually cause.
+- **Silent (200-but-wrong) errors.** *Symptom:* error rate looks healthy, users
+  report broken results. *Cause:* error definition only counts HTTP status, not
+  semantic failure. *Fix:* add correctness checks to the error definition; count
+  empty/garbage responses as errors.
+- **Latency averaged across mixed request classes.** *Symptom:* a fast endpoint
+  masks a slow one in the same metric. *Cause:* one latency signal over
+  heterogeneous traffic. *Fix:* split by request class where experiences
+  genuinely diverge (cheap reads vs expensive writes).
+- **Errors without a traffic denominator.** *Symptom:* error count looks scary
+  but is meaningless. *Cause:* absolute error count with no rate context. *Fix:*
+  always express errors as a ratio of traffic.
+
+## Signals & metrics
+
+- **Latency percentiles** — p50, p95, p99 for successful requests, split from
+  failure latency. *Healthy:* p99 within target and stable; *bad:* a rising tail
+  while the median holds.
+- **Error rate** — failed ÷ total requests, with an explicit failure definition.
+  *Healthy:* below the SLO's allowed rate; *bad:* sustained above it, or a step
+  change after a deploy.
+- **Traffic / request rate** — requests per second; the denominator and a demand
+  signal in its own right. Sudden drops can be an outage too (nobody can reach
+  you).
+- **Saturation %** — utilisation of the binding resource against its limit.
+  *Healthy:* comfortable headroom; *warning:* sustained > ~70–80% with rising
+  latency. A leading indicator of imminent latency pain.
+- **Signal coverage** — fraction of services with all four golden signals
+  instrumented. Gaps here are blind spots you'll discover during an incident.
+
+Avoid gaming: don't quietly relax the "error" definition (e.g. stop counting
+timeouts) to make the error-rate graph greener — that hides exactly the failures
+the signal exists to catch.
+
+## Related practices
+
+- **Metrics, logs & traces** — the golden signals are almost always metrics,
+  with traces and logs pulled in once a signal fires.
+- **Instrumentation & telemetry** — how you actually emit the four signals from
+  code and infrastructure consistently.
+- **Dashboards & visualization** — the golden signals belong at the top of every
+  service dashboard, in the same place every time.
+- **Choosing good SLIs** (reliability cluster) — latency and error signals are
+  the usual raw material for SLIs.
+- **Capacity planning** (capacity cluster) — saturation and utilisation feed
+  demand forecasting.

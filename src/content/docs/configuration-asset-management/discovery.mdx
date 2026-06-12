@@ -1,0 +1,164 @@
+---
+title: Discovery & reconciliation
+description: Decide where to automate population of your configuration model and how to reconcile what discovery finds against what you already record — so discovery keeps the model true instead of flooding it with duplicate noise.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Discovery is the automated population of your configuration model from the live
+estate: scanning networks, querying cloud APIs, reading deployment manifests, and
+inspecting hosts to find what's actually running and how it connects.
+Reconciliation is the step that decides what to *do* with each discovered item —
+match it to an existing record and update it, recognise it as new, or flag a
+conflict — so that two sources observing the same thing produce one accurate
+record, not two competing ones.
+
+The two are inseparable, and that's the whole point. Discovery without
+reconciliation doesn't keep your model accurate; it manufactures duplicates and
+contradictions faster than anyone can clean them. The combined job is to make the
+configuration database a continuously-refreshed reflection of reality rather than
+a hand-typed snapshot that's wrong by the time it's saved.
+
+## When to use it
+
+Automate discovery and reconciliation when:
+
+- **The estate is too large or too fast-moving to maintain by hand.** Cloud
+  resources, containers, and dynamic infrastructure churn faster than manual
+  entry can track — discovery is the only way to keep up.
+- **Manual records have already drifted.** If audits keep finding stale or missing
+  configuration items, a discovery feed re-grounds the model in observable
+  reality.
+- **You have machine-observable relationships.** Network flows, runtime
+  dependencies, and deployment topology can be discovered far more accurately than
+  they can be drawn.
+- **Reconciliation can be defined.** You have stable identifiers (or rules to
+  derive them) that let two sources agree they're describing the same thing.
+
+## When NOT to use it
+
+- **Don't run discovery without a reconciliation strategy in place first.** Piping
+  raw discovery into the database with no matching rules is the fastest way to
+  destroy its accuracy — you'll get duplicate CIs for every host every source sees
+  differently. No reconciliation, no discovery.
+- **Don't try to discover what isn't machine-observable.** Business-service
+  composition, ownership, criticality, and contractual context can't be scanned;
+  forcing discovery to invent them produces confident garbage. Model those by
+  hand, with an owner.
+- **Don't discover into ungoverned scope.** Pointing discovery at the whole estate
+  with no scope boundary floods the model with CIs no decision needs — the
+  over-population variant of the over-modeling trap.
+- **Don't let discovery silently overwrite curated data.** Where a human
+  deliberately set a field (ownership, business criticality), a discovery source
+  that guesses it shouldn't blindly clobber it — define source authority per
+  field.
+
+## How it works
+
+1. **Define sources and their authority.** List the discovery sources (cloud API,
+   network scan, agent, deployment pipeline) and decide, *per attribute*, which
+   source is authoritative. Two sources reporting the same field need a defined
+   winner.
+2. **Establish identity rules.** Define how a discovered item is matched to an
+   existing record — a stable key (cloud resource ID, MAC, serial, FQDN) or a
+   composite rule. This is the linchpin of reconciliation; weak identity rules
+   produce duplicates.
+3. **Discover.** Sources scan on a schedule (and/or event-driven on deploy),
+   producing a raw set of observed items and observed relationships.
+4. **Reconcile.** For each observed item: match to an existing CI and update only
+   the fields that source owns; create it if genuinely new; or raise a conflict if
+   sources disagree on an authoritative field. Curated, non-discoverable fields
+   are preserved.
+5. **Handle the unmatched and the missing.** Items discovery sees but the model
+   doesn't are candidate new CIs (or unauthorized assets). Items the model has but
+   discovery no longer sees are candidate-retired — flagged for confirmation, not
+   silently deleted.
+6. **Report drift.** Surface the deltas — new, changed, missing, conflicting — as
+   the signal that something in the estate (or the model) needs attention. Drift
+   is the product, not a side effect.
+
+The artifacts are the **source authority map** (which source owns which field),
+the **identity/matching rules**, and the **reconciliation report** of deltas and
+conflicts.
+
+## Decision guidance
+
+The defining choice is **discovery vs manual entry per data type, and how
+aggressively reconciliation acts on what it finds.**
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Discover this data or enter it manually? | Discover anything machine-observable; enter the rest by hand with an owner | The discoverable data is unreliable from every available source → manual until a trustworthy source exists |
+| Auto-create discovered items? | Yes within governed scope, with reconciliation matching first | Outside scope, or where a human must classify it first (e.g. an unknown asset) |
+| Auto-update an existing field? | Only from the source defined as authoritative for that field | A human has curated it → preserve, and surface the discrepancy rather than overwrite |
+| Auto-retire items discovery stops seeing? | Flag as candidate-retired for confirmation | The source itself is unreliable/intermittent → don't act on absence alone |
+| How wide to scope discovery? | Tight to the estate decisions actually need | A specific audit/security need justifies broader sweep (e.g. finding unauthorized assets) |
+
+Default stance: **discover everything observable, reconcile before you write, and
+let reconciliation *propose* destructive actions rather than perform them
+silently.** Discovery's value is keeping the model true at a scale humans can't —
+but its danger is that, unreconciled, it degrades accuracy faster than manual
+neglect ever would. The reconciliation rules are where the real engineering is;
+the scanning is the easy part.
+
+## Common failure modes
+
+- **Discovery without reconciliation.** *Symptom:* the database fills with
+  duplicate CIs — three records for one host because three sources named it
+  differently. *Cause:* raw import with no matching/identity rules. *Fix:* define
+  identity rules and a reconciliation step *before* enabling any source; never
+  write raw discovery straight to the model.
+- **The clobbering source.** *Symptom:* curated ownership and criticality keep
+  getting wiped to blanks. *Cause:* a discovery source with no field-level
+  authority overwriting human-set fields it can't actually observe. *Fix:* define
+  per-field source authority; discovery updates only the fields it owns.
+- **Silent deletion.** *Symptom:* CIs vanish during a discovery source outage,
+  then impact analysis goes blind. *Cause:* treating "not seen this run" as
+  "doesn't exist". *Fix:* flag absence as candidate-retired for confirmation;
+  never auto-delete on a single missed scan.
+- **Scope flood.** *Symptom:* tens of thousands of irrelevant CIs nobody asked
+  for. *Cause:* unbounded discovery scope. *Fix:* scope discovery to the estate
+  decisions need; the goal is an accurate useful model, not a complete census.
+- **Drift ignored.** *Symptom:* reconciliation reports pile up unread while the
+  model quietly diverges. *Cause:* discovery treated as set-and-forget; no one
+  owns the deltas. *Fix:* route the reconciliation report to an accountable owner
+  with an SLA to resolve conflicts — drift unactioned is rot in slow motion.
+
+## Signals & metrics
+
+- **Reconciliation error rate** — share of discovered items that fail to match
+  cleanly (duplicates, conflicts, ambiguous identity). The health metric for your
+  identity rules. *Good:* low and falling; *bad:* high, meaning duplicates are
+  accumulating.
+- **Discovery coverage %** — share of the in-scope estate a discovery source can
+  actually see. *Good:* high for the scope you committed to; gaps reveal
+  blind spots needing manual cover.
+- **Drift / delta volume per cycle** — new, changed, missing, conflicting items
+  per run. *Good:* a stable, actionable trickle; *bad:* a flood (scope or source
+  problem) or zero (discovery has silently stopped).
+- **Unauthorized-asset count** — discovered items with no matching record or owner
+  — i.e. things running that nobody accounted for. A security-relevant output;
+  drive it toward zero.
+- **Conflict-resolution latency** — time from a reconciliation conflict raised to
+  resolved. *Good:* short; *bad:* a growing backlog, the leading edge of rot.
+
+Avoid gaming: don't suppress the reconciliation error rate by auto-merging
+ambiguous matches — that hides duplicates instead of fixing identity rules, and
+silently corrupts accuracy. A low error rate is only meaningful if it comes from
+good identity rules, not from forcing matches that shouldn't be made.
+
+## Related practices
+
+- **The CMDB & configuration items** — the model discovery populates; identity
+  rules depend on CIs being well-scoped with stable keys.
+- **Relationships & service maps** — many dependency edges are discovered and
+  reconciled the same way as CIs themselves.
+- **Asset lifecycle & inventory** — discovery reconciles deployed reality and
+  licence usage against the asset register, surfacing orphans and drift.
+- **Data accuracy & governance** — consumes the reconciliation report; ownership
+  and accuracy targets are what make drift get actioned.
+- **Change enablement** — authorised changes are a trusted signal that should
+  pre-empt discovery drift, since the change already records what was altered.

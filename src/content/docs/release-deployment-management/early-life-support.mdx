@@ -1,0 +1,166 @@
+---
+title: Early-life support & handover
+description: Run the heightened-attention period right after a release and hand the new service cleanly from the delivery team to operations — so new changes stabilise fast instead of becoming chronic incident sources.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Early-life support is the deliberate period of extra attention immediately after
+a release or a new service goes live, during which the people who built the
+change watch it closely, respond quickly to anything it surfaces, and fix the
+rough edges before normal operations take over. Handover is the clean transfer of
+responsibility from the delivery team to whoever will run the service day to day —
+with the knowledge, runbooks, and access that transfer needs to be real. Together
+they exist to close the gap where freshly-shipped changes are most fragile and
+least understood, the window when most release-related incidents occur.
+
+## When to use it
+
+Apply explicit early-life support and a structured handover when:
+
+- **A significant or risky change has just shipped** — the first hours and days
+  are when latent problems surface under real load and real data.
+- **A brand-new service goes live**, with no operational history and no settled
+  runbooks yet.
+- **The team that built it isn't the team that will run it**, so knowledge must
+  transfer or operations inherits a black box.
+- **The change touches something users or revenue depend on**, where a slow
+  response to an early problem is expensive.
+- **You're standing up on-call for a new system** and need the builders close
+  while the operators learn its failure modes.
+
+## When NOT to use it
+
+- **Don't impose a heavyweight handover ceremony for a trivial change** to a
+  service the operating team already knows well. The effort should scale with how
+  new and how risky the thing is, not be a fixed tax on every release.
+- **Don't use early-life support as a substitute for testing.** A heightened-watch
+  period is a safety net for the unknowns that only production reveals, not an
+  excuse to ship under-tested code and "watch it closely". If you're relying on
+  early-life support to catch defects testing should have caught, fix the
+  pipeline.
+- **Don't let early-life support become permanent.** If the builders are still
+  firefighting a release weeks later, the handover failed — that's a chronic
+  problem to diagnose, not a support window to extend indefinitely.
+- **Don't hand over without the artifacts.** "Handover" that's a calendar invite
+  and a shrug isn't a handover; if runbooks, dashboards, and access aren't ready,
+  the transfer isn't done no matter what the schedule says.
+
+## How it works
+
+1. **Plan the support window before the release.** Decide who is watching, for
+   how long, how to reach them, and what "stable enough to hand over" means —
+   define this as part of the release, not after it.
+2. **Heighten observation right after go-live.** The builders watch the relevant
+   dashboards, error rates, and SLO burn closely during the highest-risk window,
+   ready to trigger the
+   [back-out plan](/release-deployment-management/rollback-and-backout/) or a fast
+   fix if the abort signal trips.
+3. **Triage and fix the early defects fast.** Issues found in this window get
+   rapid attention — small fixes, config tweaks, the rough edges that only real
+   traffic exposes. This is where a new change earns its stability.
+4. **Build the operational knowledge as you go.** Capture what you learn — failure
+   modes, recovery steps, gotchas — into runbooks and dashboards *while it's
+   fresh*, not from memory months later.
+5. **Define handover entry criteria.** The service is ready to hand over when:
+   it's stable against its SLOs, runbooks exist for its known failure modes,
+   alerts and dashboards are wired, access and on-call are sorted, and the
+   operating team has been walked through it.
+6. **Run the handover.** Transfer ownership explicitly — a session, not a memo —
+   covering architecture, known issues, runbooks, escalation paths, and an
+   agreed point of contact for residual questions.
+7. **Taper, don't drop.** Step the builders' involvement down gradually rather
+   than vanishing; keep a defined escalation path back to them for a bounded
+   period after formal handover.
+
+## Decision guidance
+
+The central trade-off is **how much early-life support and handover rigour a
+release warrants** — set it by novelty and risk, not uniformly.
+
+| Situation | Support window | Handover weight |
+| --- | --- | --- |
+| Routine change, service well-known to ops | Minimal — normal monitoring | None / informal |
+| Significant change to a known service | Hours to a couple of days of heightened watch | Light — update runbooks, brief on-call |
+| New service, same team runs it | Days, tapering | Internal — runbooks & dashboards must exist |
+| New service, different team will run it | Days to weeks, tapering | Full — structured transfer with entry criteria |
+
+Decision rules:
+
+- **Builders own the new thing until it's boring.** The people who shipped a
+  change are best placed to fix its early problems fast; keep them close until
+  the change is stable, then transfer. Handing a fragile new service straight to
+  an operating team that's never seen it guarantees slow incident response.
+- **Handover is gated, not scheduled.** Transfer on *readiness criteria* met, not
+  a date reached. A calendar handover of an unstable service just relabels who's
+  surprised at 2am.
+- **Scale the ceremony to the unknowns.** Maximum rigour where novelty and risk
+  are high; near-zero where the operating team already knows the service cold.
+
+Default stance: **plan a bounded early-life support window for every significant
+or new release, owned by the builders, with a readiness-gated handover into a
+clear operational owner.** The stance collapses to "normal monitoring, no
+ceremony" for routine changes to well-understood services, and expands to a full
+structured transfer when a different team will operate something brand-new.
+
+## Common failure modes
+
+- **Throw it over the wall.** *Symptom:* operations inherits a new service they
+  can't run and incidents drag on. *Cause:* handover with no knowledge transfer,
+  runbooks, or builder access. *Fix:* gate handover on real artifacts and a
+  walkthrough; taper builder involvement instead of cutting it.
+- **No early-life window.** *Symptom:* a release ships and the team moves on; a
+  latent defect becomes a major incident days later with nobody watching.
+  *Cause:* attention dropped at go-live. *Fix:* plan and staff a heightened-watch
+  period as part of the release.
+- **Endless early-life support.** *Symptom:* builders still firefighting weeks
+  later, never freed for new work. *Cause:* the change never stabilised, or
+  handover criteria were never met. *Fix:* treat sustained instability as a
+  problem to root-cause, not a support window to extend.
+- **Runbooks from memory.** *Symptom:* operational docs written long after launch
+  are vague and wrong. *Cause:* knowledge captured too late. *Fix:* build
+  runbooks and dashboards *during* the support window, while the failure modes
+  are fresh.
+- **Support-as-test-net.** *Symptom:* under-tested releases relying on close
+  watching to catch bugs. *Cause:* early-life support used to compensate for weak
+  gates. *Fix:* strengthen the pipeline; reserve early-life support for genuine
+  production-only unknowns.
+
+## Signals & metrics
+
+- **Post-release incident rate** — incidents traceable to a change within its
+  early-life window. The core signal; effective support drives down how often new
+  changes become incidents.
+- **Time-to-stabilise** — how long from go-live until the change meets its SLOs
+  and stops generating support work. Shorter means the change settles fast;
+  growing values flag fragile releases or weak handovers.
+- **Change failure rate** (DORA) — the upstream context; early-life support
+  limits the *consequence* of a failed change by catching and fixing it fast.
+- **MTTR for post-release issues** (DORA) — recovery speed during the window,
+  which builder proximity should keep low.
+- **Handover completeness** — were the readiness criteria (runbooks, alerts,
+  access, walkthrough) actually met at transfer? Incomplete handovers predict
+  later operational pain.
+- **Reopened/escalated-back rate** — how often operations bounces issues back to
+  builders after handover. A high rate means the transfer wasn't real.
+
+Avoid gaming: don't declare handover "complete" to hit a milestone while
+operations still can't run the service — that just moves the instability
+downstream and shows up later as a worse post-release incident rate.
+
+## Related practices
+
+- **Rollback & back-out plans** — the early-life window is precisely when a ready,
+  tested back-out earns its keep.
+- **Build, test & release pipelines** — strong gates shrink how much early-life
+  support a release needs; support is for production-only unknowns, not escaped
+  defects.
+- **Runbooks & playbooks** (on-call cluster) — the operational knowledge captured
+  during early-life support is what makes a clean handover possible.
+- **On-call & incident response** — handover hands the new service into an on-call
+  rotation; the builders' tapering presence backs that rotation up.
+- **Monitoring & observability** — the dashboards and alerts that make heightened
+  observation possible and that transfer with the service.

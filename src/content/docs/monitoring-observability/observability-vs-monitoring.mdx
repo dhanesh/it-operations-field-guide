@@ -1,0 +1,154 @@
+---
+title: Observability vs monitoring
+description: Decide when classic monitoring is enough and when to invest in observability — the difference between catching the failures you predicted and being able to debug the ones you didn't.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Monitoring and observability are related but distinct jobs, and treating them as
+synonyms leads teams to over- or under-invest. **Monitoring** watches a
+predefined set of signals and alerts when they cross known thresholds — it
+answers questions you decided to ask in advance, and it's how you detect the
+failure modes you anticipated. **Observability** is a property of the system:
+whether its telemetry is rich and high-cardinality enough that you can ask
+*new*, unplanned questions of it — slice by any dimension, follow any request —
+without shipping new code to add instrumentation. Monitoring tells you *that*
+something broke; observability lets you work out *why* when the cause is novel.
+
+## When to use it
+
+This distinction matters most when:
+
+- **You're deciding where to invest** — more alerts and dashboards (monitoring)
+  versus richer, queryable, high-cardinality telemetry (observability).
+- **Incidents are detected fast but diagnosed slowly** — a classic signature of
+  good monitoring and poor observability.
+- **Your system is a distributed, fast-changing microservice estate** where most
+  failures are novel combinations you couldn't have predicted.
+- **You keep hitting "we'd need to add a log and redeploy to know"** — the system
+  isn't observable enough to debug from existing data.
+- **You're choosing telemetry tooling** and need to weigh aggregate, low-cost
+  monitoring backends against high-cardinality, explore-anything observability
+  backends.
+
+## When NOT to use it
+
+- **Don't chase observability for a simple, stable system.** A small monolith
+  with well-understood, predictable failure modes is served fine by classic
+  monitoring. High-cardinality observability tooling is cost and complexity you
+  don't need when there are no unknown-unknowns to chase.
+- **Don't treat observability as a replacement for monitoring.** No matter how
+  explorable your telemetry, you still need alerts to *tell you to look*.
+  Observability without monitoring means rich data nobody queries because nobody
+  knows there's a problem.
+- **Don't buy "observability" as a product and call it done.** It's a property
+  you achieve through instrumentation discipline (high-cardinality, correlated
+  signals), not a SKU. A tool with no good telemetry feeding it observes nothing.
+- **Don't over-invest before you have the failure pattern.** A young service with
+  few users and few novel failures doesn't yet justify deep observability
+  tooling; start with monitoring and golden signals, add observability as the
+  unknown-unknowns appear.
+
+## How it works
+
+Think of them as two stages of the incident lifecycle, each needing different
+telemetry:
+
+1. **Detection (monitoring).** Predefined alerts on golden signals and SLO burn
+   rate fire when a known-bad condition is met. This is low-cardinality,
+   aggregate, cheap, and tuned for precision/recall — it exists to wake the right
+   person at the right time.
+2. **Diagnosis (observability).** Once paged, the responder asks questions the
+   monitoring couldn't have anticipated: "which tenant?", "which build?", "which
+   shard, on which region, with which feature flag?". Answering these requires
+   high-cardinality, correlated telemetry you can slice arbitrarily.
+3. **The bridge is correlation.** A shared trace/request ID lets you jump from
+   the alert (monitoring) to the exact traces and logs (observability) for the
+   affected requests — without that link, the two stages are disconnected and
+   diagnosis stalls.
+4. **The investment differs.** Monitoring investment is in *good alerts and
+   dashboards*. Observability investment is in *rich instrumentation, high
+   cardinality, and tools that let you explore it interactively*. They draw on
+   the same raw signals (metrics, logs, traces) but optimise them differently —
+   monitoring aggregates aggressively, observability preserves detail.
+
+## Decision guidance
+
+The core decision is *how much to invest in each*, driven by how predictable your
+failures are.
+
+| Your system is… | Lean toward | Why |
+| --- | --- | --- |
+| Simple, stable, few known failure modes | Monitoring | Failures are predictable; aggregate alerts suffice |
+| Distributed, fast-changing, novel failures | Observability (on top of monitoring) | Most incidents are unknown-unknowns needing exploration |
+| High-traffic with diverse tenants/configs | Observability | You must slice by dimensions you can't predefine |
+| Detection good, diagnosis slow | Add observability | The gap is in asking new questions, not catching known ones |
+| Diagnosis good, detection late | Add monitoring | You can debug but you find out too late |
+
+Default stance: **monitoring is non-negotiable for every service; observability
+is the deliberate next investment you make once your failures are mostly novel
+rather than predictable.** Always have monitoring detect and page; layer
+observability — high-cardinality, correlated, explorable telemetry — on top as
+your architecture's complexity makes unknown-unknowns the dominant incident type.
+The trigger to invest in observability is a pattern of incidents where you
+detected fast but couldn't answer "why?" from existing data. The stance stays at
+plain monitoring for genuinely simple systems where deep observability tooling
+would be cost and complexity chasing failures that don't occur.
+
+## Common failure modes
+
+- **Detect-but-can't-diagnose.** *Symptom:* alerts fire promptly but every
+  incident has a long, flailing "why?" phase. *Cause:* good monitoring, telemetry
+  too aggregated to explore. *Fix:* raise cardinality and correlation — add
+  request-scoped attributes, traces, structured logs you can slice.
+- **Rich data nobody looks at.** *Symptom:* expensive observability tooling but
+  incidents still found by customers. *Cause:* observability without monitoring —
+  no alerts to prompt investigation. *Fix:* add golden-signal and burn-rate
+  alerts that point people *at* the rich data.
+- **Observability theatre.** *Symptom:* a purchased "observability platform" that
+  changed nothing. *Cause:* treating it as a product, not an instrumentation
+  discipline; poor telemetry feeding it. *Fix:* invest in high-cardinality,
+  correlated instrumentation first; the tool only surfaces what you emit.
+- **Cardinality cost shock.** *Symptom:* the observability bill balloons.
+  *Cause:* preserving full cardinality on everything, indiscriminately. *Fix:*
+  sample with error/slow bias, retain detail where questions actually arise, keep
+  aggregate monitoring cheap and separate.
+- **Premature complexity.** *Symptom:* a tiny service drowning in observability
+  tooling. *Cause:* adopting heavy tooling before novel failures exist. *Fix:*
+  start with monitoring + golden signals; add observability when unknown-unknowns
+  appear.
+
+## Signals & metrics
+
+- **Mean-time-to-detect (MTTD)** — gap between failure onset and the alert. This
+  is a *monitoring* quality metric. *Healthy:* minutes; *bad:* found by customers.
+- **Mean-time-to-resolve / diagnose** — time from detection to root cause. This
+  is largely an *observability* metric. *Healthy:* short, declining; *bad:* long
+  "why?" phases dominate incident duration.
+- **Novel-failure share** — fraction of incidents whose cause you couldn't have
+  predefined an alert for. High share is the signal to invest in observability.
+- **"Redeploy to debug" rate** — how often diagnosis required adding new
+  instrumentation. *Healthy:* near zero (system is observable); *bad:* common.
+- **Alert precision/recall** — monitoring quality: precision (pages that were
+  real) and recall (real failures that paged). Poor recall = monitoring blind
+  spots; poor precision = alert fatigue.
+
+Avoid gaming: don't improve MTTR on paper by narrowing what counts as an
+"incident", and don't claim observability because you bought a tool. The honest
+test is whether a responder can answer a question they didn't anticipate from
+existing telemetry, without a redeploy.
+
+## Related practices
+
+- **Metrics, logs & traces** — the shared raw material; monitoring aggregates it,
+  observability preserves its detail and cardinality.
+- **Instrumentation & telemetry** — observability is achieved through
+  instrumentation discipline, not bought as a product.
+- **The four golden signals** — the backbone of the monitoring half of this pair.
+- **Dashboards & visualization** — dashboards serve both, but exploration-heavy
+  diagnosis leans on observability tooling.
+- **Burn-rate alerting** (reliability cluster) — an SLO-grounded monitoring
+  strategy that pages with precision.

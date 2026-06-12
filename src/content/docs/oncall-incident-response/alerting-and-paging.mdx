@@ -1,0 +1,165 @@
+---
+title: Alerting & paging hygiene
+description: Decide what is allowed to interrupt a human and what is not — separating page from ticket from log, killing noise, and keeping the pager a trusted signal instead of background static.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Paging hygiene is the discipline of deciding which signals are permitted to
+interrupt a human immediately, which should become work for later, and which
+should just be recorded and never seen. A page is an expensive, intrusive event —
+it can wake someone, pull them out of focus, or interrupt their evening — so the
+bar for issuing one should be high and deliberate. The whole point is to keep the
+pager *meaningful*: when it fires, the responder believes it and acts, because
+they've learned that pages correspond to real, actionable, urgent problems.
+
+## When to use it
+
+Invest in paging hygiene when:
+
+- **On-call complains the pager is noisy.** The clearest signal — if responders
+  describe pages as "constant" or "mostly nothing", trust is already eroding.
+- **Pages frequently self-resolve before anyone logs in.** A symptom that fixes
+  itself didn't need a human; it needed an auto-remediation or a ticket.
+- **You're adding alerts faster than you retire them.** Alert sprawl is a slow
+  drift toward an unusable pager; hygiene is the counterweight.
+- **Real incidents got missed in the noise.** The most dangerous outcome — a true
+  page ignored because it looked like the dozen false ones before it.
+- **You're standing up a new service's alerting** and want to start with a sane,
+  small, high-signal set rather than alerting on every metric "just in case".
+
+## When NOT to use it
+
+- **Don't treat "fewer alerts" as the goal in itself.** The goal is *high signal*,
+  not silence. Deleting alerts that catch real problems to flatter a noise metric
+  is worse than the noise. Cut the ones that don't lead to action, not the ones
+  that do.
+- **Don't downgrade a page to a ticket just because it's annoying at 3am.** If the
+  underlying condition genuinely needs a human within minutes, the fix is to make
+  it page *less often* by fixing the cause — not to stop paging on a real
+  emergency.
+- **Don't apply aggressive deduplication or suppression to safety-critical or
+  data-loss conditions.** For the small set of "this must never be missed"
+  signals, accept some redundancy; the cost of a suppressed true alert is too high.
+- **Don't over-tune a brand-new service's thresholds.** Early on you lack the
+  traffic history to set good thresholds; start conservative, observe, and tighten
+  rather than guessing precise numbers on day one.
+
+## How it works
+
+Every candidate alert gets sorted into one of three destinations, and the
+destination determines urgency:
+
+1. **Page** — interrupt a human *now*. Reserved for conditions that are
+   (a) urgent (waiting makes it materially worse), (b) actionable (a human can do
+   something about it), and (c) real (customer-visible or imminent impact). If a
+   condition fails any of the three, it should not page.
+2. **Ticket** — create work to handle within hours/business-day. For real problems
+   that don't need a human *this minute*: a slow degradation, a non-urgent capacity
+   warning, a single-node failure with redundancy intact.
+3. **Log / dashboard only** — record it, surface it for diagnosis, but don't
+   notify anyone. Most telemetry belongs here; it's context for when a page or
+   ticket sends someone looking.
+
+The mechanics that keep the page tier clean:
+
+- **Alert on symptoms, not causes.** Page on "users are seeing errors" (a symptom
+  the user feels), not on every individual cause (one node, one dependency blip).
+  Cause-level signals become non-paging diagnostic context.
+- **Require sustained conditions.** Use a "for" duration so a momentary spike that
+  self-heals never pages; only a condition that persists fires.
+- **Deduplicate and group.** Collapse a storm of related alerts into one incident,
+  so a hundred failing requests are one page, not a hundred.
+- **Tie severity to routing.** High severity → page; lower → ticket. Make the
+  routing explicit in the alert definition.
+- **Attach a runbook to every page.** If a condition is worth waking someone for,
+  it's worth telling them where to start.
+
+## Decision guidance
+
+The core decision for every alert is **page vs ticket vs log**. Run the
+three-part test:
+
+| Condition | Page | Ticket | Log only |
+| --- | --- | --- | --- |
+| Customer-visible impact happening now, human can act | ✓ | | |
+| Real problem, redundancy holding, can wait hours | | ✓ | |
+| Slow burn / capacity trend with days of runway | | ✓ | |
+| Self-healing blip, no lasting impact | | | ✓ |
+| Diagnostic detail (which node, which dependency) | | | ✓ (context for a page) |
+| Informational / "nice to know" | | | ✓ |
+
+Default stance: **a signal pages only if it is simultaneously urgent, actionable,
+and real — and the bar is "would I be glad this woke me up?". Everything else is a
+ticket or a log line.** The stance is deliberately strict because the cost of a
+false page compounds: each one teaches the responder to trust the pager a little
+less. It loosens only for the narrow set of catastrophic conditions (data loss,
+safety, total outage) where a missed alert is unacceptable and some
+over-paging is the lesser evil.
+
+A practical operating rule: **if a page fires and the responder's correct action
+was "do nothing, it cleared", that alert is a bug — fix or demote it that week.**
+Treat false pages as defects with owners, not as background weather.
+
+## Common failure modes
+
+- **Alert fatigue.** *Symptom:* responders skim or ignore pages; ack times climb;
+  a real incident gets missed. *Cause:* too many low-value pages have trained the
+  team that the pager usually means nothing. *Fix:* aggressively demote non-actionable
+  alerts to tickets/logs, fix flappy thresholds, and treat every false page as a
+  defect to be retired.
+- **Cause-based alert sprawl.** *Symptom:* one incident produces fifty
+  simultaneous pages. *Cause:* alerting on every individual cause instead of the
+  user-facing symptom. *Fix:* page on a small set of symptom-level signals;
+  group and dedupe; keep cause signals as non-paging context.
+- **The flapping alert.** *Symptom:* a page fires and clears repeatedly over an
+  hour. *Cause:* a threshold with no sustain duration sitting right at the noise
+  floor. *Fix:* add a "for" duration, widen hysteresis, or alert on a smoothed/
+  rate signal instead of an instantaneous one.
+- **The orphaned page.** *Symptom:* a responder gets a cryptic alert and has no
+  idea what it means or what to do. *Cause:* an alert with no runbook and no owner,
+  often inherited from someone who left. *Fix:* every paging alert must name an
+  owner and link a runbook; un-runbooked pages get demoted until documented.
+- **Silence-as-fix.** *Symptom:* the pager is quiet but incidents are being
+  discovered by customers. *Cause:* someone "fixed" noise by silencing alerts that
+  actually mattered. *Fix:* audit silences and suppressions on a schedule; a
+  silence should have an expiry and a reason.
+
+## Signals & metrics
+
+- **Pages per shift** — the load the rotation actually carries. *Healthy:* low
+  enough that most shifts allow normal sleep and focus.
+- **% of alerts actionable** — of pages that fired, what fraction led to a
+  deliberate human action. *Healthy:* high; a low ratio is the definition of a
+  noisy pager and the clearest call to action.
+- **False-page / self-resolved rate** — pages that needed no action because the
+  condition cleared on its own. Drive this toward zero; each one is a hygiene
+  defect.
+- **Time-to-acknowledge** — rising ack times are an early indicator of fatigue
+  (the pager is being tuned out).
+- **Alert count trend (added vs retired)** — are you net-adding alerts? A
+  monotonically growing alert catalogue with no pruning is sprawl in progress.
+- **After-hours page %** — overnight/weekend pages weigh far more on health than
+  daytime ones; track them separately.
+
+Avoid gaming: don't hit a "pages per shift" target by widening windows or raising
+thresholds until real problems slip through, and don't park noisy alerts in a
+permanent silence to make the number look good. The only legitimate way to reduce
+pages is to remove the cause or correctly re-route the signal.
+
+## Related practices
+
+- **On-call rotations & handoffs** — paging hygiene sets the load the rotation
+  carries; a noisy pager makes even a well-sized rotation unsustainable.
+- **Sustainable on-call & toil load** — page volume and actionability are direct
+  inputs to on-call health.
+- **Runbooks & playbooks** — every paging alert should link one; the page tells
+  the responder *that* something's wrong, the runbook tells them what to do.
+- **Burn-rate alerting** ([SLO cluster](/slo-error-budgets/burn-rate-alerting/)) —
+  the principled way to decide *what* a paging signal should be, tied to budget
+  consumption rather than raw error spikes.
+- **Monitoring & observability** ([cluster](/monitoring-observability/)) — the
+  signals and golden metrics that feed the page/ticket/log sorting decision.

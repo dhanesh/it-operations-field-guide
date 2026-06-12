@@ -1,0 +1,157 @@
+---
+title: Incidents in both worlds
+description: Decide how to run one learning process after a failure that satisfies both a formal root-cause discipline and a blameless postmortem culture — instead of running two that fight each other.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+When a service fails, both worlds want to learn from it so it doesn't recur — but
+they reach for differently-flavoured rituals. The service-management tradition runs
+a formal investigation: a structured root-cause analysis, a recorded fault with a
+documented workaround, and a remediation owner, all captured for audit and trend
+analysis. The reliability-engineering tradition runs a blameless postmortem: a
+narrative timeline, a systems-thinking analysis of contributing factors, and action
+items, deliberately walled off from performance management. This topic is about
+recognising that these pursue the *same goal* — eliminate recurring failure — and
+running a single process that delivers the formal record one side needs *and* the
+psychological safety the other side needs, rather than two competing meetings.
+
+## When to use it
+
+Unify the post-failure process when:
+
+- **You already run both rituals** — a problem record and a separate postmortem
+  for the same outage — and the duplication is visible and resented.
+- **Your formal RCA produces honest-looking documents that everyone knows are
+  sanitised.** The fear of blame has hollowed out the investigation; you need the
+  blameless frame to recover the truth.
+- **Your blameless postmortems produce great learning but no auditable trail,**
+  and a regulator, customer, or auditor needs evidence that failures are
+  investigated and remediated.
+- **A recurring failure keeps slipping through** because the formal record and the
+  cultural learning live in different systems and neither side sees the whole
+  pattern.
+
+## When NOT to use it
+
+- **Don't unify if only one world's needs actually apply.** A small unregulated
+  team with no audit obligation doesn't need to bolt a formal problem-record
+  apparatus onto its postmortems just for symmetry — that's process for its own
+  sake.
+- **Don't run the full ritual on trivial events.** A self-resolving blip with no
+  learning needs a one-line note, not a unified investigation. Reserve the heavy
+  process for incidents with real lessons or real blast radius.
+- **Don't merge the artifacts if the merge destroys the blameless frame.** If your
+  audit format demands naming an individual as "the cause", keep the two records
+  separate rather than poison the postmortem — fix the format first (see failure
+  modes).
+- **Don't unify before you've fixed a blame culture.** Bolting a formal record
+  onto a fearful organisation just gives the blame a paper trail. Establish
+  blamelessness first (/postmortems/), then add the formal rigour.
+
+## How it works
+
+The insight is that a formal investigation and a blameless postmortem share most
+of their machinery — they differ mainly in *culture* and *output format*, not in
+the analysis. Run them as one:
+
+1. **Trigger once.** A qualifying incident kicks off a single review, not two. The
+   incident record is the shared root.
+2. **Reconstruct the timeline blamelessly.** Build the factual sequence using
+   neutral, system-oriented language. This serves both worlds: it's the honest
+   narrative the postmortem needs *and* the evidence the formal record needs.
+3. **Analyse contributing factors, not a single culprit.** Modern root-cause work
+   and systems-thinking postmortems agree here — failures are usually multi-causal.
+   One analysis produces both the "known error" the service-management side records
+   and the contributing-factor map the engineering side wants.
+4. **Produce both views from one investigation.** Emit the formal artifacts (a
+   recorded fault, a documented workaround, a remediation owner, a trend tag) *and*
+   the postmortem narrative *from the same review*. They are different renderings
+   of one body of work.
+5. **Track action items in one place** with named owners and due dates, visible to
+   both the audit trail and the engineering backlog.
+6. **Feed the pattern library.** The recurring-failure database (the
+   service-management instinct) and the postmortem corpus (the engineering
+   instinct) become one searchable record of how the system fails.
+
+The formal side contributes durability and auditability; the blameless side
+contributes the honesty that makes the durable record actually true.
+
+## Decision guidance
+
+The decision is *which elements of each world to keep* for a given incident:
+
+| Element | From service management | From reliability engineering | Default blend |
+| --- | --- | --- | --- |
+| Culture | (often implicitly blameful) | Blameless, good-faith assumption | Always blameless |
+| Timeline | Structured fault record | Narrative with systems framing | Blameless narrative, structured for the record |
+| Cause analysis | Formal RCA, single root | Contributing factors, systems thinking | Multi-factor; "root cause" treated as a label, not a single villain |
+| Output | Auditable record + known-error entry | Shareable postmortem doc | Both, generated from one review |
+| Remediation | Owned remediation with deadline | Action items in the backlog | One tracked list, named owners |
+
+Default stance: **run one blameless investigation and render both outputs from
+it — never two parallel processes, and never a formal record that the blame
+culture has made dishonest.** Blamelessness is non-negotiable because it's the
+precondition for an accurate record; the formal rigour is added on top for the
+incidents that need a durable, auditable trail. The blend shifts heavier toward
+formal documentation for high-blast-radius or regulated incidents, and lighter
+toward a quick narrative for low-stakes ones — but the culture never flexes.
+
+## Common failure modes
+
+- **Two-meeting tax.** *Symptom:* every serious outage spawns both a problem
+  review and a postmortem, with overlapping attendees and conflicting findings.
+  *Cause:* the equivalence was never recognised. *Fix:* trigger one review; render
+  both artifacts from it.
+- **Sanitised formal record.** *Symptom:* the official fault report reads cleanly
+  but everyone privately knows it omits what really happened. *Cause:* the formal
+  process inherited a blame culture, so people protect themselves. *Fix:* run the
+  investigation under an explicit blameless frame and wall it off from performance
+  management.
+- **Postmortem with no teeth.** *Symptom:* great blameless write-ups, but the same
+  failure recurs because action items never ship and no audit trail forces
+  follow-through. *Cause:* the engineering ritual lacked the service-management
+  discipline of owned, tracked remediation. *Fix:* attach named owners, deadlines,
+  and a trend tag — borrow the formal side's accountability machinery.
+- **Audit format that demands a culprit.** *Symptom:* the required record format
+  forces you to name "the person responsible", which corrupts the blameless work.
+  *Cause:* a legacy template built on a single-root, single-owner assumption.
+  *Fix:* change the format to record contributing factors and a *systems* owner;
+  keep individuals only as owners of fixes, never of fault.
+
+## Signals & metrics
+
+- **Recurring-incident rate** — share of incidents whose contributing factors were
+  flagged in an earlier review. The real test of whether learning sticks; trending
+  down is the whole point. *Bad:* the same failure keeps returning.
+- **Action-item completion rate and age** — proportion of post-incident actions
+  actually shipped, and how long they sit open. Borrowed from the formal side's
+  discipline; a backlog of stale actions means the learning isn't landing.
+- **MTTR trend** — mean time to restore across incidents. A unified, honest
+  learning loop should bend this downward over time as failure modes get fixed.
+- **Self-reported near-miss rate** — when the blameless frame is real, people
+  surface small failures *before* they become outages. A healthy rising stream is
+  good; near-zero despite incidents means the safety is fake.
+- **Single-record coverage** — share of qualifying incidents that produced one
+  unified review rather than two parallel ones.
+
+Avoid gaming: don't target "number of postmortems written" or "problem records
+closed" — both are trivially satisfied with paperwork while recurrence continues.
+Measure whether failures stop recurring and whether near-misses are surfacing.
+
+## Related practices
+
+- **Mapping the two vocabularies** — establishes that formal RCA and blameless
+  postmortems are the same activity, the premise this topic builds on.
+- **Problem management** (/problem-management/) — the service-management discipline
+  of eliminating recurring failure, contributing the durability and audit trail.
+- **Postmortems** (/postmortems/) — the reliability-engineering practice
+  contributing the blameless culture and systems thinking.
+- **Incident management** (/incident-management/) and **On-call & incident
+  response** (/oncall-incident-response/) — the response phases whose facts this
+  review reconstructs.
+- **A unified operating picture** (/service-ops-sre-bridge/unified-operating-picture/)
+  — where this unified learning loop fits into the broader blended operating model.

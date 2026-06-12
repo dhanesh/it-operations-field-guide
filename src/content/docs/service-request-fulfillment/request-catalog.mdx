@@ -1,0 +1,163 @@
+---
+title: The request catalog
+description: Decide what belongs in your catalog and what doesn't — so consumers get a clear menu of pre-defined offerings instead of a sprawling list nobody maintains, and risky asks don't slip through as routine requests.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+The request catalog is the curated, consumer-facing menu of things people can
+ask IT for: access to an application, a new device, a software licence, a
+distribution list, a storage increase. Each catalog entry is a *pre-defined
+offering* — its eligibility, inputs, approval rule, fulfillment path, and time
+commitment are designed once and reused every time someone orders it. The catalog
+exists so that predictable demand is answered consistently and cheaply, instead
+of being re-negotiated ticket by ticket.
+
+A catalog entry is fundamentally a promise: "this is available, here is what we
+need from you, here is roughly how long it takes, and here is exactly how we will
+deliver it." If you can't make that promise for an offering, it doesn't belong in
+the catalog yet.
+
+## When to use it
+
+Put an offering in the catalog when it is genuinely a **request** — meaning:
+
+- **It is pre-defined and repeatable.** The same ask arrives often enough that
+  designing it once pays back. A handful a year rarely justifies a catalog entry;
+  dozens or hundreds clearly does.
+- **It is low and bounded risk.** The fulfillment path is known and its blast
+  radius is contained — granting standard access, shipping a standard laptop
+  build, adding a licence seat. The risk has been assessed up front and baked
+  into the design, so each instance doesn't need fresh risk analysis.
+- **The outcome is well-specified.** You can state what "done" looks like and the
+  inputs needed to get there, so any fulfiller delivers the same result.
+- **It has a clear owner.** Someone owns the offering's definition, eligibility,
+  and SLA — catalog entries without an owner rot.
+
+## When NOT to use it
+
+- **Don't catalog something that's actually a change.** If granting the request
+  modifies the shared environment in a way that needs case-by-case risk
+  assessment — opening a firewall rule, altering production configuration,
+  standing up new infrastructure — it is [change enablement](/change-enablement/)
+  work, not a routine request. The tell: each instance needs its own risk
+  judgement rather than reusing a pre-approved one.
+- **Don't catalog something that's actually an incident.** "My access stopped
+  working" is something broken — route it to [incident management](/incident-management/),
+  not a re-request. A request grants something new; an incident restores
+  something that failed.
+- **Don't catalog rare, bespoke, or one-off asks.** If an ask arrives once a year
+  and looks different every time, a catalog entry is dead weight you must
+  maintain for almost no reuse. Handle it as ad-hoc work and only promote it to
+  the catalog once a genuine pattern of demand appears.
+- **Don't list an offering you can't actually fulfill predictably.** A catalog
+  entry with no real fulfillment path behind it is a promise you will break —
+  worse than not offering it, because consumers order it and then wait.
+
+## How it works
+
+An offering moves through a deliberate lifecycle:
+
+1. **Demand signal.** A repeating ask is noticed — in ticket trends, in
+   onboarding patterns, or because a team requests it. This is the trigger to
+   consider a catalog entry, not to create one reflexively.
+2. **Design the offering.** Define eligibility (who may order it), required
+   inputs, the approval rule (if any), the fulfillment workflow, the cost or
+   licence implication, and the target time commitment (its SLA).
+3. **Assess risk once.** Confirm it is low and bounded; if granting it carries
+   environmental risk that recurs per instance, stop — it is change work.
+4. **Publish.** Add it to the consumer-facing catalog with plain-language
+   wording: what it is, who can get it, what you need to provide, and how long
+   it takes.
+5. **Fulfill on demand.** Each order runs the pre-designed
+   [fulfillment workflow](/service-request-fulfillment/fulfillment-workflows/) —
+   no re-design per instance.
+6. **Review and retire.** Periodically prune entries no one orders, fix ones with
+   high return/reopen rates, and re-baseline SLAs against actual delivery.
+
+Behind the consumer-facing menu sits a more technical *fulfillment definition*
+per offering — the tasks, approver roles, and target system the desk works from.
+Keep the two layers distinct: consumers read plain offerings, fulfillers read the
+detailed workflow.
+
+## Decision guidance
+
+The recurring "does this belong in the catalog, and how" calls:
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Catalog entry or handle as a change? | Catalog only if low, bounded, pre-assessed risk | Granting it needs per-instance risk assessment → change enablement |
+| Catalog entry or one-off? | Catalog once demand is genuinely repeating | Rare/bespoke ask → handle ad-hoc, don't maintain an entry |
+| Broad generic entry or many specific ones? | One entry with a few structured options | Options diverge into different workflows/approvers → split them |
+| Keep an under-used entry? | Retire it if orders are near zero and upkeep is real | It's low-volume but compliance- or safety-critical |
+| Self-defined inputs or free-text? | Structured fields with validated options | The ask is inherently open-ended (then question if it's catalog-able at all) |
+
+Default stance: **a small, well-maintained catalog beats a large, accurate-on-day-one
+one.** Every entry is a standing maintenance liability — an SLA to honour, an
+owner to assign, a workflow to keep working. Bias toward fewer, well-owned
+offerings and resist the urge to "catalog everything" for completeness. The
+catalog's value is the promise behind each entry, and promises you can't keep are
+negative value.
+
+## Common failure modes
+
+- **Catalog sprawl.** *Symptom:* hundreds of entries, many ordered once a year or
+  never, and consumers can't find the one they need. *Cause:* adding offerings for
+  completeness with no demand threshold and no retirement discipline. *Fix:* set a
+  demand bar for new entries, review usage on a cadence, and retire the long tail;
+  measure orders-per-entry and prune the dead ones.
+- **Requests that should be changes.** *Symptom:* risky modifications flow through
+  the catalog with no real risk assessment because they were filed as routine
+  requests. *Cause:* an offering was cataloged whose risk actually recurs per
+  instance. *Fix:* audit catalog entries for hidden per-instance risk; move the
+  offending ones to [change enablement](/change-enablement/) with proper approval.
+- **The unfulfillable entry.** *Symptom:* an offering is listed but orders pile up
+  unfulfilled because there's no real path behind it. *Cause:* publishing before
+  designing the fulfillment workflow. *Fix:* require a working, owned workflow and
+  a realistic SLA before an entry goes live; pull entries that can't be fulfilled.
+- **Owner-less rot.** *Symptom:* entries with stale eligibility, wrong approvers,
+  or broken SLAs that nobody fixes. *Cause:* offerings published with no
+  accountable owner. *Fix:* no entry without a named owner; reviews are the
+  owner's job.
+- **The everything free-text entry.** *Symptom:* a generic "request something"
+  catch-all that produces unstructured tickets needing manual triage. *Cause:*
+  avoiding the work of defining real offerings. *Fix:* convert the top recurring
+  free-text asks into structured entries; the catch-all should be a thin residual,
+  not the front door.
+
+## Signals & metrics
+
+- **Request volume by type** — orders per offering over time. *Good:* a clear head
+  of high-volume entries you can prioritise for automation; *bad:* a long tail of
+  near-zero entries (sprawl) or one giant free-text bucket (under-definition).
+- **Orders-per-entry distribution** — how many entries justify their upkeep.
+  *Bad:* a large fraction of entries ordered once or never — a retirement backlog.
+- **Catalog coverage** — share of total request demand that maps to a defined
+  offering versus arriving as unstructured/ad-hoc asks. *Good:* rising; *bad:*
+  most real demand bypassing the catalog.
+- **Return/rework rate per offering** — share of fulfilled requests returned,
+  reopened, or corrected. A high rate on an entry means its definition or inputs
+  are wrong — fix the entry, not just the ticket.
+- **Time-to-first-fulfillment for a new entry** — how long after publishing
+  before it's actually delivered cleanly. A persistent gap signals entries going
+  live without a working workflow behind them.
+
+Avoid gaming: don't inflate "catalog coverage" by cataloging trivia nobody orders
+— it lifts the metric while worsening sprawl. Weight coverage by actual request
+volume, not entry count.
+
+## Related practices
+
+- **Fulfillment workflows** — the delivery path each catalog entry runs; an entry
+  is only as good as the workflow behind it.
+- **Approvals & request SLAs** — the approval rule and time commitment attached to
+  each offering in its definition.
+- **Self-service & portals** — the consumer-facing surface the catalog is
+  presented through.
+- **Request automation** — the next step for your highest-volume entries once the
+  catalog identifies them.
+- **Change enablement** — where offerings belong when their risk recurs per
+  instance rather than being pre-assessed once.

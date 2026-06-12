@@ -1,0 +1,153 @@
+---
+title: SLAs, OLAs & underpinning contracts
+description: Decide which kind of agreement a given commitment is, who it's between, and how to nest internal and supplier promises so the external one stays deliverable.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+The service you sell to a customer is almost never delivered by a single team
+acting alone — it's a chain of internal teams and external suppliers, each
+contributing a slice. This topic is about the three layers of promise that hold
+that chain together: the **SLA** you make to the customer, the **OLAs** that
+internal teams make to each other to fund that promise, and the **underpinning
+contracts (UCs)** your suppliers make to you. Getting them aligned is what makes
+an external commitment something you can actually keep rather than a number you
+hope nobody checks.
+
+## When to use it
+
+Reach for explicit, layered agreements when:
+
+- **A customer-facing service crosses team or vendor boundaries** — the moment
+  more than one team's work sits between the customer and the outcome, you need
+  OLAs to make the SLA deliverable.
+- **You are about to sign or renew an external SLA** and need to prove it's
+  achievable before committing.
+- **A recurring breach traces back to an internal handoff** that has no agreed
+  response time — formalising it as an OLA gives the breach an owner.
+- **A supplier sits on a critical path** and their commitment (the UC) caps what
+  you can promise downstream.
+- **Finger-pointing dominates your service reviews** — layered agreements assign
+  each segment of the journey to a named owner with a number.
+
+## When NOT to use it
+
+- **Don't write OLAs for handoffs that aren't on a customer-impacting path.**
+  An internal commitment that no SLA depends on is paperwork; it adds review
+  overhead without protecting any promise.
+- **Don't formalise agreements where trust and a shared on-call already work.**
+  Two co-located teams that swarm incidents together may not need a written OLA —
+  the document can ossify a relationship that was fine being fluid.
+- **Don't sign an SLA you haven't decomposed.** The error isn't having an SLA;
+  it's having one you never traced down to OLAs and UCs to confirm it's possible.
+- **Don't replicate your SLO as an SLA.** They're different instruments (see
+  decision guidance); copying the internal target into a contract removes your
+  headroom and guarantees you'll pay for ordinary variance.
+
+## How it works
+
+1. **Start from the customer journey, not the org chart.** Pick a journey the
+   customer cares about ("complete a payment", "load the dashboard") and trace
+   every team and supplier it passes through end to end.
+2. **Write the SLA at the customer boundary.** State the target, the measurement
+   method, the window, the reporting cadence, and the consequence of a breach.
+   This is the only number the customer sees.
+3. **Decompose into OLAs.** For each internal segment of the journey, agree a
+   commitment with that team — response time, throughput, availability — such
+   that the segments *combined* still meet the SLA with headroom to spare.
+4. **Pin the underpinning contracts.** For each external dependency, record the
+   supplier's committed target (the UC). This is a fixed input you design around,
+   not something you can negotiate mid-incident.
+5. **Check the arithmetic.** Confirm the SLA sits inside the envelope of the
+   OLAs and UCs — accounting for the fact that a serial chain multiplies failure
+   probabilities, and that correlated failures (one provider, one region) don't
+   average out the way independent ones do.
+6. **Assign owners and review dates.** Every agreement names an owner and a
+   renegotiation cadence so it stays attached to reality.
+
+The nesting, stated plainly: the customer-facing **SLA** must be *looser* than
+the combined capability of the **OLAs** beneath it, which in turn must respect
+the hard ceiling set by the **UCs** at the bottom. Promise outward only what the
+weakest layer underneath can support.
+
+## Decision guidance
+
+The first decision is *which instrument a given commitment is*. Use this table:
+
+| Promise is between… | Instrument | Carries financial penalty? | You control the target? |
+| --- | --- | --- | --- |
+| You → external customer | SLA | Usually yes (credits/penalties) | You negotiate it |
+| Internal team → internal team | OLA | No — internal accountability only | Yes, jointly |
+| External supplier → you | UC | Per supplier contract | No — you take what's offered |
+
+The second decision is *how much headroom to build between layers*:
+
+| Situation | Recommended headroom (SLA vs combined underpinnings) |
+| --- | --- |
+| Stable service, mature suppliers | Modest — SLA a touch looser than capability |
+| New service / unproven dependencies | Generous — promise well inside capability until evidence lands |
+| Heavy regulatory or revenue exposure | Generous + redundancy — never sail close to a contractual edge |
+
+Default stance: **never let an SLA equal the raw capability of its underpinnings —
+always leave a deliberate buffer, and never sign an SLA you haven't decomposed
+into OLAs and UCs first.** The buffer is what absorbs the ordinary bad day. The
+stance flips toward tighter promises only when you have redundancy that removes
+a single dependency from the critical path; it flips toward looser ones whenever
+a key segment runs on a supplier whose UC you can't improve.
+
+## Common failure modes
+
+- **The orphan SLA.** *Symptom:* a signed customer target with no internal
+  agreements behind it. *Cause:* sales or leadership committed a number without
+  consulting delivery. *Fix:* decompose it retroactively into OLAs/UCs; if the
+  arithmetic doesn't close, renegotiate the SLA before the first breach does it
+  for you.
+- **OLA gaps on the critical path.** *Symptom:* breaches keep landing on a
+  handoff nobody owns. *Cause:* an internal segment of the journey has no agreed
+  commitment. *Fix:* write the OLA, name the owner, set the response time.
+- **Supplier ceiling ignored.** *Symptom:* you breach whenever a vendor has a
+  perfectly normal incident. *Cause:* your SLA is tighter than the UC allows.
+  *Fix:* loosen the SLA to fit inside the UC, or add a redundant supplier to
+  raise the effective ceiling.
+- **Serial-chain optimism.** *Symptom:* every layer hits its own target yet the
+  end-to-end journey still misses. *Cause:* failure probabilities multiply along
+  a serial chain; "99.9% each" across four hops is not 99.9% overall. *Fix:*
+  budget the SLA against the *combined* journey, not the best single segment.
+- **OLA theatre.** *Symptom:* a binder of internal agreements nobody references.
+  *Cause:* OLAs written for completeness, not because a real SLA depends on them.
+  *Fix:* prune to the handoffs that actually fund a customer promise.
+
+## Signals & metrics
+
+- **SLA attainment %** — proportion of the measurement window the customer-facing
+  target was met. *Good:* comfortably above target with buffer; *bad:* hovering
+  at or below it.
+- **OLA attainment** — each internal segment's commitment vs actual. A green SLA
+  built on red OLAs is borrowed time; watch the underlying layers, not just the
+  top.
+- **Underpinning headroom** — measured margin between the SLA and the combined
+  OLA/UC capability. Shrinking headroom is an early warning that the promise is
+  drifting toward the ceiling.
+- **Breach attribution** — which layer (your team, an internal team, a supplier)
+  each breach traces to. Tells you where to invest or renegotiate.
+- **Decomposition coverage** — share of active SLAs that have been traced to
+  OLAs and UCs. Anything un-decomposed is an unquantified risk.
+
+Avoid gaming: don't declare an SLA "met" on a measurement that excludes the
+segments most likely to fail. End-to-end is the only honest scope.
+
+## Related practices
+
+- **Defining service targets** — once you know which instrument you're writing,
+  this is how you choose the actual number.
+- **Breach handling & penalties** — what the consequence clauses in an SLA
+  actually trigger when you miss.
+- **SLOs & error budgets** (/slo-error-budgets/) — the internal engineering
+  target that should sit *tighter* than any external SLA.
+- **SLAs vs SLOs** (/service-ops-sre-bridge/) — the full account of how the
+  contractual and engineering layers relate without collapsing into each other.
+- **Service reviews & improvement** — where attainment across all three layers
+  gets reviewed and the agreements get renegotiated.

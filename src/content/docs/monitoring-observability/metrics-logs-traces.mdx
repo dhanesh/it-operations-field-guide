@@ -1,0 +1,150 @@
+---
+title: Metrics, logs & traces
+description: Decide which of the three telemetry types to reach for a given question — and stop paying to log everything when a metric would answer it for a fraction of the cost.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Metrics, logs and traces are the three families of telemetry that nearly every
+monitoring stack is built from. A **metric** is a numeric measurement aggregated
+over time — a counter, gauge or histogram such as requests-per-second or error
+count. A **log** is a discrete, timestamped record of one event, usually with
+structured fields. A **trace** follows a single request as it fans out across
+services, recording the timing of each hop. Each answers a different class of
+question at a very different cost, and the central skill is matching the
+question to the cheapest signal that can answer it.
+
+## When to use it
+
+Reach deliberately for a specific signal type when:
+
+- **You need to alert or chart a trend over time** → metrics. They are cheap,
+  pre-aggregated, and constant-cost regardless of traffic.
+- **You need the full detail of one specific event** ("what was in the request
+  that 500'd at 14:32?") → logs. They carry the per-event context metrics throw
+  away.
+- **You need to know where in a multi-service call chain the time or the error
+  came from** → traces. They are the only signal that reconstructs causality
+  across service boundaries.
+- **You are designing instrumentation for a new service** — decide up front
+  which questions each layer must answer, so you collect the right mix rather
+  than logging everything and hoping.
+
+## When NOT to use it
+
+- **Don't use logs for things a metric answers.** Counting events by grepping
+  logs is slow, expensive, and breaks the moment volume grows. If the question
+  is "how many?" or "how fast?", it is a metric. Logging every request to later
+  count them is the single most common cost blunder.
+- **Don't put high-cardinality identifiers in metric labels.** User IDs, request
+  IDs, full URLs as metric dimensions cause a cardinality explosion that can take
+  down your metrics backend. Those identifiers belong in logs and traces, where
+  high cardinality is cheap.
+- **Don't trace everything at 100%.** Full-fidelity tracing of a high-traffic
+  service is ruinously expensive and usually unnecessary; sample, and bias the
+  sampling toward errors and slow requests.
+- **Don't reach for traces when you have a single-service monolith.** The payoff
+  of distributed tracing scales with the number of network hops; for one process,
+  a well-structured log with timing fields often answers the same question.
+
+## How it works
+
+The three signals form a workflow, not a menu — you typically move across them
+during an incident:
+
+1. **Metrics detect and alert.** A dashboard or alert built on metrics tells you
+   *that* something is wrong and roughly where — error rate up on service X,
+   latency p99 climbing.
+2. **Traces localise.** Pull a sample of slow or failed traces for that service
+   to see *which hop* in the request path is responsible — is it the service
+   itself, a downstream dependency, or the database call?
+3. **Logs explain.** Once you know the failing component and a representative
+   request, its logs give you the *why* — the exception, the bad input, the
+   timeout reason.
+4. **Correlate by shared IDs.** The glue is a common identifier (trace/request
+   ID) stamped into metrics exemplars, log lines and spans, so you can jump from
+   a spiking metric to the exact traces to the exact logs without guessing.
+
+The cost shape differs sharply: metrics cost scales with *cardinality* (number
+of distinct label combinations), logs and traces cost scales with *volume*
+(events × retention). Designing telemetry is largely about keeping each on the
+right side of those curves.
+
+## Decision guidance
+
+The core decision is *which signal answers this question most cheaply*. Default
+to the leftmost column that can answer it:
+
+| The question is… | Reach for | Why not the others |
+| --- | --- | --- |
+| How many / how fast / what % (over time) | Metric | Logs to count is slow and costly; traces don't aggregate |
+| What exactly happened in this one event | Log | Metrics dropped the detail; a trace shows timing not payload |
+| Where in the call chain did time/error originate | Trace | Metrics can't attribute across hops; logs lack the stitched path |
+| Is this trend healthy vs last week | Metric | The others have no cheap long-window view |
+| Why did THIS specific request fail | Log (found via trace) | Metrics are aggregate; trace localises but log explains |
+
+Default stance: **instrument metrics first and broadly, logs deliberately and
+structured, traces where you have real service-to-service fan-out.** Metrics are
+your always-on detection layer; logs are your explanation layer, kept structured
+(JSON, queryable fields) and sampled/levelled so volume stays sane; traces are
+your localisation layer for distributed systems, sampled with error-bias. The
+stance shifts toward heavier tracing as your architecture fans out into many
+services, and toward heavier structured logging when you are in a regulated or
+audit-heavy context where per-event records are themselves a requirement.
+
+## Common failure modes
+
+- **Log-to-count.** *Symptom:* the logging bill is the biggest observability
+  line item and queries are slow. *Cause:* using logs to answer aggregate "how
+  many?" questions. *Fix:* emit a counter metric at the event site; drop the log
+  to debug level or sample it.
+- **Cardinality bomb in metrics.** *Symptom:* metrics backend OOMs or ingestion
+  lags after a deploy. *Cause:* a high-cardinality label (user ID, request path
+  with IDs) was added to a metric. *Fix:* remove the offending label; move that
+  dimension to logs/traces; bound label values to a known small set.
+- **Orphaned signals.** *Symptom:* you have all three signal types but can't
+  pivot between them during an incident. *Cause:* no shared correlation ID across
+  metrics exemplars, logs and spans. *Fix:* propagate a trace/request ID through
+  the whole stack and stamp it on every signal.
+- **Trace everything.** *Symptom:* tracing storage cost rivals the production
+  fleet. *Cause:* 100% sampling on high-traffic paths. *Fix:* head- or tail-based
+  sampling with error/slow bias; keep a low baseline rate plus all errors.
+- **Structured-logging absent.** *Symptom:* incident debugging is regex
+  archaeology. *Cause:* free-text log lines with no fields. *Fix:* emit
+  structured logs with consistent keys so they're queryable, not just readable.
+
+## Signals & metrics
+
+- **Telemetry cost per signal type** — track spend split across metrics, logs,
+  traces. *Healthy:* metrics cheap and flat, logs and traces governed by
+  sampling/retention. *Bad:* logs dominating and growing super-linearly with
+  traffic.
+- **Metric cardinality** — distinct time-series count per metric and total.
+  *Healthy:* bounded, predictable. *Bad:* a single metric with millions of
+  series, or a step-change after a deploy.
+- **Log volume and sampling rate** — events ingested per second and the fraction
+  retained. Watch for unbounded growth; cap with levels and sampling.
+- **Trace sampling rate and error capture** — baseline sample % plus whether
+  100% of errors/slow requests are captured. Aggregate detection comes from
+  metrics; per-request answers from the captured traces.
+- **Cross-signal correlation coverage** — fraction of requests where you can
+  pivot metric → trace → log via a shared ID. Low coverage predicts slow
+  incidents.
+
+Avoid gaming: don't suppress log volume by simply dropping error logs to hit a
+cost target — that blinds the explanation layer. Reduce volume by demoting noisy
+*info/debug* lines and sampling successes, never by discarding failures.
+
+## Related practices
+
+- **The four golden signals** — latency, traffic, errors and saturation are
+  almost always expressed as metrics built from this raw material.
+- **Instrumentation & telemetry** — the practice of actually emitting these
+  three signals from your code and infrastructure.
+- **Observability vs monitoring** — whether your mix of signals lets you ask new
+  questions or only pre-planned ones.
+- **Choosing good SLIs** (reliability cluster) — SLIs are computed from these
+  signals, usually from metrics.

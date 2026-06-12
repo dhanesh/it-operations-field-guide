@@ -1,0 +1,159 @@
+---
+title: Relationships & service maps
+description: Decide which dependency edges to model and how deep to go — so your service maps can actually answer "what is affected?" during an incident or change, without becoming an unmaintainable hairball.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Relationships are the dependency edges between configuration items: this
+application *runs on* that host, *uses* that database, *depends on* that payment
+gateway, *is part of* that business service. A **service map** is the connected
+graph those edges form — the picture of how a consumer-facing service is actually
+delivered by the layers of infrastructure and software beneath it.
+
+A flat inventory of configuration items tells you *what* you have. The
+relationships are what let you reason about it. They turn the database from a list
+into a model that answers the question that matters under pressure: *if this node
+fails or changes, which services degrade, and who needs to know?* Impact analysis,
+blast-radius assessment, and dependency-aware recovery are all just graph
+traversals over these edges — and they are only as good as the edges are accurate.
+
+## When to use it
+
+Model relationships and build service maps when:
+
+- **Impact analysis is the bottleneck.** During incidents, "what does this support
+  / what does this depend on?" is answered by tracing edges, not by guessing.
+- **Changes need blast-radius assessment.** [Change enablement](/change-enablement/)
+  cannot weigh risk without knowing what a change touches downstream and upstream.
+- **You have shared, layered infrastructure.** A database, message bus, or auth
+  service that many things depend on is exactly where an unmodeled dependency
+  becomes a surprise outage.
+- **Recovery order matters.** Bringing a service back up correctly often requires
+  knowing the dependency sequence — the map encodes it.
+
+## When NOT to use it
+
+- **Don't map a service no one needs to reason about.** A standalone tool with no
+  dependents and no critical dependencies gains nothing from an elaborate map; the
+  edges are maintenance cost with no decision attached.
+- **Don't model every possible edge to maximal depth.** A service map traced down
+  to every library and config file is a hairball no human can read and no process
+  can keep accurate. Model the edges that change impact decisions; stop where the
+  next level of detail wouldn't change any action.
+- **Don't hand-draw relationships for volatile infrastructure.** Edges among
+  autoscaling or ephemeral resources churn faster than manual mapping can track —
+  derive those from [discovery](/configuration-asset-management/discovery/) or
+  model them only at the stable abstraction.
+- **Don't build the map as a one-time diagram.** A static architecture picture
+  drawn once and never reconciled is not a service map; it's a historical artifact
+  that will mislead the first responder who trusts it.
+
+## How it works
+
+1. **Choose relationship types.** Pick a small, meaningful vocabulary of edge
+   types — typically *depends on*, *runs on / hosted on*, *uses*, *connects to*,
+   and *is part of* (composition). Direction matters: it's what distinguishes
+   "what's affected if this fails" (downstream) from "what could be the cause"
+   (upstream).
+2. **Anchor on the consumer-facing service.** Start from a business or technical
+   service the consumer cares about and map *downward* to what delivers it. This
+   keeps the map decision-relevant rather than an exhaustive infrastructure dump.
+3. **Set a depth boundary.** Decide how many layers down you model. A common,
+   defensible stance: service → application → critical backing stores and external
+   dependencies, and stop. Going deeper is justified only where the deeper edge
+   changes an impact or change decision.
+4. **Populate edges.** Derive relationships from [discovery](/configuration-asset-management/discovery/)
+   where they're machine-observable (network flows, deployment manifests, runtime
+   dependencies); model the rest (logical "is part of" groupings, business-service
+   composition) deliberately, with an owner.
+5. **Traverse for impact.** With edges in place, impact analysis is a directed
+   traversal: failed node → walk downstream edges → set of affected services and
+   owners. Change blast radius is the same traversal from the change target.
+6. **Reconcile.** Re-verify edges against the live estate on a cadence; flag edges
+   that discovery can no longer confirm so they're investigated, not silently
+   trusted.
+
+## Decision guidance
+
+The defining choice is **which edges to model and how deep to traverse.** Too few
+or too shallow and impact analysis misses real dependencies; too many or too deep
+and the map is an unmaintainable, unreadable hairball.
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Model this dependency? | Yes if its failure would degrade a service someone cares about | It's an incidental edge that changes no impact or change decision |
+| How deep to map? | Service → app → critical backing stores & external deps, then stop | A deeper edge demonstrably changes an impact/recovery/change decision |
+| Discovery-derived or hand-modeled edge? | Discovery wherever the edge is machine-observable | The relationship is logical/business (composition, ownership grouping) → model with an owner |
+| One canonical map or per-team views? | One model, multiple filtered views | Never — divergent maps that each claim truth are a reconciliation nightmare |
+| Trust an edge discovery can't confirm? | Flag it for verification, don't silently rely on it | It's a deliberately hand-modeled logical edge with an accountable owner |
+
+Default stance: **model dependency edges around criticality, not completeness —
+deep enough to answer impact for the services that matter, shallow enough that
+every edge stays accurate.** The over-modeling trap is more seductive here than
+anywhere, because a richer graph *looks* more authoritative. It isn't: an edge you
+can't keep accurate is worse than a missing one, because responders trace it and
+act on a dependency that no longer exists.
+
+## Common failure modes
+
+- **The hairball.** *Symptom:* a service map so dense no one can read it, and
+  whose edges no one trusts. *Cause:* modeling every possible relationship to
+  maximal depth. *Fix:* prune to criticality-bearing edges; set and enforce a
+  depth boundary tied to whether the edge changes a decision.
+- **Phantom edges.** *Symptom:* impact analysis points responders at dependencies
+  that were decommissioned months ago. *Cause:* relationships modeled once,
+  never reconciled. *Fix:* reconcile edges against discovery on a cadence; flag
+  unconfirmable edges rather than leaving them to mislead.
+- **One-directional blindness.** *Symptom:* you can see what a service depends on
+  but not what depends on *it*, so a change to a shared component surprises
+  everyone downstream. *Cause:* edges modeled without usable direction or without
+  reverse traversal. *Fix:* ensure edges carry direction and the tooling can walk
+  both ways — downstream for impact, upstream for cause.
+- **The frozen diagram.** *Symptom:* a pretty architecture map drawn during a
+  project, now silently wrong. *Cause:* treating the map as documentation, not a
+  reconciled model. *Fix:* make the map a live view over the configuration
+  database, refreshed by discovery, not a hand-drawn picture.
+- **Missing the shared spine.** *Symptom:* an outage in a common dependency
+  (auth, a shared database) has far wider impact than anyone predicted. *Cause:*
+  the heavily-shared CIs were under-modeled. *Fix:* prioritise mapping edges
+  *into* high-fan-in shared components; that's where impact analysis pays off
+  most.
+
+## Signals & metrics
+
+- **Relationship accuracy %** — sampled edges that match reality. The edge
+  equivalent of CI accuracy, and just as load-bearing. *Good:* high for
+  critical-service maps; *bad:* unmeasured.
+- **Map coverage of critical services** — share of consumer-facing services with a
+  current, reconciled dependency map. *Good:* full coverage of the tier that
+  matters; coverage of trivial services is not the goal.
+- **Stale-edge age** — time since each edge was last confirmed by discovery or
+  review. *Good:* a bounded ceiling; *bad:* a long tail of never-reconfirmed
+  edges.
+- **% incidents/changes that used the map** — did impact analysis actually consult
+  it? *Good:* high and rising; *bad:* near zero, meaning the map isn't trusted.
+- **Surprise-dependency count** — post-incident findings of "an unmapped
+  dependency caused/widened this". A lagging indicator that the map is missing
+  load-bearing edges; drive it down.
+
+Avoid gaming: don't inflate coverage by auto-importing every observable edge —
+unfiltered import produces a hairball whose accuracy is unknowable. Read coverage
+together with accuracy and with the surprise-dependency count, which is the
+honest test of whether the map reflects reality.
+
+## Related practices
+
+- **The CMDB & configuration items** — the nodes these relationships connect; the
+  edges are only as meaningful as the CIs are well-scoped.
+- **Discovery & reconciliation** — derives and re-verifies machine-observable
+  edges, keeping the map from freezing into fiction.
+- **Incident management** — the primary consumer: impact analysis during an
+  outage is a downstream traversal of these edges.
+- **Change enablement** — uses the same graph to assess the blast radius of a
+  proposed change before it's authorised.
+- **Problem management** — uses upstream traversal to reason about which shared
+  component could be the common cause of recurring incidents.

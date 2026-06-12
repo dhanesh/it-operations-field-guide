@@ -1,0 +1,56 @@
+---
+title: Postmortems
+description: How to turn an incident into durable learning — running blameless reviews, reconstructing timelines honestly, finding contributing factors instead of a single scapegoat-cause, and writing action items that actually close.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+A postmortem is the structured write-up and review a team produces *after* an
+incident is resolved. Its job is not to record what broke for posterity — it is
+to convert one painful event into changes that stop the next one. The output
+that matters is not the document; it is the set of system improvements that ship
+because of it. A cluster of postmortems with beautiful narratives and zero
+closed action items has failed, however well-written.
+
+The single hardest part is cultural, not technical. The instinct after an outage
+is to find who did it and make sure they feel it. That instinct reliably
+produces *less* safe systems: people hide mistakes, route around the review, and
+the real contributing factors — the missing guardrail, the confusing UI, the
+alert that never fired — stay invisible. Blameless postmortems exist to defeat
+that instinct deliberately, so the organisation can see how the failure actually
+happened.
+
+## What a postmortem is, and is not
+
+- **It is a learning artifact, not a verdict.** The goal is an accurate model of
+  how a complex system failed, not an assignment of fault.
+- **It is about systems, not heroes or villains.** "Why did a reasonable person,
+  with the information they had, take that action?" is the operative question.
+- **It is judged by follow-through, not prose.** Action items that ship are the
+  product; the narrative is the means.
+- **It is not free.** A full postmortem costs hours of senior time. Reserve it
+  for incidents that clear a trigger bar, and run lighter reviews for the rest.
+
+## Why this matters operationally
+
+- **Recurrence is the most expensive failure.** The same root cause hitting
+  twice means the first incident taught you nothing. Postmortems exist to drive
+  the recurrence rate down.
+- **Blameless culture is a precondition for honesty.** You cannot reconstruct a
+  true timeline from people who are protecting themselves. Psychological safety
+  is the input that makes every other part work.
+- **Single-root-cause thinking is a trap.** Real incidents have a chain of
+  contributing factors; stopping at "the one cause" fixes a symptom and leaves
+  the system just as fragile.
+- **Untracked action items are the silent killer.** Most postmortem programs die
+  not from bad reviews but from action items that are written, applauded, and
+  never closed.
+
+## Topics in this cluster
+
+- [Blameless culture](/postmortems/blameless-culture/) — the psychological-safety foundation, how to keep blame out of the room, and where "blameless" must not become "accountability-free".
+- [Writing a postmortem](/postmortems/writing-postmortems/) — the document structure, timeline reconstruction, and the trigger criteria that decide when one is warranted.
+- [Contributing factors & systems thinking](/postmortems/contributing-factors/) — why single-root-cause fixation is a trap, and how to map the full chain of conditions that let an incident through.
+- [Action items & follow-through](/postmortems/action-items/) — how to write owned, dated, verifiable actions and actually drive them to closure.
+- [Incident learning reviews](/postmortems/learning-reviews/) — the meeting and the dissemination: running the review and spreading what was learned beyond the people in the room.

@@ -1,0 +1,173 @@
+---
+title: Major incident handling
+description: Decide when to declare a major incident and how to run one — standing up an incident commander, a war room, and dedicated comms — so the rare high-impact event gets coordinated response instead of chaos.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A major incident is the rare, high-impact event that the normal incident flow
+cannot handle: a full outage of a critical service, a wide-blast-radius failure,
+a security breach, or anything where the cost of slow or uncoordinated response
+is severe. Major incident handling is the heavier process you switch into for
+these — it adds a dedicated **incident commander** to own the response, a
+**war room** (physical or virtual) to coordinate it, and a **communications
+lead** to keep stakeholders informed, so the technical responders can focus
+entirely on restoring service.
+
+The purpose is coordination under pressure. The thing that kills response to big
+incidents is not lack of technical skill — it's five smart people working in
+parallel without anyone holding the whole picture, making conflicting changes,
+and nobody owning the decision or the message. Major incident handling exists to
+put a single brain in charge of the response.
+
+## When to use it
+
+Declare a major incident when one or more is true:
+
+- **A critical service is fully down** or severely degraded for a large share of
+  consumers.
+- **Impact is at your top priority band (P1)** and meets your documented
+  major-incident criteria.
+- **The blast radius is unknown or spreading** — you can't yet bound how bad it
+  is, which is itself a reason to over-resource.
+- **It crosses multiple teams/domains** and needs coordinated, simultaneous work.
+- **It has regulatory, financial, safety, or serious reputational exposure** —
+  e.g. a payments outage, a data breach, a safety-critical system.
+- **Restoration will need authority decisions** (take systems offline, invoke
+  vendor severity-1, engage leadership/legal/comms).
+
+The bias on the threshold is deliberately toward **declaring early.** It is
+cheap to stand down a major incident that turned out smaller than feared;
+it is expensive to spin one up forty minutes late.
+
+## When NOT to use it
+
+- **Don't invoke the major process for routine incidents.** A single-user outage
+  or a degraded non-critical service does not need a commander and a war room —
+  the overhead (pulling senior people off other work, leadership attention) is
+  real. Run it through the standard lifecycle.
+- **Don't declare major just to get faster attention.** If your standard process
+  is too slow for ordinary P2s, fix the standard process — don't abuse the major
+  declaration as a queue-jump. Crying major erodes the response when a real one
+  lands.
+- **Don't keep a major incident running once it's contained.** The moment impact
+  drops below threshold and the path to full restore is clear and owned,
+  de-escalate to the standard flow — holding the war room open ties up people who
+  are no longer needed.
+- **Don't run a major incident without a single commander.** "Everyone's senior,
+  we'll coordinate ourselves" is the failure mode the whole process exists to
+  prevent. If you're not willing to name one commander, you're not actually
+  running a major incident.
+
+## How it works
+
+1. **Declare.** Anyone meeting the criteria can trigger a major-incident
+   declaration — make declaration low-friction and no-blame. Declaration starts
+   the heavier process and notifies the standing roles.
+2. **Appoint the incident commander (IC).** One person owns the *response* — not
+   necessarily the most senior engineer, but whoever can coordinate: assign work,
+   make/ratify decisions, control the tempo. The IC does not usually fix things
+   themselves; they run the response.
+3. **Stand up the war room.** A single coordination space — a bridge call, a
+   dedicated chat channel, or a physical room. All response activity and
+   decisions flow through it so there is one source of truth.
+4. **Assign supporting roles.** A **communications lead** owns stakeholder
+   updates so the IC and engineers aren't interrupted; a **scribe** keeps the
+   timeline; **subject-matter responders** work the technical streams the IC
+   assigns. (On a small team one person may wear two hats — but never combine IC
+   and comms in a fast-moving event.)
+5. **Run the response loop.** The IC drives a repeating cycle: assess current
+   state → decide next action → assign it → set a check-back time → reassess.
+   One change at a time where possible; coordinate so responders don't collide.
+6. **Communicate on a cadence.** The comms lead issues regular stakeholder
+   updates on a fixed interval (see [communication](/incident-management/communication/))
+   even when the update is "no change, still investigating."
+7. **Restore and verify** service for consumers, confirm the symptom is genuinely
+   gone, then **declare all-clear** — deliberately, not on the first green
+   dashboard.
+8. **Stand down and hand off.** Close the major incident, ensure a problem record
+   exists for the cause, and schedule a postmortem. Major incidents always earn a
+   postmortem.
+
+## Decision guidance
+
+| Question | Guidance |
+| --- | --- |
+| Declare or not? | If in genuine doubt at the top priority band, declare — standing down is cheap |
+| Who should be IC? | Best coordinator available, not the deepest technical expert (you need them fixing) |
+| Should the IC also fix? | No — the IC coordinates; fixing pulls them out of the picture |
+| Combine IC and comms roles? | Only on a tiny team and a slow-moving event; never in a fast P1 |
+| When to declare all-clear? | Only after consumer-verified restoration and a watch period for intermittent faults |
+| Postmortem needed? | Always for a major incident |
+
+Default stance: **declare early, name one commander, and keep the commander out
+of the keyboard.** The two non-negotiables: a single IC (response coordination
+cannot be a committee), and separation of the fixing from the coordinating. The
+threshold flexes by organisation, but the bias is always to over-declare rather
+than under-declare — the asymmetry of cost favours it.
+
+## Common failure modes
+
+- **No single commander.** *Symptom:* parallel uncoordinated work, conflicting
+  changes, no one owning the decision. *Cause:* nobody took (or was given) the IC
+  role. *Fix:* declaration must appoint an IC; make "who is IC?" the first
+  question on the bridge.
+- **Player-coach overload.** *Symptom:* the IC is head-down debugging and the
+  response loses coordination. *Cause:* the most capable engineer was made IC and
+  reverted to fixing. *Fix:* separate the roles explicitly; if the IC must dive
+  in, they hand the IC role to someone else first.
+- **Comms starves the fix — or the fix starves comms.** *Symptom:* either
+  responders are constantly interrupted for updates, or stakeholders go dark and
+  panic. *Cause:* no dedicated comms lead. *Fix:* split comms off as its own role
+  on a fixed update cadence.
+- **The reluctant declaration.** *Symptom:* a clear major incident is run as a
+  normal one for the first hour, then escalated late and chaotically. *Cause:*
+  high friction or stigma around declaring. *Fix:* low-friction, no-blame
+  declaration that anyone can trigger; reward declaring early.
+- **Premature all-clear.** *Symptom:* the major incident is closed, then the
+  outage returns and you re-declare — worse, with credibility spent. *Cause:*
+  calling it on a dashboard, not consumer verification. *Fix:* deliberate
+  all-clear criteria — verified restoration plus a watch period.
+- **No learning loop.** *Symptom:* the same class of major incident recurs.
+  *Cause:* close-and-move-on with no postmortem or problem record. *Fix:* a major
+  incident is not closed until a postmortem is scheduled and a problem record
+  exists.
+
+## Signals & metrics
+
+- **MTTR for major incidents** — declaration to verified all-clear, tracked
+  separately from ordinary incidents. This is the headline number; *good:*
+  trending down event-over-event.
+- **Time-to-declare** — incident start to major declaration. *Good:* short; a
+  long lag is reluctant-declaration, which inflates total impact.
+- **Time-to-engage roles** — declaration to IC and comms lead in place. *Good:*
+  minutes; slow role assembly is wasted downtime.
+- **% major incidents with a completed postmortem** — *target:* 100%. Anything
+  less means the learning loop is broken.
+- **Re-declaration / recurrence rate** — majors that re-open or recur from the
+  same cause. *Bad:* a non-trivial rate signals premature all-clears or unactioned
+  postmortems.
+- **Stakeholder-update cadence adherence** — proportion of majors where comms went
+  out on the promised interval. *Bad:* gaps correlate with stakeholder panic and
+  escalations-about-the-escalation.
+
+Avoid gaming: don't suppress the major-incident *count* as a success metric — it
+pressures teams to under-declare to keep the number low, which is the exact
+opposite of the behaviour you want. Measure how well majors are *run*, not how
+few are declared.
+
+## Related practices
+
+- **Impact, urgency & priority** — the top priority band is the usual
+  major-incident declaration threshold.
+- **Escalation & swarming** — a major incident is a coordinated swarm with a
+  named commander; escalation feeds into the declaration.
+- **Stakeholder communication** — the comms-lead role and the update cadence are
+  detailed there.
+- **Incident command system** (later cluster) — the SRE-world articulation of the
+  same commander/roles model.
+- **Postmortems** (later cluster) — the mandatory downstream learning step for
+  every major incident.

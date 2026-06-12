@@ -1,0 +1,60 @@
+---
+title: Toil & Automation
+description: The operational-load toolkit — how to recognise toil, measure and cap it, and decide which toil to automate by payback rather than reflex, so engineers spend their hours on work that compounds.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is about the work that keeps a service running but never makes it
+better — and what to do about it. Every operations team accumulates a steady
+drip of manual chores: restarting a stuck process, rotating a certificate by
+hand, re-running a failed job, copying numbers into a weekly report. Each one
+feels small. Together they quietly consume the hours that should be going into
+the engineering that would stop the chores recurring. This cluster gives you a
+name for that work (toil), a way to measure and cap it, and a disciplined basis
+for deciding which of it to automate away — and, just as importantly, which to
+leave alone.
+
+## The central idea
+
+Two claims sit underneath everything here:
+
+- **Toil is measured and capped, not just complained about.** You cannot manage
+  what you don't count. The discipline is to track toil as a fraction of where
+  engineering time actually goes, set a ceiling on it, and treat breaching that
+  ceiling as a signal that demands a response — not as the normal background
+  hum of operations.
+- **Automation is justified by payback, not reflex.** "We should automate this"
+  is an investment decision, not a moral one. The right question is whether the
+  time the automation saves over its lifetime exceeds the time to build *and
+  maintain* it — and whether the task is stable and safe enough that a machine
+  doing it is better than a human doing it. Plenty of toil should be tolerated;
+  plenty of automation should never be built.
+
+Get both right and your team's hours flow toward work that compounds — systems
+that need less human babysitting over time — instead of draining into a bucket
+that never empties.
+
+## Why this matters operationally
+
+- **Toil load predicts burnout and attrition.** A team buried in repetitive
+  manual work is a team that is not improving the service and is quietly losing
+  its best engineers. Capping toil is a retention and reliability lever at once.
+- **It makes "should we automate this?" a decidable question.** Instead of
+  automating whatever is most annoying this week, you rank candidates by payback
+  and risk, and you can defend the ones you *chose not to* build.
+- **It protects project time.** A toil cap is a budget that forces the
+  conversation about whether to staff up, push back on demand, or invest in
+  removing the toil at its source.
+- **It exposes broken processes.** Toil is often a symptom — a fragile system,
+  a missing guardrail, a bad default. Measuring it surfaces the upstream defect
+  worth fixing instead of the chore worth scripting.
+
+## Topics in this cluster
+
+- [What counts as toil](/toil-automation/defining-toil/) — the precise test for separating toil from real engineering and from one-off work, so you tag the right things.
+- [Measuring & budgeting toil](/toil-automation/measuring-toil/) — how to count toil hours, express them as a share of time, and set and defend a ceiling.
+- [Automation strategy](/toil-automation/automation-strategy/) — the payback math for automate-vs-tolerate and the runbook → script → self-heal ladder.
+- [Self-healing systems](/toil-automation/self-healing/) — when to let the system remediate itself automatically, and the guardrails that keep that from becoming a hazard.
+- [Balancing toil & project work](/toil-automation/toil-vs-engineering/) — how to hold the line between keeping the lights on and the engineering that turns the lights off.

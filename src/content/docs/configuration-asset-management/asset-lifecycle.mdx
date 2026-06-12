@@ -1,0 +1,157 @@
+---
+title: Asset lifecycle & inventory
+description: Decide how to track hardware, software, licences, and cloud resources across their value-bearing life — procurement to disposal — and where asset records should and shouldn't overlap with your configuration model.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Asset management tracks things as items of *value*: their procurement, ownership,
+cost, contractual terms, licence entitlements, and eventual disposal. The asset
+lifecycle is the path each item travels — requested, procured, received,
+deployed, in-service, maintained, retired, and disposed of — with a record kept at
+every stage. The inventory is the resulting register of what you own (or lease),
+what it cost, who's accountable, and where it is in that lifecycle.
+
+This is distinct from, but overlaps with, the configuration model. A configuration
+item is modeled to answer *operational* questions (what's affected if it fails). An
+asset is tracked to answer *financial, contractual, and accountability* questions
+(do we own it, are we licensed, what does it cost, when does it expire, has it been
+securely disposed of). Many things are both — a production server is an asset
+*and* a CI — but the two views serve different decisions and shouldn't be
+collapsed into one undifferentiated record.
+
+## When to use it
+
+Track the asset lifecycle deliberately when:
+
+- **Spend and contracts are material.** Hardware refresh cycles, software licence
+  renewals, and cloud commitments are real money; an inventory is how you avoid
+  paying for what you don't use or under-providing what you do.
+- **Licence compliance carries risk.** Software audits and true-ups have financial
+  and legal teeth; you need authoritative entitlement-vs-deployment data.
+- **Secure disposal is required.** Decommissioned hardware holding data, or cloud
+  resources holding secrets, must be tracked through to verified disposal —
+  especially under regulatory or security obligations.
+- **Accountability must be auditable.** "Who is responsible for this, and is it
+  accounted for?" needs a register, not a recollection.
+
+## When NOT to use it
+
+- **Don't run heavyweight asset tracking on trivial, low-value, fungible items.**
+  Tracking every cheap peripheral through a full lifecycle costs more in process
+  than the items are worth. Set a value threshold below which you don't bother.
+- **Don't duplicate the configuration model in the asset register (or vice
+  versa).** Recording full dependency maps in an asset tool, or full contractual
+  terms on every CI, creates two half-maintained copies. Keep each view to its
+  purpose and link them by a shared key.
+- **Don't manually inventory fast-churning cloud resources as if they were
+  capital assets.** Ephemeral, consumption-billed cloud resources are tracked
+  through cost/usage tooling and tagging, not a hardware-style asset register —
+  the lifecycle model that fits a server doesn't fit a spot instance.
+- **Don't track lifecycle stages no decision depends on.** If you'll never act
+  differently based on a stage being recorded, recording it is pure overhead.
+
+## How it works
+
+The lifecycle stages, with the record kept at each:
+
+1. **Request & procure.** An asset is requested and approved; procurement records
+   the purchase order, cost, vendor, and contractual terms. Often initiated via
+   [service request fulfillment](/service-request-fulfillment/).
+2. **Receive & register.** On arrival, the item enters the inventory with a unique
+   identifier, owner, location, and warranty/support terms. This is the
+   authoritative birth of the asset record.
+3. **Deploy & link.** As the asset is put into service it usually becomes (or
+   links to) a configuration item, joining the operational model via a shared key.
+   This link is what lets you cross-reference "what we own" with "what we run".
+4. **Operate & maintain.** Through its in-service life the record tracks status,
+   moves, maintenance, warranty expiry, and — for software — licence entitlement
+   vs actual deployment.
+5. **Retire.** When the item leaves service its asset record and any linked CI are
+   marked retired together, so the configuration model doesn't carry a ghost.
+6. **Dispose.** Final stage: secure data destruction, contractual return or
+   resale, licence reclamation, and a verified disposal record — the auditable
+   proof the item is gone and accounted for.
+
+The defining artifacts are the **asset register** (financial/contractual record),
+its **link to the CI** (operational record), and the **disposal evidence** that
+closes the loop.
+
+## Decision guidance
+
+The core choices are *what to track as an asset*, *how its record relates to the
+CI*, and *how much lifecycle ceremony each asset class deserves*.
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Track this thing as an asset? | Yes if it carries cost, licence, or disposal obligation worth managing | It's below a sensible value threshold and fungible → skip formal tracking |
+| Asset record and CI: one record or two linked? | Two views linked by a shared key — asset for value/contract, CI for operations | A tiny estate where one combined record genuinely suffices |
+| Manual register or usage/tag-driven? | Manual/register for durable capital assets; tag- and usage-driven for cloud | The cloud resource is a long-lived committed reservation behaving like a capital asset |
+| How much lifecycle ceremony? | Proportional to value and risk — full lifecycle for high-value/regulated, light for the rest | A disposal/compliance obligation forces full ceremony regardless of value |
+| Whose system is authoritative? | The asset register owns cost/contract; the CMDB owns operational state | Never let both claim authority over the same field — pick one source per field |
+
+Default stance: **let the asset register and the configuration model be two
+purpose-built views linked by a shared identifier, each authoritative for its own
+fields, and scale lifecycle rigor to the asset's value and risk.** The expensive
+mistake is collapsing the two — you get one bloated record that's authoritative
+for nothing and accurate for less.
+
+## Common failure modes
+
+- **The ghost asset.** *Symptom:* records (and linked CIs) for hardware long since
+  decommissioned, inflating impact analysis and licence counts. *Cause:* no
+  retirement step tied to disposal. *Fix:* retire the asset record and its CI
+  together at decommission, with disposal evidence required to close.
+- **Licence drift.** *Symptom:* a surprise true-up bill because deployment quietly
+  outgrew entitlement. *Cause:* entitlement and actual deployment tracked
+  separately (or not at all). *Fix:* reconcile licence entitlement against
+  discovered deployment on a cadence; flag the gap before the auditor does.
+- **The two-register problem.** *Symptom:* the asset tool and the CMDB disagree
+  about what exists and who owns it. *Cause:* duplicated, independently-maintained
+  copies with no shared key. *Fix:* link them by a single identifier and make each
+  authoritative for its own fields, not for the other's.
+- **Untracked disposal.** *Symptom:* decommissioned hardware or cloud resources
+  with no proof of secure data destruction. *Cause:* the lifecycle stops at
+  "retired", not "disposed". *Fix:* require verified disposal evidence as the
+  closing record; treat unverified disposal as an open security risk.
+- **Cloud asset blindness.** *Symptom:* runaway cloud spend on resources nobody
+  owns. *Cause:* applying a hardware-style register to consumption-billed cloud.
+  *Fix:* govern cloud assets via tagging, ownership tags, and cost/usage tooling,
+  not a capital-asset register.
+
+## Signals & metrics
+
+- **Inventory accuracy %** — sampled asset records that match physical/actual
+  reality. The asset twin of CI accuracy. *Good:* high for high-value classes;
+  *bad:* unaudited.
+- **Licence compliance position** — entitlement minus deployed usage per product.
+  *Good:* a small, known buffer; *bad:* unknown, or a deployment overhang
+  exposed only at audit.
+- **Stale-record age** — time since each asset's status was last verified. *Good:*
+  bounded; *bad:* a tail last touched at receipt.
+- **Disposal verification rate** — share of retired assets with verified disposal
+  evidence. *Good:* near-total for data-bearing/regulated assets; *bad:* a backlog
+  of "retired but unaccounted-for" items.
+- **Unaccounted / orphaned-asset count** — discovered or deployed items with no
+  matching register entry or owner. A direct measure of inventory blind spots.
+
+Avoid gaming: don't report inventory accuracy from the register's own self-
+consistency — it must be sampled against the real estate (and against discovery),
+or you're just confirming the register agrees with itself. Likewise, "retired"
+counts mean nothing without disposal verification behind them.
+
+## Related practices
+
+- **The CMDB & configuration items** — the operational counterpart; assets link to
+  CIs by a shared key, each view authoritative for its own fields.
+- **Discovery & reconciliation** — finds deployed assets and licence usage,
+  reconciling them against the register to surface drift and orphans.
+- **Data accuracy & governance** — the ownership and audit cadence that keeps the
+  inventory honest after launch.
+- **Service request fulfillment** — the front door through which many assets are
+  requested and procured.
+- **Change enablement** — deployment, moves, and retirements are changes that
+  should update the asset record as a side effect.

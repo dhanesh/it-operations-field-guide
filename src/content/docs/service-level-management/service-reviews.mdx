@@ -1,0 +1,147 @@
+---
+title: Service reviews & improvement
+description: Run the recurring review where attainment is examined, trends are caught early, and targets get renegotiated — turning service-level data into action instead of a filed report.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A service review is the scheduled conversation — usually between provider and
+customer or consuming team — where you look at attainment against the agreements,
+examine the trend behind the headline, decide what to improve, and renegotiate
+targets that no longer fit. It's the loop that stops service level management
+from being a one-time negotiation followed by silent drift. Without it, reports
+get produced and filed, breaches recur unaddressed, and targets calcify until
+they're either meaningless or impossible.
+
+## When to use it
+
+Run a formal review cadence when:
+
+- **An active agreement exists** with attainment data accumulating against it —
+  the review is where that data earns its keep.
+- **You need a standing forum for trend, not just incident.** Reviews catch slow
+  degradation that no single incident triggers.
+- **The customer relationship needs maintenance** beyond breach-driven contact —
+  a regular review keeps it from going adversarial.
+- **Targets are aging** and need periodic testing against current reality and
+  current needs.
+- **Improvement actions need an owner and a deadline** — the review is where they
+  get assigned and chased.
+
+## When NOT to use it
+
+- **Don't schedule heavyweight reviews for a stable, low-stakes internal
+  service.** A quarterly glance may be plenty; monthly formal reviews for
+  something nobody worries about is calendar pollution.
+- **Don't run a review with no decisions on the table.** A meeting that only
+  reads the report aloud should be an email. Reviews exist to *decide* — adjust a
+  target, fund an improvement, escalate a supplier.
+- **Don't use the review as the only channel for breaches.** A serious breach
+  needs a response now, not at the next scheduled review (see breach handling).
+- **Don't let the review become a blame tribunal.** If it turns into hunting for
+  someone to punish, teams will game the numbers feeding it and the data goes
+  dark. Keep it focused on the system, not the scapegoat.
+
+## How it works
+
+1. **Set a cadence matched to stakes and volatility.** Monthly for high-stakes or
+   fast-changing services, quarterly for stable ones. The cadence should be fast
+   enough to catch a trend before it becomes a breach.
+2. **Prepare the pack in advance.** Attainment vs target, the trend over several
+   periods, the incidents that drove any gap, supplier (UC) and internal (OLA)
+   performance, and the status of prior action items. Circulate before, not at,
+   the meeting.
+3. **Read the trend, not just the period.** A single green month means little if
+   the line is sloping toward red. Look at direction and rate, not just the
+   current value.
+4. **Decide and assign.** For each gap or risk, agree an action with a named
+   owner and a date. For each target that no longer fits, decide whether to
+   renegotiate up or down.
+5. **Renegotiate targets on evidence.** If a target is consistently beaten with
+   room to spare, consider tightening it (or it's not constraining anything); if
+   consistently missed, decide between investing in the service or honestly
+   loosening the target.
+6. **Close the loop.** Track action items to completion across reviews; an action
+   list that never shrinks means the review isn't driving change.
+
+## Decision guidance
+
+Two decisions dominate: **how often to review**, and **when to renegotiate a
+target rather than just report it**.
+
+| Service profile | Review cadence |
+| --- | --- |
+| High-stakes / revenue-critical / volatile | Monthly, with a formal pack |
+| Standard external service, stable | Quarterly |
+| Internal, best-effort, low change | Semi-annual or on-demand |
+
+When to renegotiate a target:
+
+| Pattern over 2–3 periods | Action |
+| --- | --- |
+| Consistently beaten with large margin | Tighten the target, or retire it as non-constraining |
+| Met but margin shrinking each period | Investigate trend; pre-empt before it breaches |
+| Consistently missed, service is fine for users | Loosen the target — it was set too tight |
+| Consistently missed, users genuinely hurt | Fund a reliability improvement; hold the target |
+
+Default stance: **review at a cadence that catches trends before they breach,
+and treat the review as a decision forum — every gap leaves with an owner and a
+date, every target gets tested against evidence.** Renegotiate readily when the
+data says a target is wrong, but only through the review with a written
+rationale, never as a reflex to a single red period. The stance shifts toward
+more frequent, heavier reviews as penalty exposure and change rate climb, and
+toward lighter ones for stable, low-stakes services.
+
+## Common failure modes
+
+- **The read-aloud review.** *Symptom:* a recurring meeting where the report is
+  narrated and nothing is decided. *Cause:* no decisions framed in advance.
+  *Fix:* require each item to come with a proposed decision; cancel the meeting
+  if there are none.
+- **Trend blindness.** *Symptom:* a breach surprises everyone despite months of
+  reports. *Cause:* reviews looked only at the current period, never the slope.
+  *Fix:* put multi-period trend at the top of every pack.
+- **The zombie action list.** *Symptom:* improvement actions roll over review
+  after review, never closing. *Cause:* no ownership or follow-through. *Fix:*
+  assign a named owner and date to each, and make stalled actions the first
+  agenda item.
+- **Target calcification.** *Symptom:* a target everyone knows is wrong but
+  nobody changes. *Cause:* renegotiation feels like admitting failure. *Fix:*
+  normalise evidence-based adjustment as a healthy part of the cycle, up or down.
+- **Blame drift.** *Symptom:* numbers feeding the review start looking
+  suspiciously clean. *Cause:* the review became a punishment forum, so teams
+  game the data. *Fix:* refocus on systemic improvement; separate accountability
+  conversations from the service review.
+
+## Signals & metrics
+
+- **SLA attainment % trend** — the headline across periods, read as a direction.
+  *Good:* stable or improving with margin; *bad:* a downward slope even while
+  still green.
+- **OLA attainment** — internal-segment performance reviewed alongside the SLA,
+  so a green customer number built on degrading internal handoffs gets caught.
+- **Action-item closure rate** — share of agreed improvements completed by their
+  date. *Good:* the list shrinks; *bad:* it only grows — the review isn't driving
+  change.
+- **Target review currency** — time since each target was last tested against
+  reality. Stale targets drift out of relevance.
+- **Breach count trend** — direction of breaches over time, the lagging proof
+  that reviews are (or aren't) producing improvement.
+
+Avoid gaming: don't let a review's value be judged by how green the pack looks —
+a review that surfaces an uncomfortable trend early is doing exactly its job.
+
+## Related practices
+
+- **Measurement & reporting** — supplies the pack the review runs on.
+- **Defining service targets** — reviews are where targets get tested and
+  renegotiated against evidence.
+- **Breach handling & penalties** — serious breaches are handled in the moment;
+  their patterns feed back into the review.
+- **Continual improvement** (/operating-model-culture/) — service reviews are one
+  concrete instance of the broader improvement loop.
+- **Postmortems** (/postmortems/) — the engineering-side learning practice whose
+  findings often become service-review action items.

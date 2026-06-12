@@ -1,0 +1,159 @@
+---
+title: Risk & impact assessment
+description: Decide how risky a change really is — using a repeatable scoring of blast radius, reversibility, and confidence — so the change type and approval path follow from evidence instead of intuition or seniority.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Risk and impact assessment is the step that turns "this feels risky" into a
+defensible score that drives a decision. *Impact* is how much harm a change could
+do if it goes wrong — how many consumers, which services, how reversible. *Risk*
+combines that impact with the *likelihood* of it going wrong, tempered by how
+confident you are in the change. The output is not a number for its own sake: it
+is the input that decides the change's [type](/change-enablement/change-types/)
+and its [approval path](/change-enablement/approval-and-authorities/).
+
+The purpose is consistency and speed. Without a shared rubric, risk gets judged by
+whoever is in the room — the loudest voice, the most senior, or the most anxious —
+and the same change gets waved through one week and blocked the next. A repeatable
+assessment lets you pre-authorise the genuinely low-risk and concentrate scrutiny
+on the genuinely dangerous.
+
+## When to use it
+
+Assess risk explicitly when:
+
+- **A change is novel or non-trivial.** Anything not already covered by a
+  pre-approved model deserves a deliberate look before it ships.
+- **You're deciding the change type.** The assessment is what justifies admitting
+  a change to the standard lane or routing it to a board rather than peer review.
+- **Blast radius is unclear.** When you can't immediately say what a change touches
+  and who depends on it, the assessment forces you to map it before acting.
+- **You're building the standard-change catalogue.** Promoting a change to standard
+  is a one-time risk assessment that licenses every future instance — so it must be
+  done rigorously.
+
+## When NOT to use it
+
+- **Don't re-assess a pre-approved standard change every time it runs.** The whole
+  point of a standard change is that the assessment was done once, at model-
+  definition time. Re-litigating it per instance destroys the efficiency you
+  built — re-assess only when the underlying procedure or system changes.
+- **Don't run a heavyweight assessment on a trivial change.** A formal scoring
+  exercise for a one-line, fully-reversible config flag with a tested rollback is
+  ceremony that buys nothing. Match the depth of assessment to the stakes; a
+  one-line "low, reversible, confident" note is a complete assessment for a trivial
+  change.
+- **Don't let assessment become a delay tactic.** If "we need to assess the risk"
+  is being used to stall changes that are plainly low-risk, the assessment has
+  become a bottleneck, not a control — tighten the rubric so obvious cases resolve
+  fast.
+- **Don't assess in a vacuum during an emergency.** When service is down, the
+  dominant risk is the *ongoing outage*; a full pre-change assessment is the wrong
+  tool. Do a fast go/no-go on the fix and complete the assessment retrospectively.
+
+## How it works
+
+A workable assessment scores a small number of dimensions and combines them:
+
+1. **Blast radius (impact).** If this change fails, what breaks and for whom? One
+   internal tool, or a consumer-facing payment path? Scope it to services,
+   consumers, and any downstream dependencies — this is where
+   [configuration and service mapping](/configuration-asset-management/) pays off,
+   because it tells you what is actually connected to what.
+2. **Reversibility.** How fast and how cleanly can you undo it? A change with a
+   tested one-command rollback is far lower risk than an irreversible data
+   migration, *even at the same blast radius*. Reversibility is the dimension teams
+   most often under-weight.
+3. **Likelihood / confidence.** How well-understood and well-tested is the change?
+   A well-trodden procedure run a hundred times is lower likelihood than a
+   first-of-its-kind change to an unfamiliar system.
+4. **Timing exposure.** Is it landing during peak load, a freeze window, or
+   alongside other changes that could collide? Timing can raise the risk of an
+   otherwise-safe change (see the [change calendar](/change-enablement/change-calendar/)).
+5. **Combine and band.** Roll the dimensions into a small number of risk bands —
+   low / medium / high is enough. The band, not the raw inputs, drives the routing:
+   low maps toward standard or peer review, high toward a board and a mandatory
+   rollback plan.
+
+The assessment should be cheap to produce and recorded with the change, so the
+reasoning is auditable later — especially when a change fails and you want to know
+whether the risk was mis-judged or merely unlucky.
+
+## Decision guidance
+
+The core trade-off is **rigour versus speed**, and reversibility is the lever that
+resolves most of it:
+
+| Situation | Risk band | Route to |
+| --- | --- | --- |
+| Narrow blast radius, tested rollback, proven procedure | Low | Standard model, or peer review |
+| Wide blast radius **but** fast, tested rollback | Medium | Peer review, rollback plan mandatory |
+| Narrow blast radius **but** irreversible | Medium–High | Board or senior review; stage it if possible |
+| Wide blast radius **and** weak/irreversible rollback | High | Board, rollback/back-out plan, scheduled carefully |
+| First run on an unfamiliar system | Bump one band up | Don't let frequency-of-similar fool you |
+
+Default stance: **weight reversibility above blast radius.** A wide-impact change
+you can undo in thirty seconds is operationally safer than a narrow-impact change
+you cannot undo at all, and most processes get this backwards by anchoring on
+"how many users". The fastest way to lower a change's risk is rarely to shrink its
+scope — it is to invest in a tested rollback or to stage the change behind a flag
+so failure is reversible. That is the bridge to progressive delivery: canaries,
+feature flags, and staged rollouts are *risk-reduction mechanisms*, and a change
+that uses them should be scored — and gated — more lightly than one that doesn't.
+
+## Common failure modes
+
+- **Theatre, not assessment.** *Symptom:* every change scores "medium" and the
+  form is filled in after the decision is already made. *Cause:* the rubric is too
+  vague to discriminate. *Fix:* make the dimensions concrete and force a band that
+  changes the routing — if the score never changes the outcome, it's theatre.
+- **Blast-radius tunnel vision.** *Symptom:* irreversible changes sail through
+  because they only touch one service. *Cause:* scoring impact while ignoring
+  reversibility. *Fix:* make reversibility a first-class, mandatory dimension; no
+  change is "low" without a known rollback.
+- **Confidence inflation.** *Symptom:* "we've done this loads of times" used to
+  wave through a change that is subtly different this time. *Cause:* pattern-
+  matching on the familiar while ignoring what changed. *Fix:* an explicit "what is
+  different about this instance?" question; any novelty bumps the band.
+- **Seniority overrides the rubric.** *Symptom:* a senior engineer's say-so
+  routinely overrides the assessment. *Cause:* the rubric isn't trusted or isn't
+  binding. *Fix:* allow overrides but require them to be recorded with a reason —
+  so a pattern of over-rides becomes visible and the rubric can be fixed.
+
+## Signals & metrics
+
+- **Change failure rate banded by assessed risk** — failures split by the risk
+  band assigned beforehand. The bands should *predict*: high-risk changes should
+  fail more often than low. If low-risk changes fail as often as high, your
+  assessment has no signal and needs recalibration.
+- **% of low-risk changes with a tested rollback** — a leading indicator that the
+  "low" band is honestly earned, not just asserted.
+- **Assessment-to-outcome calibration** — periodically review failed changes: was
+  the risk mis-judged, or correctly judged and merely unlucky? Persistent mis-
+  judgement in one direction means the rubric is biased.
+- **Override rate** — the share of changes where a human overrode the assessed
+  band. *Good:* low and well-reasoned; *bad:* high, meaning the rubric isn't
+  trusted.
+
+Avoid gaming: don't let teams self-assess everything as "low" to dodge review —
+the banded failure rate is the cross-check that exposes optimistic scoring. And
+don't reward "zero failed changes": a zero failure rate usually means changes are
+being suppressed or mis-logged, not that risk is perfectly managed.
+
+## Related practices
+
+- **Standard, normal & emergency** — the assessment's primary output is the change
+  type; one drives the other.
+- **Approvals & change authorities** — the risk band selects peer review versus a
+  board.
+- **Configuration & asset management** ([later cluster](/configuration-asset-management/))
+  — service maps and dependency data are what make a blast-radius estimate real.
+- **Rollback & back-out plans** ([release & deployment](/release-deployment-management/))
+  — reversibility, the dimension that most lowers risk, is engineered here.
+- **Error budgets** ([later cluster](/slo-error-budgets/)) — an SRE lens on the
+  same trade-off: how much change-risk a service can absorb before reliability
+  spend runs out.

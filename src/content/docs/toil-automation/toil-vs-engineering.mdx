@@ -1,0 +1,147 @@
+---
+title: Balancing toil & project work
+description: Decide how to protect engineering time from being eaten by sustaining work — holding a toil ceiling, choosing the breach response, and knowing when keeping the lights on must legitimately win.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Balancing toil and project work is the ongoing act of keeping sustaining work
+(toil) from consuming the engineering time that would reduce it. Left
+unmanaged, the balance decays in one direction: toil is urgent and visible —
+the queue is backing up, the alert is firing — while engineering is important
+but deferrable, so it's always the thing that slips. The result is a team that
+spends all its time keeping the lights on and none making the lights need less
+tending, which guarantees the toil never shrinks. Managing the balance means
+holding a deliberate ceiling on toil, and when that ceiling is breached, doing
+something structural about it rather than just absorbing more.
+
+## When to use it
+
+Actively manage the balance when:
+
+- **Toil is at or over its cap** (from [measuring toil](/toil-automation/measuring-toil/))
+  and engineering keeps getting deferred.
+- **Reliability work never ships** because the team is perpetually firefighting.
+- **On-call load is rising** and the people carrying it have no time to fix the
+  causes.
+- **You're allocating a team's capacity** for a quarter and need an explicit
+  split between sustaining and improving.
+- **The same toil source dominates** every period and nothing is being done to
+  remove it at the root.
+
+## When NOT to use it
+
+- **Don't enforce a rigid split during a genuine crisis.** When the service is on
+  fire, keeping it alive *is* the priority; project work legitimately stops.
+  Protecting engineering time is about the steady state, not active incidents.
+- **Don't protect project time the team can't actually use.** If the toil is so
+  heavy that "20% for engineering" just means 20% of the team is stressed and
+  context-switching, the honest move is to reduce demand or add people, not to
+  ring-fence time that gets eaten anyway.
+- **Don't treat the balance as fixed for all teams.** A platform team might run
+  near-zero toil by design; a frontline operations team may legitimately carry
+  more. Calibrate the target to the team's mandate rather than imposing one
+  ratio everywhere.
+- **Don't use the balance as an excuse to ignore real operational duty.** "It's
+  toil, I won't do it" while the queue burns is not protecting engineering time —
+  it's neglecting the service. The protection is structural (caps, staffing,
+  automation), not a licence to drop sustaining work mid-flight.
+
+## How it works
+
+1. **Set the ceiling.** From the toil budget, fix the maximum share of time that
+   may go to toil — and therefore the minimum reserved for engineering. Make the
+   reserved fraction explicit, not residual.
+2. **Ring-fence the engineering time deliberately.** Reserved time that's merely
+   "whatever's left after ops" is always zero. Protect it the way you'd protect a
+   committed project — scheduled, owned, defended.
+3. **Watch the breach.** Each period, compare actual toil to the cap. A breach is
+   a signal, not a moral failing.
+4. **Choose the breach response.** When the cap is crossed sustainably, pick one
+   of a small set of structural moves rather than silently absorbing the load:
+   - **Redirect** engineering effort to remove the top toil source.
+   - **Push back** on the demand generating the toil (it may not be worth its
+     cost).
+   - **Shed or defer** lower-value sustaining work.
+   - **Staff up** if the demand is legitimate and durable.
+5. **Distribute the load fairly.** Rotate toil so no single person becomes the
+   permanent sustaining engine while others do project work — that's both unfair
+   and a burnout risk.
+6. **Close the loop.** Removing a toil source should show up as a lower toil
+   number next period. If it doesn't, the fix didn't land — revisit.
+
+## Decision guidance
+
+The core decision is *what to do when toil crowds out engineering*.
+
+| Situation | Default response |
+| --- | --- |
+| Toil under cap, engineering shipping | Hold steady; keep measuring |
+| Toil over cap, one dominant source | Redirect engineering time to remove that source |
+| Toil over cap, demand-driven and growing | Push back on demand or staff up — automation alone won't catch up |
+| Toil over cap during an acute incident | Suspend the split; stabilise first, rebalance after |
+| Chronic breach, no response happening | Escalate — the cap has no teeth and needs authority behind it |
+
+Default stance: **reserve a hard, named minimum of capacity for engineering and
+defend it as you would a customer commitment — but suspend it without guilt
+during genuine crises and restore it immediately after.** The reason to protect
+engineering time aggressively is that it's the *only* thing that makes toil
+shrink; let it float and it vanishes. The stance flips toward sustaining work
+when the service's reliability is acutely at risk — in that window, keeping the
+lights on is the correct priority, and the discipline is making sure the window
+*closes* rather than becoming the permanent normal.
+
+## Common failure modes
+
+- **Engineering as the residual.** *Symptom:* reserved improvement time never
+  materialises. *Cause:* it's defined as "whatever's left", which is nothing.
+  *Fix:* ring-fence it explicitly and defend it like committed work.
+- **Toil creep.** *Symptom:* the cap is quietly raised each period it's breached
+  until it's meaningless. *Cause:* treating the breach as the new normal. *Fix:*
+  hold the line and move the *response*, not the cap.
+- **The permanent firefighter.** *Symptom:* one or two people carry all the
+  sustaining load forever while others do projects. *Cause:* no rotation. *Fix:*
+  share toil deliberately so its cost is visible to everyone and no one burns out
+  alone.
+- **Automation that never catches up.** *Symptom:* you keep automating but toil
+  stays flat. *Cause:* demand is growing faster than automation removes it. *Fix:*
+  this is a staffing or demand problem, not an automation one — push back or add
+  capacity.
+- **Crisis as the steady state.** *Symptom:* "we're firefighting" is the
+  permanent excuse for no engineering. *Cause:* the crisis window never closes.
+  *Fix:* time-box the suspension; if it can't close, the underlying instability
+  *is* the project to staff.
+
+## Signals & metrics
+
+- **Toil hours / % of time** — the headline balance, toil vs total capacity.
+  *Good:* under cap with engineering shipping. *Bad:* over cap with project work
+  stalled.
+- **Engineering time actually used** — not just reserved, but spent on
+  improvement. Reserved-but-eaten time is the tell that the protection is failing.
+- **Toil trend after a fix** — did removing a source actually lower the number?
+  Confirms the engineering investment paid back.
+- **Toil distribution across people** — is the sustaining load shared, or dumped
+  on a few? A fairness and burnout signal.
+- **Breach response rate** — when the cap is crossed, does a structural response
+  reliably follow? *Good:* breaches trigger action. *Bad:* breaches absorbed
+  silently.
+
+Avoid gaming: don't relabel toil as project work, or quietly lift the cap, to
+make the balance look healthy. Both hide the squeeze on engineering instead of
+relieving it.
+
+## Related practices
+
+- **Measuring & budgeting toil** — supplies the cap and the numbers this balance
+  is enforced against.
+- **Automation strategy** — automation is one breach response; the payback math
+  decides whether it's the right one.
+- **Sustainable on-call** ([on-call cluster](/oncall-incident-response/)) — toil
+  load and on-call load are tightly coupled; both drive burnout.
+- **Capacity planning** ([capacity & performance cluster](/capacity-performance/))
+  — when toil is demand-driven, staffing and capacity decisions are the real
+  lever.

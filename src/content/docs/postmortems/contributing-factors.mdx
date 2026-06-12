@@ -1,0 +1,146 @@
+---
+title: Contributing factors & systems thinking
+description: Decide how to analyse a failure as a chain of conditions rather than a single cause — and recognise why "the one root cause" is a trap that leaves systems fragile.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Contributing factors are the multiple conditions that each had to be true for an
+incident to happen. Systems thinking is the stance that complex failures are
+*emergent* — they arise from the interaction of many small, individually-tolerable
+weaknesses, not from one decisive mistake. A bad deploy reached production
+*because* the test gap existed *and* the canary was misconfigured *and* the alert
+that would have caught it had been muted *and* the rollback runbook was stale.
+Remove any one and the incident might not have happened. Listing all of them is
+the analysis; stopping at one is the trap.
+
+The phrase "root cause" invites you to find a single culprit and stop. That feels
+satisfying and is almost always wrong for systems of any complexity. The honest
+output is a *set* of factors, ranked by leverage.
+
+## When to use it
+
+Apply contributing-factor analysis when:
+
+- **The incident involved more than a trivial, single-line bug.** Anything that
+  crossed components, teams, or stages of the pipeline almost certainly has a
+  chain, not a point.
+- **A previous "root cause fixed" incident recurred.** Recurrence is proof the
+  first analysis stopped too early and left contributing factors in place.
+- **A human action is in the chain.** "Operator error" is never a root cause — it
+  is a prompt to ask what about the system made the error easy and undetectable.
+- **You want durable fixes, not symptom patches.** The contributing-factor set is
+  where the high-leverage, prevent-a-class-of-failures fixes live.
+
+## When NOT to use it
+
+- **Don't over-engineer the analysis for a genuinely simple failure.** A typo in a
+  config with a clear one-line fix and no systemic angle does not need a
+  five-why fishbone workshop. Match analysis depth to incident complexity.
+- **Don't let "everything is a contributing factor" dissolve into noise.** If the
+  list runs to forty items with no ranking, it's as useless as a single cause.
+  Prioritise by leverage and tractability.
+- **Don't use systems thinking to dodge ownership of fixes.** "It's systemic" is
+  true and still requires named owners for the specific changes. Diffuse cause,
+  concrete fix.
+- **Don't analyse to perfection at the expense of acting.** A "good enough"
+  factor map that ships three high-leverage fixes beats a perfect one that ships
+  nothing because the workshop is still running.
+
+## How it works
+
+1. **Build the factor chain from the timeline.** Walk the reconstructed timeline
+   and ask, at each step, "what had to be true for this to happen, and for nothing
+   to stop it?"
+2. **Ask 'why' repeatedly — but branch, don't tunnel.** The "five whys" technique
+   is useful only if you allow *multiple* answers at each level. A single linear
+   chain of whys re-creates the single-root-cause trap one question at a time.
+3. **Separate trigger from conditions.** The trigger is the proximate event (the
+   deploy, the spike); the conditions are the latent weaknesses that let the
+   trigger become an incident. Fixes targeting conditions have far more leverage.
+4. **Distinguish detection failures from prevention failures.** "Why did it
+   happen?" and "why didn't we catch it sooner?" are different chains — both
+   produce action items, often the cheaper and higher-value ones.
+5. **Rank factors by leverage × tractability.** Which fix prevents the largest
+   class of future incidents for the least effort? That's where action items go.
+6. **Name the systemic ones explicitly.** Missing guardrail, confusing interface,
+   alert fatigue, undocumented dependency — these recur across incidents and
+   deserve their own tracking.
+
+## Decision guidance
+
+The core decision is *where to stop digging and what to fix*, given that you
+could always ask one more "why".
+
+| Factor type | Example | Leverage of fixing it |
+| --- | --- | --- |
+| Proximate trigger | The specific bad deploy | Low — a different trigger hits the same gap next time |
+| Missing guardrail | No confirmation on destructive ops | High — prevents a whole class |
+| Detection gap | Alert was muted / never existed | High — caps blast radius of many incidents |
+| Process condition | Stale runbook, unclear ownership | Medium — recurs until the process is fixed |
+| "Human error" | Operator ran wrong command | Not a cause — dig into what made it easy |
+
+Default stance: **never accept a single root cause for a non-trivial incident;
+require at least the trigger plus the conditions that let it through, and target
+fixes at the conditions, not the trigger.** Fixing only the trigger ("we reverted
+the bad commit") is the most common way a postmortem fails — it resolves *this*
+incident while leaving the system exactly as able to produce the *next* one. The
+stance relaxes only for genuinely atomic failures where the chain really is one
+link and forcing more is manufacturing factors.
+
+A useful test for whether you've gone deep enough: **can you describe a fix that
+would prevent a whole category of incidents, not just this exact one?** If every
+proposed fix is hyper-specific to what just happened, you're still at the trigger.
+
+## Common failure modes
+
+- **Single-root-cause fixation.** *Symptom:* the postmortem names one cause, ships
+  one fix, and the incident recurs. *Cause:* the analysis stopped at the first
+  satisfying answer. *Fix:* require a *set* of contributing factors; treat "root
+  cause: X" sections as incomplete by default.
+- **Linear five-whys tunnel.** *Symptom:* a neat single chain of five questions
+  ending at one cause. *Cause:* allowing only one answer per "why". *Fix:* branch
+  at every level — most incidents have multiple parallel contributing chains.
+- **"Human error" as a terminus.** *Symptom:* analysis ends at "operator made a
+  mistake." *Cause:* blame instinct masquerading as cause. *Fix:* treat human
+  error as the *start* of the inquiry — what made the mistake easy and invisible?
+- **Factor-list sprawl.** *Symptom:* forty unranked factors, no clear fix.
+  *Cause:* completeness without prioritisation. *Fix:* rank by leverage ×
+  tractability; act on the top few.
+- **Detection blindness.** *Symptom:* every fix targets prevention, none improves
+  detection. *Cause:* only asking "why did it happen", not "why didn't we catch
+  it". *Fix:* run the second chain explicitly — it's often the cheaper win.
+
+## Signals & metrics
+
+- **Recurrence rate of same-cause incidents** — *the definitive metric for this
+  practice.* Incidents that repeat from a factor a prior postmortem identified.
+  *Good:* near zero — analysis and fixes are landing. *Bad:* a steady stream of
+  "we've seen this before", proving prior analyses stopped at the trigger.
+- **Factors per postmortem** — a crude but telling distribution. *Good:* most
+  non-trivial incidents surface multiple factors. *Bad:* a culture of exactly one
+  "root cause" per incident — a single-cause-fixation fingerprint.
+- **Prevention vs detection action ratio** — are you generating fixes for both
+  "stop it happening" and "catch it faster"? A heavy skew to prevention means the
+  detection chain is being ignored.
+- **Systemic-factor tracking** — recurring conditions (alert fatigue, missing
+  guardrails) named across multiple postmortems, which justify dedicated
+  engineering investment.
+
+Avoid gaming: don't pad the factor list to hit a "multiple factors" target.
+Padded factors with no associated fix are as useless as a single cause — the
+quality signal is the recurrence rate, not the list length.
+
+## Related practices
+
+- **Writing a postmortem** — the contributing-factor set is the analytical core
+  of the document's "causes" section.
+- **Action items & follow-through** — factors only matter if they convert into
+  owned, tracked fixes.
+- **Root cause analysis** (problem-management cluster) — the service-ops framing
+  of the same investigative work, oriented to recurring problems.
+- **Trend & pattern analysis** (problem-management cluster) — surfaces systemic
+  factors that span many incidents.

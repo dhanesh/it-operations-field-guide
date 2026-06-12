@@ -1,0 +1,161 @@
+---
+title: Self-service & portals
+description: Decide when a self-service portal genuinely deflects work versus when it just adds a screen in front of the same manual effort — and which request types belong in self-service at all.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Self-service is letting consumers raise, track, and sometimes complete their own
+requests without a human intermediary taking the order. The portal is the surface
+that exposes the [request catalog](/service-request-fulfillment/request-catalog/)
+so a consumer can find an offering, supply the inputs, and submit — and then watch
+its status without phoning the desk. Done well, it deflects routine intake work
+away from agents and shortens cycle time because the consumer does the data entry
+that an agent would otherwise chase.
+
+The crucial nuance: self-service deflects work only when the request is genuinely
+self-completable or its inputs are genuinely self-suppliable. A portal in front of
+a request that still needs an agent to interpret, chase, and key in the details
+hasn't deflected anything — it has just moved the typing to the consumer and kept
+all the toil.
+
+## When to use it
+
+Reach for self-service for an offering when:
+
+- **The inputs are knowable by the consumer.** They can supply everything the
+  fulfillment workflow needs without an agent interview — structured fields with
+  validated options, not "describe your problem."
+- **Volume is high enough to matter.** The request arrives often; deflecting it at
+  scale frees real agent capacity. A rare request gains little from a portal form.
+- **The outcome is standard.** What the consumer gets is the same every time, so
+  there's no judgement call that needs a human in the intake.
+- **Consumers will actually use it.** The audience is comfortable with a portal
+  and the offering is easy to find — otherwise they route around it to email or a
+  phone call and you've built a portal no one uses.
+- **Status visibility has value.** Letting people self-track reduces "where's my
+  request?" chase tickets — a real, often underrated, source of deflection.
+
+## When NOT to use it
+
+- **Don't force self-service on inherently consultative requests.** If the ask
+  needs a conversation to scope — what exactly do you need, for what, with what
+  constraints — an assisted intake is faster and produces a cleaner request than a
+  consumer guessing at form fields. A portal here just generates malformed
+  requests an agent must redo.
+- **Don't build a portal for low-volume offerings.** The build-and-maintain cost
+  of a self-service form for a request ordered a few times a year exceeds the
+  handful of minutes it saves. Assisted intake is fine for the long tail.
+- **Don't self-serve a high-risk action behind a thin form.** If submitting the
+  form effectively triggers a risky modification, the gate can't be a checkbox —
+  it belongs in [change enablement](/change-enablement/) with real approval, not a
+  self-service catalog entry.
+- **Don't ship a portal that's harder than asking a human.** If finding the
+  offering, decoding the jargon, and filling the form takes longer than emailing
+  the desk, consumers will bypass it. A bad portal is negative deflection — it
+  adds a channel without removing demand from the others.
+
+## How it works
+
+The self-service flow, end to end:
+
+1. **Discover.** The consumer finds the offering in the portal — via search,
+   browse, or a guided "what do you need?" entry point. Findability is where most
+   portals quietly fail.
+2. **Specify.** They fill a structured form: validated fields, sensible defaults,
+   eligibility checked up front so they aren't told "you're not allowed" only
+   after submitting.
+3. **Submit & confirm.** The request is created with a reference, and the consumer
+   gets immediate confirmation of what was ordered and the expected timeframe.
+4. **Route.** The submission enters its
+   [fulfillment workflow](/service-request-fulfillment/fulfillment-workflows/) —
+   straight to automation, to an approver, or to a fulfillment queue.
+5. **Track.** The consumer watches status against the stated SLA without
+   contacting the desk; proactive status updates cut chase tickets.
+6. **Receive & confirm.** Delivery happens, and the consumer confirms it's what
+   they needed — feeding the return/rework signal back to the catalog.
+
+A portal is two things stacked: a *presentation* layer (findable, plain-language
+offerings) and a *routing* layer (clean structured data handed to the workflow).
+A portal that's pretty but routes garbage is worse than a plain one that routes
+clean requests.
+
+## Decision guidance
+
+| Decision | Default | Flips when |
+| --- | --- | --- |
+| Self-service or assisted intake? | Self-service for high-volume, standard, self-suppliable requests | Request is consultative, rare, or needs human scoping → assisted |
+| Build a portal form for this offering? | Yes if volume is high and inputs are structured | Low volume or open-ended inputs → don't, the form won't pay back |
+| Guided/wizard intake or a flat form? | Flat form for simple, well-understood requests | Many conditional inputs or consumers struggle to self-classify → guided |
+| Show full status detail or a simple state? | Simple, honest state (received / in progress / done) | Power users genuinely need granular tracking |
+| Expose this action to self-service at all? | Yes for low-risk standard offerings | The action carries real environmental risk → route via change, not a form |
+
+Default stance: **measure deflection, not portal adoption.** The portal's job is
+to remove work from agents, not to look modern. An offering belongs in
+self-service when a consumer can complete the intake correctly *and* doing so
+genuinely saves agent effort. If either is false, an assisted channel is the
+honest answer — and that's fine. A focused portal covering your top ten request
+types beats an exhaustive one nobody can navigate.
+
+## Common failure modes
+
+- **The portal nobody uses.** *Symptom:* a self-service portal exists but most
+  requests still arrive by email or phone. *Cause:* offerings are hard to find or
+  the forms are harder than asking a human. *Fix:* improve findability and form
+  ergonomics, measure channel mix, and target the top bypassed request types — not
+  a comms campaign telling people to "use the portal."
+- **Deflection theatre.** *Symptom:* requests come through the portal but agents
+  still rework every one because the form data is wrong or incomplete. *Cause:*
+  badly designed forms that let consumers submit garbage. *Fix:* validate inputs,
+  check eligibility up front, and constrain free-text; track return/rework rate
+  per offering and fix the worst forms.
+- **Self-service for the unsuitable.** *Symptom:* a consultative or high-risk
+  request was forced into a form, producing malformed or risky submissions.
+  *Cause:* a blanket "everything goes self-service" mandate. *Fix:* keep
+  inherently consultative requests assisted, and route risky ones to
+  [change enablement](/change-enablement/).
+- **The chase-ticket flood.** *Symptom:* consumers raise the request in the
+  portal, then open tickets or call asking where it is. *Cause:* no usable status
+  visibility after submission. *Fix:* surface honest status against the SLA and
+  send proactive updates at state changes.
+- **Eligibility-after-submit.** *Symptom:* consumers fill a long form and are
+  rejected at the end for not being eligible. *Cause:* eligibility checked late.
+  *Fix:* gate eligibility at discovery so people only see what they can order.
+
+## Signals & metrics
+
+- **% fulfilled via self-service** — share of total request volume that comes
+  through the portal without agent intake. *Good:* high and rising for your
+  high-volume standard offerings; *bad:* flat despite portal investment (a
+  findability or trust problem).
+- **Channel mix** — portal vs email vs phone vs walk-up for the same offerings.
+  *Bad:* portal-suitable requests still arriving through assisted channels —
+  that's bypass, the real signal behind a low self-service rate.
+- **Portal abandonment rate** — submissions started and not completed. *Bad:*
+  high abandonment on a specific form signals it's too hard or asks for inputs the
+  consumer can't supply.
+- **Return/rework rate on self-service requests** — share that agents must redo
+  after a portal submission. *Good:* comparable to assisted intake; *bad:* much
+  higher means the form is generating garbage (deflection theatre).
+- **Chase-ticket rate** — "where's my request?" contacts per fulfilled request.
+  *Good:* falling as status visibility improves.
+
+Avoid gaming: don't drive up "% via self-service" by closing the assisted
+channels and forcing everyone through a poor portal — adoption rises while
+return-rate and abandonment quietly explode. Healthy self-service shows up as
+deflection *with* low rework, not portal traffic alone.
+
+## Related practices
+
+- **The request catalog** — the source of offerings the portal presents; portal
+  quality is capped by catalog quality.
+- **Fulfillment workflows** — where a submitted request goes; clean self-service
+  data is what makes downstream automation possible.
+- **Request automation** — the natural pairing; self-service intake feeds
+  zero-touch fulfillment.
+- **Approvals & request SLAs** — the status the portal tracks against, and the
+  approval steps a submission may hit.
+- **Change enablement** — where risky asks belong instead of a self-service form.

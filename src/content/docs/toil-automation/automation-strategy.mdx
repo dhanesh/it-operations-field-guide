@@ -1,0 +1,169 @@
+---
+title: Automation strategy
+description: Decide which toil is worth automating using payback math instead of reflex, and how far up the runbook → script → self-heal ladder to climb for each candidate.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Automation strategy is the discipline of choosing *which* toil to automate, and
+*how far* to automate it, on the basis of return rather than annoyance. The
+default instinct — "this is tedious, let's script it" — is how teams end up with
+a pile of brittle automations that cost more to maintain than the toil they
+removed. The strategy replaces the instinct with two questions: does the time
+saved over the automation's life exceed the time to build and maintain it, and
+is the task stable and low-risk enough that handing it to a machine is actually
+safer than leaving it with a human? Answer both deliberately and you automate
+the things that pay back, tolerate the things that don't, and climb the
+automation ladder only as far as the payoff justifies.
+
+## When to use it
+
+Apply payback-driven automation strategy when:
+
+- **You have a ranked list of toil** (from [measuring toil](/toil-automation/measuring-toil/))
+  and need to decide what to build first.
+- **Someone proposes automating something** and you want to sanity-check it
+  before committing engineering time.
+- **The same chore keeps appearing on the on-call handoff** and the team is
+  itching to script it.
+- **You're choosing how far to automate** — a documented runbook, a one-shot
+  script a human runs, or fully autonomous self-healing.
+- **Automation effort is scarce** and you need to spend it where it removes the
+  most toil per hour invested.
+
+## When NOT to use it
+
+- **Don't automate an unstable process.** If the steps change every time you run
+  them, you'll spend more time fixing the automation than you saved. Stabilise
+  the process first; automate the stable version.
+- **Don't automate a process you haven't fixed.** Automating a bad workflow just
+  makes you do the wrong thing faster and more reliably. If the real answer is a
+  better default, a guardrail, or removing the task's cause, do that instead of
+  scripting the symptom.
+- **Don't automate rare, high-judgement work.** A task that happens twice a year
+  and needs careful human reasoning each time is not worth encoding — the
+  payback is negative and the automation will be stale and untrusted when you
+  finally need it.
+- **Don't automate when the blast radius dwarfs the saving.** If a mistake in the
+  automation could cause a serious outage or data loss, the bar for building it
+  rises sharply. Some toil is cheap insurance against a machine doing the wrong
+  thing at scale.
+- **Don't build automation no one will own.** An unmaintained script rots into a
+  liability. If no team will keep it current, tolerating the toil is the honest
+  choice.
+
+## How it works
+
+The automate-vs-tolerate decision rests on a simple payback estimate, then a
+choice of how far up the ladder to go.
+
+**The payback math.** Estimate the recurring cost of the toil and compare it to
+the cost of automating it:
+
+1. **Frequency × time per occurrence** = toil hours saved per period. A 20-minute
+   chore done daily is ~10 hours a month; the same chore done monthly is 20
+   minutes a month. Frequency dominates.
+2. **Build cost + maintenance cost** = the investment. Crucially, include
+   *ongoing* maintenance — automation is not free after it ships; it needs
+   updating as the system changes.
+3. **Payback period** = build cost ÷ savings per period. If a script takes 40
+   hours to build and saves 10 hours a month, it pays back in 4 months — clearly
+   worth it for a long-lived service. If it pays back in 5 years, it almost
+   certainly isn't.
+4. **Risk adjustment.** Weight the decision by blast radius: high-risk tasks need
+   a much shorter payback (and stronger guardrails) to justify automating; low-risk
+   tasks can be automated even on thin margins.
+
+**The ladder.** For anything you do choose to address, climb only as far as the
+payoff justifies:
+
+1. **Document it (runbook).** Write the steps down so anyone can do them
+   consistently. Cheapest rung; removes variance and ramps new people. Often the
+   right stopping point for infrequent or high-judgement tasks.
+2. **Script it (human-triggered automation).** Turn the runbook steps into a
+   tool a human invokes — one command instead of fifteen manual steps. Keeps a
+   human in the decision loop while removing the manual labour. The sweet spot
+   for most toil.
+3. **Self-heal it (autonomous remediation).** The system detects the condition
+   and fixes it with no human in the loop. The highest payoff and the highest
+   risk; reserve it for frequent, well-understood, low-blast-radius conditions
+   (see [self-healing systems](/toil-automation/self-healing/)).
+
+You do not have to reach rung three. Many tasks are best left at a good runbook
+or a human-triggered script forever.
+
+## Decision guidance
+
+The core decision is automate-vs-tolerate, and then how high to climb.
+
+| Frequency | Risk / blast radius | Recommended rung |
+| --- | --- | --- |
+| Rare, high judgement | Any | Runbook only — don't script |
+| Occasional, low risk | Low | Script it (human-triggered) |
+| Frequent, well-understood | Low | Script, then consider self-heal |
+| Frequent | High | Script with strong guardrails; self-heal only with safety controls |
+| Any | Catastrophic if wrong | Keep a human in the loop; automate detection, not action |
+
+Default stance: **automate when the payback period is short relative to the
+service's remaining life and the blast radius is contained; otherwise tolerate
+the toil and revisit when frequency rises.** The frequency term dominates the
+math — high-frequency low-time toil is almost always worth scripting, while
+low-frequency toil rarely is no matter how irritating. The stance flips toward
+*not* automating when the process is still changing, when no one will maintain
+the result, or when a machine acting alone could cause more harm than the toil
+it removes — in those cases a runbook is the correct and final answer.
+
+## Common failure modes
+
+- **Automating a bad process.** *Symptom:* the automation reliably does something
+  that shouldn't be done at all. *Cause:* scripting the symptom instead of fixing
+  the cause. *Fix:* ask "why does this task exist?" first; remove the cause where
+  you can, automate only what genuinely must remain.
+- **Orphaned automation.** *Symptom:* a script breaks and no one knows how it
+  works or owns it. *Cause:* built in a burst of enthusiasm with no ownership or
+  tests. *Fix:* require an owner, documentation, and a maintenance plan before
+  shipping; retire automation no one will keep.
+- **Negative-payback scripting.** *Symptom:* more hours go into maintaining the
+  automation than the toil ever cost. *Cause:* skipping the payback estimate, or
+  ignoring maintenance cost. *Fix:* do the frequency × time math up front and
+  include ongoing upkeep in the investment.
+- **Over-automation / fragile magic.** *Symptom:* an opaque pipeline that "just
+  works" until it mysteriously doesn't, and no one can debug it. *Cause:* climbing
+  to self-heal on a process that wasn't stable or understood enough. *Fix:* drop
+  back a rung; keep a human in the loop where the system isn't well-characterised.
+- **Reflex automation.** *Symptom:* the most *annoying* toil gets automated, not
+  the most *costly*. *Cause:* prioritising by irritation, not payback. *Fix:* rank
+  by toil hours saved per hour invested, using the measured per-service numbers.
+
+## Signals & metrics
+
+- **Automation coverage** — the share of known toil that has been automated away
+  (or deliberately decided not to be). *Good:* high-payback toil is covered. *Bad:*
+  effort spread thin across low-value scripts.
+- **Payback period per automation** — build cost ÷ savings per period for each
+  item built. *Good:* short relative to service life. *Bad:* automations whose
+  payback exceeds the service's remaining lifetime.
+- **Toil-hours removed per automation** — the actual reduction attributable to a
+  built automation, validated against the per-service toil number afterward.
+- **Incidents caused by automation** — outages or errors triggered by an
+  automation acting wrongly. *Good:* near zero. *Bad:* a rising count, a sign of
+  over-automation or insufficient guardrails.
+- **Automation maintenance load** — hours spent keeping automations working. If
+  this approaches the toil they removed, the strategy is failing.
+
+Avoid gaming: don't count "lines of automation written" or "number of scripts"
+as success. The only thing that matters is toil hours removed net of maintenance,
+without introducing new incident risk.
+
+## Related practices
+
+- **Measuring & budgeting toil** — supplies the ranked, per-service toil that the
+  payback decision prioritises.
+- **Self-healing systems** — the top rung of the ladder, with its own guardrails.
+- **Change models & automation** ([release & deployment cluster](/release-deployment-management/))
+  — automating change execution is a major class of toil reduction.
+- **Runbooks & playbooks** ([on-call cluster](/oncall-incident-response/)) — the
+  documented runbook is rung one of the ladder and the basis for scripting.

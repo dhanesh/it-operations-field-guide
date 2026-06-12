@@ -1,0 +1,159 @@
+---
+title: Rollback & back-out plans
+description: Design reversibility before you ship — a tested way to undo a release — and know when to roll back to the last good state versus roll forward with a fast fix.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A back-out plan is the pre-defined, pre-tested procedure for returning a service
+to a known-good state if a release goes wrong. Rollback is the most common form
+of it: reverting to the previous version. The plan answers, *before* the change
+ships, three questions — what signal tells us the release is bad, how exactly do
+we undo it, and how long will that take. Its purpose is to make every release a
+*reversible* decision: if you can always get back to a working state quickly,
+shipping stops being a one-way gamble and becomes a safe-to-try move.
+
+## When to use it
+
+Have an explicit, tested back-out plan whenever:
+
+- **A change reaches production and affects users** — which is essentially every
+  release; the question is only how heavyweight the plan needs to be.
+- **The change touches state** (schemas, data, persisted messages), where naive
+  reversion can lose or corrupt data and the back-out needs careful design.
+- **The blast radius is large** — the bigger the potential harm, the more the
+  back-out must be rehearsed rather than improvised.
+- **You're adopting progressive delivery** — canary and blue-green *are*
+  back-out mechanisms; the plan defines the abort criteria that trigger them.
+- **A regulated or high-stakes service** requires a documented, auditable
+  recovery procedure as a condition of the change.
+
+## When NOT to use it
+
+- **Don't treat "redeploy old code" as a back-out plan for stateful changes.**
+  If the new version migrated data or changed a schema, rolling the code back
+  without addressing the data leaves you broken in a new way. State changes need
+  a back-out designed for the data, not just the code.
+- **Don't write a back-out plan you've never tested.** An untested plan is a
+  hope, not a plan; the first time you run it shouldn't be during an incident.
+  Either rehearse it or don't claim to have one.
+- **Don't roll back when rolling forward is faster and safer.** If the fix is
+  small, well-understood, and quicker to ship than a revert (especially when a
+  revert would itself be risky against migrated state), roll forward instead —
+  blind "always roll back" can do more harm.
+- **Don't make reversibility an afterthought for irreversible operations.** Some
+  actions (a destructive migration, an external side effect already sent) can't
+  be cleanly undone. There the work is *up front*: make the operation reversible
+  by design, or gate it so it's the last and most-guarded step.
+
+## How it works
+
+1. **Define the abort signal.** Before shipping, state what "this release is bad"
+   looks like in measurable terms: error rate above X, latency past Y, a failed
+   smoke test, an SLO burn spike. Vague "if it seems wrong" criteria delay the
+   decision when speed matters most.
+2. **Choose the back-out mechanism**, matched to the
+   [deployment model](/release-deployment-management/deployment-models/):
+   - *Blue-green:* switch traffic back to the old environment — near-instant.
+   - *Canary:* route the canary slice back to baseline — fast, small blast radius.
+   - *Feature flag:* toggle the flag off — instant, no deploy.
+   - *Rolling:* redeploy the previous version across the fleet — slower.
+3. **Handle state explicitly.** For schema/data changes, use **expand/contract**
+   so the old and new code both work against the same data during the overlap:
+   expand the schema (additive, backward-compatible), deploy code, and only
+   *contract* (remove the old shape) once the new version is proven and you no
+   longer need to roll back to the old code.
+4. **Decide roll back vs roll forward** at the moment of failure (see decision
+   guidance) — they are two valid recoveries, not one default.
+5. **Estimate and bound the time.** Know roughly how long the back-out takes;
+   that number feeds the go/no-go and sets expectations during an incident.
+6. **Rehearse it.** Test the back-out in a non-production environment — and
+   ideally as a routine part of releasing — so it's a muscle, not a scramble.
+7. **Automate the trigger where you can.** The strongest pipelines auto-abort a
+   rollout when post-deploy verification or canary analysis fails, removing the
+   human-reaction delay entirely.
+
+## Decision guidance
+
+The defining decision is **roll back vs roll forward** when a release goes bad.
+
+| | Roll back (revert to previous) | Roll forward (ship a fix) |
+| --- | --- | --- |
+| Recovery speed | Fast if the mechanism is instant (flag/blue-green) | Depends on how fast you can build & ship a fix |
+| Best when | Cause unknown, change recent and cleanly reversible, no state migrated | Cause known and fix small; revert is risky against migrated state |
+| Main risk | Can't cleanly revert state changes | A hasty fix introduces a second bug |
+| Default | Stateless, recent, reversible change | Stateful change, or fix is trivial and well-understood |
+
+Decision rules:
+
+- **Default to roll back when the cause is unknown.** Restoring the last known
+  good state stops the bleeding and buys time to diagnose calmly. Rolling forward
+  on a cause you don't understand risks a second failure on top of the first.
+- **Roll forward when reverting is the riskier operation.** If the change
+  migrated data such that going back would lose or corrupt it, a targeted
+  fix-forward is often safer than a destructive revert.
+- **Reversibility is a design property, not a procedure.** The cheapest back-out
+  is the one the deployment model gives you for free — a flag toggle or a
+  blue-green switch. Choosing a reversible model up front beats writing a clever
+  recovery runbook for an irreversible one.
+
+Default stance: **every release ships with a tested back-out plan and a clear
+abort signal; prefer deployment models whose rollback is instant; default to roll
+back when the cause is unclear, and roll forward only when the fix is small and
+understood or when reverting state is the more dangerous move.** The stance leans
+harder on up-front reversibility-by-design the more state and blast radius are
+involved.
+
+## Common failure modes
+
+- **No back-out plan.** *Symptom:* an incident where the team improvises recovery
+  live. *Cause:* reversibility treated as out of scope. *Fix:* make a tested
+  back-out plan a release entry criterion — no plan, no ship.
+- **Untested plan.** *Symptom:* the documented rollback fails when run for real.
+  *Cause:* it was written, never rehearsed, and drifted from reality. *Fix:*
+  rehearse back-outs routinely; test them as part of the pipeline.
+- **State-blind rollback.** *Symptom:* reverting the code leaves the data in a
+  shape the old code can't read. *Cause:* the back-out only considered code, not
+  the migration. *Fix:* expand/contract migrations so both versions tolerate the
+  data during the rollback window.
+- **Decision paralysis.** *Symptom:* minutes lost debating whether it's "bad
+  enough" to roll back. *Cause:* no pre-agreed abort signal. *Fix:* define the
+  measurable trigger before shipping; cross it, you act.
+- **Reflexive roll-forward.** *Symptom:* repeated "quick fixes" pile new bugs on
+  the original. *Cause:* rolling forward on an un-diagnosed cause. *Fix:* roll
+  back to stable first, diagnose, then ship the real fix deliberately.
+
+## Signals & metrics
+
+- **MTTR — mean time to restore** (DORA) — how fast service recovers after a
+  failed change. A fast, tested back-out is the biggest lever on this number.
+- **Rollback rate** — share of releases reverted. Some is healthy (the safety net
+  works); a *rising* trend points upstream to weak testing or oversized batches.
+- **Back-out success rate** — when you do roll back, does it work first time?
+  Failures here mean the plan is untested or state-blind.
+- **Time-to-back-out** — how long the undo actually takes, measured, not
+  estimated. Feeds go/no-go decisions and reveals which models give cheap
+  reversibility.
+- **Change failure rate** (DORA) — the upstream context; the back-out plan limits
+  the *damage* of each failure, while change failure rate tracks how *often* they
+  happen.
+
+Avoid gaming: don't suppress rollback rate by stubbornly fixing forward through
+incidents you should have reverted — that trades a clean recovery for a longer
+outage and a worse MTTR. Rollback is a tool working as intended, not a black mark.
+
+## Related practices
+
+- **Deployment models** — the model determines how cheap and fast the back-out
+  is; the two are chosen together.
+- **Build, test & release pipelines** — post-deploy verification is what trips the
+  abort signal, ideally automatically.
+- **Early-life support & handover** — the heightened-attention window is exactly
+  when a ready back-out plan pays off.
+- **Incident management** — a failed release is an incident; the back-out plan is
+  its primary runbook.
+- **SLOs & error budgets** — burn-rate signals make natural, objective abort
+  triggers.
