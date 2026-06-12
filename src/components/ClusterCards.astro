@@ -1,0 +1,39 @@
+---
+// Landing-page cluster cards, grouped by learning lane. Reads the single source
+// of truth (clusters.ts) and renders only PUBLISHED clusters (B4/RT-9), so the
+// landing auto-syncs with the content map and publish state.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { publishedClusters } from '../clusters.ts';
+
+// Base-aware hrefs so links resolve under the GitHub Pages project sub-path.
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : rawBase + '/';
+
+// Lane → display heading, in reading order.
+const LANES = [
+  { key: 'Foundations', label: 'Foundations' },
+  { key: 'ServiceOps', label: 'Service Operations' },
+  { key: 'SRE', label: 'Site Reliability Engineering' },
+  { key: 'Bridge', label: 'The Bridge' },
+] as const;
+
+const published = publishedClusters();
+const groups = LANES
+  .map((lane) => ({ ...lane, clusters: published.filter((c) => c.lane === lane.key) }))
+  .filter((g) => g.clusters.length > 0);
+---
+
+{groups.map((group) => (
+  <section class="cluster-lane">
+    <h2 id={group.key.toLowerCase()}>{group.label}</h2>
+    <CardGrid>
+      {group.clusters.map((cluster) => (
+        <LinkCard
+          title={cluster.label}
+          href={`${base}${cluster.slug}/`}
+          description={cluster.blurb}
+        />
+      ))}
+    </CardGrid>
+  </section>
+))}

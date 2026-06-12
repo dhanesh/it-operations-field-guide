@@ -4,6 +4,8 @@ description: A practitioner field guide to IT service operations and reliability
 last_reviewed: 2026-06-12
 volatility: stable
 template: splash
+prev: false
+next: false
 hero:
   tagline: A practitioner field guide for running services well — IT service management and site reliability engineering, in one operating picture.
   actions:
@@ -17,16 +19,13 @@ hero:
       variant: minimal
 ---
 
-This is a field guide for people who keep services running. It pairs the
-discipline of IT service management — incidents, problems, change, service
-levels — with the engineering practices of site reliability engineering (SRE):
-SLOs and error budgets, observability, on-call and blameless postmortems.
+import ClusterCards from '../../components/ClusterCards.astro';
 
-Each topic is written for the practitioner, not the exam. The aim is to make
-the operating decision clear — when to reach for a practice, when not to, and
-how the two vocabularies map onto the same day-to-day reality of keeping
-systems reliable.
+A field guide for the people who keep services running. It pairs the discipline of
+**IT service management** — incidents, problems, change, service levels — with the
+engineering practices of **site reliability engineering** — SLOs and error budgets,
+observability, on-call, blameless postmortems. Written for the practitioner, not the
+exam: every topic makes the operating decision clear (when to reach for a practice,
+when not to) and carries a freshness tier so the guidance stays trustworthy.
 
-Content carries an explicit freshness tier so the guide stays trustworthy:
-volatile topics are reviewed at least yearly, stable ones at least every two
-years, and every page records when it was last reviewed.
+<ClusterCards />

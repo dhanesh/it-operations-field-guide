@@ -36,6 +36,8 @@ export interface Cluster {
   lane: Lane;
   /** Slug of the cluster's overview/landing page (always the bare cluster slug). */
   overviewSlug: string;
+  /** One-line description shown on the landing-page cluster card. */
+  blurb: string;
   /** Leaf topics, in authoring order, rendered after the overview link. */
   topics: Topic[];
   /** B4/RT-9 — only published clusters appear in nav. False until authored. */
@@ -50,6 +52,7 @@ export interface Cluster {
 export const clusters: readonly Cluster[] = [
   {
     slug: 'service-operations-foundations',
+    blurb: "Value, services, practices vs processes, roles, and the service lifecycle — the shared vocabulary everything else builds on.",
     label: 'Service Operations Foundations',
     lane: 'Foundations',
     overviewSlug: 'service-operations-foundations',
@@ -65,6 +68,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'incident-management',
+    blurb: "Detect to restore: lifecycle, impact/urgency priority, escalation, major incidents, and stakeholder communication.",
     label: 'Incident Management',
     lane: 'ServiceOps',
     overviewSlug: 'incident-management',
@@ -80,6 +84,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'problem-management',
+    blurb: "Eliminate recurring failure: reactive vs proactive, root-cause analysis, known errors, error control, trend analysis.",
     label: 'Problem Management',
     lane: 'ServiceOps',
     overviewSlug: 'problem-management',
@@ -95,6 +100,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'change-enablement',
+    blurb: "Standard, normal & emergency changes, risk assessment, approval authorities, the change calendar, and change models.",
     label: 'Change Enablement',
     lane: 'ServiceOps',
     overviewSlug: 'change-enablement',
@@ -110,6 +116,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'service-request-fulfillment',
+    blurb: "The request catalog, self-service, fulfillment workflows, approvals & request SLAs, and automation.",
     label: 'Service Request Fulfillment',
     lane: 'ServiceOps',
     overviewSlug: 'service-request-fulfillment',
@@ -125,6 +132,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'service-level-management',
+    blurb: "SLAs, OLAs & underpinning contracts, setting targets, measurement & reporting, reviews, and breach handling.",
     label: 'Service Level Management',
     lane: 'ServiceOps',
     overviewSlug: 'service-level-management',
@@ -140,6 +148,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'configuration-asset-management',
+    blurb: "The CMDB & configuration items, service maps, asset lifecycle, discovery & reconciliation, and data quality.",
     label: 'Configuration & Asset Management',
     lane: 'ServiceOps',
     overviewSlug: 'configuration-asset-management',
@@ -155,6 +164,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'release-deployment-management',
+    blurb: "Release planning, deployment models, build/test/release pipelines, rollback plans, and early-life support.",
     label: 'Release & Deployment Management',
     lane: 'ServiceOps',
     overviewSlug: 'release-deployment-management',
@@ -170,6 +180,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'slo-error-budgets',
+    blurb: "Choosing SLIs, setting SLO targets, error budgets, burn-rate alerting, and error-budget policy.",
     label: 'SLOs & Error Budgets',
     lane: 'SRE',
     overviewSlug: 'slo-error-budgets',
@@ -185,6 +196,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'monitoring-observability',
+    blurb: "Metrics, logs & traces, the four golden signals, instrumentation, dashboards, and observability vs monitoring.",
     label: 'Monitoring & Observability',
     lane: 'SRE',
     overviewSlug: 'monitoring-observability',
@@ -200,6 +212,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'oncall-incident-response',
+    blurb: "On-call rotations, alerting & paging hygiene, incident command, runbooks, and sustainable on-call.",
     label: 'On-Call & Incident Response',
     lane: 'SRE',
     overviewSlug: 'oncall-incident-response',
@@ -215,6 +228,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'postmortems',
+    blurb: "Blameless culture, writing postmortems, contributing factors, action items, and learning reviews.",
     label: 'Postmortems',
     lane: 'SRE',
     overviewSlug: 'postmortems',
@@ -230,6 +244,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'toil-automation',
+    blurb: "Defining and measuring toil, automation strategy & payback, self-healing, and toil vs engineering work.",
     label: 'Toil & Automation',
     lane: 'SRE',
     overviewSlug: 'toil-automation',
@@ -245,6 +260,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'capacity-performance',
+    blurb: "Demand forecasting, capacity planning & headroom, load/stress testing, performance tuning, and cost efficiency.",
     label: 'Capacity & Performance',
     lane: 'SRE',
     overviewSlug: 'capacity-performance',
@@ -260,6 +276,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'service-ops-sre-bridge',
+    blurb: "Mapping the vocabularies, SLAs vs SLOs, change vs release, incidents in both worlds, one operating picture.",
     label: 'Service Ops ↔ SRE Bridge',
     lane: 'Bridge',
     overviewSlug: 'service-ops-sre-bridge',
@@ -275,6 +292,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     slug: 'operating-model-culture',
+    blurb: "Team topologies, ways of working, continual improvement, metrics & maturity, and adopting change.",
     label: 'Operating Model & Culture',
     lane: 'Bridge',
     overviewSlug: 'operating-model-culture',
