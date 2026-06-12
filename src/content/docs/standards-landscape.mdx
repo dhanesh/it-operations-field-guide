@@ -1,0 +1,89 @@
+---
+title: The IT service management standards landscape
+description: An independent, plain-language map of the major IT service management and reliability frameworks — what each one is and where it fits — so you can place this guide's vocabulary in context.
+last_reviewed: 2026-06-12
+volatility: stable
+template: splash
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+## Why this page exists
+
+The rest of this guide deliberately teaches in generic, vendor-neutral language —
+incident management, change enablement, service levels, error budgets — because
+those practices outlive any single framework's branding. But practitioners do not
+work in a vacuum: the field is shaped by a handful of widely adopted frameworks and
+standards, and it helps to know their names, scope, and how they relate. This is the
+one page in the guide that names them directly. Everywhere else, you will see the
+plain practice names.
+
+<Aside type="caution" title="Independent guide — not affiliated or endorsed">
+This guide is an independent, educational resource. It is **not affiliated with,
+sponsored by, endorsed by, or certified by** any of the framework owners, standards
+bodies, or companies named below. All product names, framework names, and trademarks
+are the property of their respective owners and are used here purely descriptively to
+identify the body of knowledge in question. Nothing here reproduces syllabus text,
+formal definitions, or examination material; every description is original wording and
+should not be treated as a substitute for an official publication.
+</Aside>
+
+## The major frameworks and bodies of knowledge
+
+### ITIL
+
+ITIL is the most widely recognised body of guidance for IT service management — the
+discipline of designing, delivering, and continually improving IT services as products
+that create value for a business. It organises the work into a set of management
+practices (such as handling incidents, enabling changes, and managing service levels)
+and is most at home in enterprises that run a service desk and need a shared, auditable
+operating language across many teams. Most of the "service operations" vocabulary in
+this guide maps onto its practice names, described here generically.
+
+### Site Reliability Engineering (SRE)
+
+SRE is an engineering-led approach to operations, originally articulated and popularised
+by Google, that treats running production systems as a software problem. Its defining
+ideas are measurable reliability targets expressed as service-level objectives, error
+budgets that make the trade-off between velocity and reliability explicit, and a strong
+bias toward eliminating repetitive manual work ("toil") through automation. It fits
+organisations building and operating their own software at scale, and it underpins the
+SLO, observability, on-call, and postmortem material in this guide.
+
+### COBIT
+
+COBIT is a governance and management framework for enterprise information and technology,
+maintained by ISACA. Where service management frameworks focus on *running* services,
+COBIT sits a level up: it helps boards and executives govern IT — aligning technology
+with business goals, managing risk, and demonstrating control to auditors and regulators.
+It is most relevant where compliance, assurance, and governance reporting are first-class
+concerns, and it is commonly used alongside an operational framework rather than instead
+of one.
+
+### ISO/IEC 20000
+
+ISO/IEC 20000 is the international *standard* for IT service management, against which an
+organisation's service management system can be formally audited and certified. Unlike a
+framework of practices, a standard specifies requirements an organisation must meet, which
+makes it the natural reference point when a customer or regulator demands independent proof
+that services are managed to a defined level of quality. It is conceptually aligned with the
+service management practices in this guide but expressed as certifiable requirements.
+
+### DevOps
+
+DevOps is less a single framework than a cultural and engineering movement aimed at
+collapsing the wall between development and operations so that software can be delivered
+and run by the same empowered teams. Its hallmarks are automation of build, test, and
+release pipelines, fast feedback loops, and shared ownership of production outcomes. It
+overlaps heavily with SRE in tooling and mindset, and it informs the change, release, and
+automation material in this guide.
+
+## How these relate to this guide
+
+You can think of these as different lenses on the same reality: governance frameworks set
+direction and assurance, service management frameworks and standards structure the
+day-to-day operating practices, and SRE and DevOps bring engineering rigour and automation
+to actually running the systems. This guide draws on all of them but commits to none —
+it teaches the underlying practices in neutral language and, in its bridge material,
+shows how the service-operations vocabulary and the reliability-engineering vocabulary
+describe one shared operating picture.

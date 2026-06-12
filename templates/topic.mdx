@@ -1,0 +1,75 @@
+---
+title: <Topic title — the practice or concept this page teaches>
+description: <One sentence, decision-oriented: what the reader will be able to decide after reading.>
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+{/* TEMPLATE_VERSION: 1.0.0 */}
+{/*
+  CANONICAL TOPIC TEMPLATE — every topic page is authored from this file.
+
+  RULES (enforced by scripts/check-template-integrity.mjs and
+  scripts/check-pages-skeleton.mjs):
+    • Keep the `##` section headings below EXACTLY as written, in this order.
+      The page-skeleton check reads this file as the single source of truth and
+      asserts every authored topic matches it heading-for-heading.
+    • This is a DECISION/RUNBOOK guide, not a blog summary (constraint U1).
+      Every section must carry operating substance: thresholds, trade-offs,
+      concrete triggers, named failure modes — not a paragraph of throat-clearing.
+    • Replace every <angle-bracket placeholder> and delete the italic author
+      notes before publishing. Do not add or remove `##` sections; if the
+      skeleton must genuinely change, bump TEMPLATE_VERSION and update both
+      checks' expectations together.
+    • Frontmatter must keep: title, description, last_reviewed (ISO YYYY-MM-DD),
+      decision_guidance (true for opinionated topics), volatility (stable|volatile).
+*/}
+
+## What it is
+
+{/* Define the practice/concept in your own words, 2-4 sentences. State the
+problem it exists to solve and the outcome it produces. No history lessons, no
+copyrighted framework definitions — describe the operating reality. */}
+
+## When to use it
+
+{/* The positive decision rule. Name the concrete situations, signals, or
+thresholds that should make a practitioner reach for this. Bullet the triggers;
+be specific enough that a reader can self-diagnose "yes, this applies to me now". */}
+
+## When NOT to use it
+
+{/* The negative decision rule — the half most blog posts skip. Where this
+practice is overkill, premature, or actively harmful; cheaper alternatives;
+the failure of applying it out of context. This section is mandatory depth (U1). */}
+
+## How it works
+
+{/* The mechanism end to end: the steps, roles, states, and artifacts involved.
+A diagram or ordered list is encouraged. Enough that someone could run it, not
+just recognise the name. */}
+
+## Decision guidance
+
+{/* The opinionated core. Trade-offs, default recommendation, and how to choose
+between common options (a small decision table is ideal). State your stance and
+the conditions under which it flips. This is the section that justifies
+decision_guidance: true. */}
+
+## Common failure modes
+
+{/* Named anti-patterns and how each shows up in practice, plus the corrective.
+Prefer "symptom → cause → fix" so the page doubles as a troubleshooting runbook. */}
+
+## Signals & metrics
+
+{/* What to measure to know this practice is working (or failing): leading and
+lagging indicators, healthy ranges, and the metric anti-patterns to avoid
+gaming. Tie metrics back to the outcome in "What it is". */}
+
+## Related practices
+
+{/* Adjacent topics in this guide and how they connect — upstream, downstream,
+or alternative. Use generic practice names (incident management, change
+enablement, error budgets), never a framework's branded terminology (B1). */}
