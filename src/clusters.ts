@@ -53,7 +53,7 @@ export const clusters: readonly Cluster[] = [
     label: 'Service Operations Foundations',
     lane: 'Foundations',
     overviewSlug: 'service-operations-foundations',
-    published: false,
+    published: true,
     order: 1,
     topics: [
       { slug: 'value-and-services', label: 'Value, services & outcomes' },
@@ -173,7 +173,7 @@ export const clusters: readonly Cluster[] = [
     label: 'SLOs & Error Budgets',
     lane: 'SRE',
     overviewSlug: 'slo-error-budgets',
-    published: false,
+    published: true,
     order: 9,
     topics: [
       { slug: 'sli-design', label: 'Choosing good SLIs' },
