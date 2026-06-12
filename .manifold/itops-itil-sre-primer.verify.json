@@ -1,0 +1,50 @@
+{
+  "verification": {
+    "timestamp": "2026-06-12T00:00:00Z",
+    "feature": "itops-itil-sre-primer",
+    "result": "PARTIAL",
+    "evidence_basis": "Fresh run: astro build PASS; all 10 verify gates PASS; 16/16 clusters published; 100 mdx / 101 pages; 80/80 topics decision_guidance:true; no telemetry/3p scripts in dist (the 'plausible' grep hit was prose).",
+    "strictness": "default",
+    "matrix": [
+      { "constraint": "B1", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "check-no-itil-branding PASS (test_passes); generic vocabulary in clusters.ts + all content; standards-landscape is the lone nominative page" },
+      { "constraint": "B2", "type": "GOAL", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "Practitioner-depth is qualitative; independently content-reviewed for 2/16 clusters (proof), self-validated (structure only) for 14" },
+      { "constraint": "B3", "type": "BOUNDARY", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "clusters.ts = 16 clusters (within 12-16 boundary), orders 1-16 contiguous" },
+      { "constraint": "B4", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "sidebarFromClusters derives from published only; astro build fails closed on a missing topic (verified); all 16 complete" },
+      { "constraint": "T1", "type": "BOUNDARY", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "package.json exact versions (astro 5.16/starlight 0.36/react 19/mermaid 11.4/ts 5.7); astro build PASS" },
+      { "constraint": "T2", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "content.config.ts extends docsSchema w/ last_reviewed+decision_guidance+volatility; check-content-frontmatter + check-freshness PASS" },
+      { "constraint": "T3", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "useHydrated-guarded islands; check-a11y-nojs PASS (script-stripped HTML asserts static fallbacks)" },
+      { "constraint": "T4", "type": "GOAL", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "ErrorBudgetCalculator with precomputed static table; embedded in 2 SLO pages; a11y gate covers its no-JS fallback" },
+      { "constraint": "T5", "type": "BOUNDARY", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "static dist/ output, no server/runtime; build produces 101 static pages" },
+      { "constraint": "T6", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "rehypeBaseLinks in astro.config; check-internal-links PASS across all 101 pages under base /itops-itil-sre-primer" },
+      { "constraint": "U1", "type": "GOAL", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "Skeleton STRUCTURE is tested (check-pages-skeleton) + 80/80 decision_guidance:true, but semantic DEPTH is qualitative; independently reviewed for 2/16 clusters only" },
+      { "constraint": "U2", "type": "BOUNDARY", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "clusters.ts fixed order; sidebarFromClusters puts Overview first per group; build renders nav" },
+      { "constraint": "U3", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "check-a11y-nojs PASS; all content readable script-stripped; islands degrade to static" },
+      { "constraint": "U4", "type": "GOAL", "code": true, "test": true, "docs": true, "ops": false, "status": "SATISFIED", "evidence": "templates/topic.mdx canonical skeleton; check-pages-skeleton enforces all 80 topics match it" },
+      { "constraint": "S1", "type": "INVARIANT", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "No automated guard that the build contains no telemetry/3p scripts/cookies. Verified clean MANUALLY this run, but an invariant needs a test. Add scripts/check-no-telemetry.mjs to the verify suite." },
+      { "constraint": "S2", "type": "INVARIANT", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "check-no-itil-branding covers the trademark ACRONYM only. 'No copyrighted syllabus/exam text' is broader and currently manual-review; not automatable in full. Document as accepted manual control or add a heuristic similarity check." },
+      { "constraint": "S3", "type": "GOAL", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "package-lock.json committed + reputable deps, but no `npm audit`/dependency scan in the verify suite or CI." },
+      { "constraint": "O1", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "last_reviewed on every page; check-freshness PASS (live date, tiered by volatility 12/24mo); missing last_reviewed fails closed (tested)" },
+      { "constraint": "O2", "type": "INVARIANT", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "10-script verify suite wired into npm run verify + Makefile; fail-closed behavior tested on B1/freshness/missing-topic" },
+      { "constraint": "O3", "type": "GOAL", "code": true, "test": false, "docs": true, "ops": false, "status": "PARTIAL", "gap": "Makefile build target + base path set + git history = rollback, but no CI/CD deploy workflow (.github/workflows) wiring the actual GitHub Pages publish." },
+      { "constraint": "O4", "type": "BOUNDARY", "code": true, "test": true, "docs": true, "ops": true, "status": "SATISFIED", "evidence": "clusters.ts published flag is the single completion gate; roadmap.mdx table derived from it; nav derives from published; all 16 complete+verified" }
+    ],
+    "coverage": {
+      "invariants": { "satisfied": 8, "total": 10, "percentage": 80 },
+      "boundaries": { "satisfied": 5, "total": 5, "percentage": 100 },
+      "goals": { "satisfied": 4, "partial": 4, "total": 6, "percentage": 67, "note": "T4,U4 fully ✓; B2,U1,S3,O3 ◐ (goals may remain ◐ under default strictness)" }
+    },
+    "gaps": [
+      { "id": "G1", "constraint": "S1", "severity": "blocking", "type": "INVARIANT", "issue": "No automated test that the build is free of telemetry/3rd-party scripts/cookies", "action": "Add scripts/check-no-telemetry.mjs (grep dist for analytics domains/gtag/document.cookie/3p <script src>), wire into npm run verify" },
+      { "id": "G2", "constraint": "S2", "severity": "blocking", "type": "INVARIANT", "issue": "Copyright/syllabus-text absence is only partially automated (acronym only)", "action": "Either accept as a documented manual control (sign-off) or add a heuristic check; record the decision in the manifold" },
+      { "id": "G3", "constraint": "B2/U1", "severity": "non-blocking", "type": "GOAL", "issue": "Content depth independently reviewed for 2/16 clusters; 14 loop-authored clusters self-validated on structure only", "action": "Run a content-depth reviewer pass over the 14 loop clusters (sample or full) to raise depth verification coverage" },
+      { "id": "G4", "constraint": "S3", "severity": "non-blocking", "type": "GOAL", "issue": "No dependency audit in verify/CI", "action": "Add `npm audit --audit-level=high` to the verify chain or a CI step" },
+      { "id": "G5", "constraint": "O3", "severity": "non-blocking", "type": "GOAL", "issue": "No CI deploy workflow for GitHub Pages", "action": "Add .github/workflows/deploy.yml (build + actions/deploy-pages) — see /manifold:m6-integrate" }
+    ],
+    "genealogy_checks": {
+      "regulation_constraints_never_traded": "PASS — B1/S2 (challenger:regulation) honored; TN1 segmented rather than violated",
+      "unconfirmed_assumptions": "S3 (source:assumption) remains a GOAL at PARTIAL — acceptable, not an invariant",
+      "binding_constraint": "RT-2 addressed: clusters.ts 16-cluster map exists, all published"
+    },
+    "phase_decision": "Phase remains GENERATED (not advanced to VERIFIED): 2 INVARIANTs (S1, S2) lack test_passes evidence, which default strictness requires. All other invariants + all boundaries are SATISFIED; goal partials are acceptable. Closing G1 (and recording a decision on G2) advances to VERIFIED."
+  }
+}

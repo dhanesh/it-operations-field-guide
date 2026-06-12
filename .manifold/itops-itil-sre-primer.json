@@ -1017,6 +1017,16 @@
         "NOT_SATISFIED": 0,
         "SPECIFICATION_READY": 0
       }
+    },
+    {
+      "number": 6,
+      "phase": "verify",
+      "timestamp": "2026-06-12T00:00:00Z",
+      "result": "Verified 21 constraints against artifacts (fresh build+10 gates PASS). 18 SATISFIED (8/10 invariants, 5/5 boundaries, 2/6 goals fully + 4 goals PARTIAL). Result PARTIAL: 2 invariants (S1 no-telemetry, S2 no-copyrighted-text) lack automated test_passes — verified manually but no guard. Phase held at GENERATED. 5 gaps logged in .verify.json (2 blocking-invariant, 3 non-blocking-goal).",
+      "result_status": "PARTIAL",
+      "satisfied": 18,
+      "partial": 4,
+      "gaps": 5
     }
   ],
   "convergence": {
