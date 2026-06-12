@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/dhanesh/manifold/main/install/manifold-structure.schema.json",
   "schema_version": 3,
   "feature": "itops-itil-sre-primer",
-  "phase": "GENERATED",
+  "phase": "VERIFIED",
   "domain": "software",
   "created": "2026-06-11T00:00:00Z",
   "constraints": {
@@ -1027,11 +1027,21 @@
       "satisfied": 18,
       "partial": 4,
       "gaps": 5
+    },
+    {
+      "number": 7,
+      "phase": "verify",
+      "timestamp": "2026-06-12T12:00:00Z",
+      "result": "Re-verified after closing all 5 gaps. Result SATISFIED: 21/21 constraints (100% invariants/boundaries/goals). S1/S2 now have automated fail-closed guards; S3 audit wired; O3 deploy workflow added; B2/U1 depth reviewed 16/16 SOLID. Phase advanced to VERIFIED.",
+      "result_status": "SATISFIED",
+      "satisfied": 21,
+      "partial": 0,
+      "gaps": 0
     }
   ],
   "convergence": {
     "status": "CONVERGED",
-    "note": "All required truths satisfied AND content coverage complete (16/16 clusters published, all gates green)."
+    "note": "All 21 constraints SATISFIED (10/10 invariants, 5/5 boundaries, 6/6 goals); 10/10 required truths; 16/16 clusters published + depth-reviewed. m5 gaps G1-G5 closed; 2 accepted documented residuals (S2 manual copyright sign-off, O3 one-time Pages enablement)."
   },
   "constraint_graph": {
     "version": 1,
