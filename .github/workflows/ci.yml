@@ -1,0 +1,39 @@
+name: CI
+
+# Build + full verify gate on every PR and push to main (RT-6 / O2 / T6):
+# broken MDX, a silently-dropped page, a dead internal link, leaked telemetry,
+# stale freshness, or branded vocabulary must fail here — before merge/deploy.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build & verify (10+ gates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Reproducible install from the committed lockfile (RT-1 / RT-10).
+      - name: Install (npm ci)
+        run: npm ci
+
+      # Type/diagnostics check.
+      - name: Astro check
+        run: npm run check
+
+      # Build + the full fail-closed verify suite: template integrity, all pages
+      # rendered, frontmatter, skeleton, no-JS a11y, no artifacts, internal links,
+      # no fenced mermaid, freshness, no ITIL branding, no telemetry, licensing
+      # disclaimer, and a high/critical dependency audit (RT-6 / O2).
+      - name: Build & verify
+        run: npm run verify
