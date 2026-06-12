@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A configuration management database (CMDB) is the system of record for the things
@@ -102,6 +104,71 @@ trap is the more dangerous error because it is self-reinforcing: every extra
 attribute and CI type is another thing to keep accurate, and accuracy is the only
 property that makes the CMDB worth anything. A lean, true model beats a rich,
 stale one in every operational moment that matters.
+
+Walk a candidate thing through the two questions that decide whether — and how
+deeply — it belongs in the model:
+
+<DecisionTree
+  client:visible
+  caption="Should this thing be a CI, and at what depth?"
+  root={{
+    question: 'Does a real decision (impact, change, recovery, audit) depend on knowing this thing’s state or relationships?',
+    branches: [
+      {
+        label: 'No — I’d only ever rediscover it, never reason about it',
+        next: {
+          leaf: {
+            recommendation: 'Leave it out',
+            detail: 'A detail that is trivially re-fetched from the live system and feeds no decision just adds a field to keep accurate. Not every fact deserves a record.',
+          },
+        },
+      },
+      {
+        label: 'Yes — a decision turns on it',
+        next: {
+          question: 'Do you genuinely operate at the concrete instance level, or is a more stable abstraction enough?',
+          branches: [
+            {
+              label: 'A stable abstraction answers the question',
+              next: {
+                leaf: {
+                  recommendation: 'Model the abstraction (service / application), minimum attributes',
+                  detail: 'Record only owner, environment, status, criticality and the keys to relate it. Let ephemeral infrastructure scale beneath the stable parent rather than spawning a CI per pod.',
+                },
+              },
+            },
+            {
+              label: 'I operate at the instance level (e.g. a named production database)',
+              next: {
+                question: 'Is the instance machine-observable by discovery?',
+                branches: [
+                  {
+                    label: 'Yes — discovery can see it',
+                    next: {
+                      leaf: {
+                        recommendation: 'Model the instance, populated by discovery',
+                        detail: 'Auto-populate and re-verify via discovery so the volatile layer stays current without manual toil; keep the attribute set to what decisions need.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — it’s human/contractual (ownership, business criticality)',
+                    next: {
+                      leaf: {
+                        recommendation: 'Model the instance, entered manually with a named owner',
+                        detail: 'Discovery cannot scan ownership or business context. Capture it by hand and make someone accountable for keeping it accurate.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

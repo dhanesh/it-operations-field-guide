@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Asset management tracks things as items of *value*: their procurement, ownership,
@@ -22,6 +24,59 @@ asset is tracked to answer *financial, contractual, and accountability* question
 securely disposed of). Many things are both — a production server is an asset
 *and* a CI — but the two views serve different decisions and shouldn't be
 collapsed into one undifferentiated record.
+
+The two records describe the same physical thing but answer different questions
+and are authoritative for different fields:
+
+<CompareMatrix
+  client:visible
+  caption="Asset record vs configuration item: two linked views, not one record"
+  columns={['Asset record', 'Configuration item (CI)']}
+  rows={[
+    {
+      criterion: 'Question it answers',
+      cells: [
+        'Do we own it, are we licensed, what did it cost, when does it expire, was it disposed of?',
+        'What is affected if it fails or changes, and who owns the operational impact?',
+      ],
+    },
+    {
+      criterion: 'Authoritative for',
+      cells: [
+        'Cost, vendor, contract terms, licence entitlement, warranty, disposal evidence',
+        'Operational state, dependencies/relationships, environment, change history',
+      ],
+    },
+    {
+      criterion: 'Primary consumer',
+      cells: [
+        'Finance, procurement, compliance, security disposal',
+        'Incident impact analysis, change blast-radius assessment',
+      ],
+    },
+    {
+      criterion: 'Lifecycle driver',
+      cells: [
+        'Procurement → disposal (value-bearing life)',
+        'Deploy → retire (operational life)',
+      ],
+    },
+    {
+      criterion: 'How they connect',
+      cells: [
+        'Linked to the CI by a shared identifier at deploy time',
+        'Linked to the asset by the same shared identifier',
+      ],
+    },
+    {
+      criterion: 'Collapsing them gives you',
+      cells: [
+        'One bloated record authoritative for nothing and accurate for less',
+        'Same — the expensive mistake to avoid',
+      ],
+    },
+  ]}
+/>
 
 ## When to use it
 

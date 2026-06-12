@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Discovery is the automated population of your configuration model from the live
@@ -103,6 +105,29 @@ silently.** Discovery's value is keeping the model true at a scale humans can't 
 but its danger is that, unreconciled, it degrades accuracy faster than manual
 neglect ever would. The reconciliation rules are where the real engineering is;
 the scanning is the easy part.
+
+The per-data-type call between automated discovery and manual entry comes down to
+one property — is the data machine-observable — with distinct failure modes on
+each side:
+
+<WhenWhyTabs
+  client:visible
+  caption="Discover it or enter it by hand?"
+  tabs={[
+    {
+      label: 'Discover it',
+      content: 'Use automated discovery for anything machine-observable: hosts, cloud resources, containers, network flows, runtime dependencies, deployment topology. This is data that churns faster than manual entry can track, and that a scanner reads more accurately than a human can draw. Always pair it with reconciliation and per-field source authority so two sources observing the same thing produce one record, not two.',
+    },
+    {
+      label: 'Enter it by hand',
+      content: 'Model by hand, with a named owner, anything that is not machine-observable: business-service composition, ownership, criticality, and contractual context. A scanner cannot see these — forcing discovery to infer them produces confident garbage. Protect these curated fields: a discovery source that guesses them must never silently clobber a value a human deliberately set.',
+    },
+    {
+      label: 'Why it matters',
+      content: 'Get the split wrong in either direction and the model rots. Discover the non-observable and you fill records with invented values nobody can trust. Hand-maintain the observable and you fall behind a fast-moving estate until audits keep finding stale or missing CIs. The dividing line — machine-observable or not — is also the line of source authority: discovery owns the fields it can see, humans own the fields they decide.',
+    },
+  ]}
+/>
 
 ## Common failure modes
 

@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Relationships are the dependency edges between configuration items: this
@@ -97,6 +99,88 @@ every edge stays accurate.** The over-modeling trap is more seductive here than
 anywhere, because a richer graph *looks* more authoritative. It isn't: an edge you
 can't keep accurate is worse than a missing one, because responders trace it and
 act on a dependency that no longer exists.
+
+Walk a candidate edge through whether it earns its place — and, if so, how it
+should be sourced:
+
+<DecisionTree
+  client:visible
+  caption="Model this edge, and how deep?"
+  root={{
+    question: 'Would this dependency’s failure degrade a service someone actually cares about?',
+    branches: [
+      {
+        label: 'No — it’s incidental, changes no impact or change decision',
+        next: {
+          leaf: {
+            recommendation: 'Don’t model it',
+            detail: 'An edge that alters no impact, recovery or change decision is pure maintenance cost. Stop where the next level of detail wouldn’t change any action — that’s how you avoid the hairball.',
+          },
+        },
+      },
+      {
+        label: 'Yes — its failure degrades something that matters',
+        next: {
+          question: 'Are you still within the sensible depth boundary (service → app → critical backing stores & external deps)?',
+          branches: [
+            {
+              label: 'No — this is a deeper edge (a library, a config file)',
+              next: {
+                question: 'Does that deeper edge demonstrably change an impact, recovery or change decision?',
+                branches: [
+                  {
+                    label: 'No',
+                    next: {
+                      leaf: {
+                        recommendation: 'Stop here — don’t go deeper',
+                        detail: 'Depth past the point where it changes a decision adds unreadable density and edges no one can keep accurate. The boundary is a feature, not a limitation.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Yes — it genuinely changes an action',
+                    next: {
+                      leaf: {
+                        recommendation: 'Model the deeper edge — the boundary flexes for it',
+                        detail: 'Justified depth is fine; the rule is criticality, not a hard layer count. Source it the same way as any other edge below.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'Yes — within the boundary',
+              next: {
+                question: 'Is the edge machine-observable (network flow, deployment manifest, runtime dependency)?',
+                branches: [
+                  {
+                    label: 'Yes — observable',
+                    next: {
+                      leaf: {
+                        recommendation: 'Derive it from discovery, with carried direction',
+                        detail: 'Let discovery populate and re-verify it on a cadence; flag edges discovery can no longer confirm rather than silently trusting them. Ensure direction is recorded so you can traverse downstream for impact and upstream for cause.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — it’s a logical/business edge (composition, ownership grouping)',
+                    next: {
+                      leaf: {
+                        recommendation: 'Hand-model it with an accountable owner',
+                        detail: 'Logical "is part of" groupings and business-service composition can’t be scanned. Model them deliberately and assign an owner; this is the one case where an edge discovery can’t confirm is still trustworthy.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

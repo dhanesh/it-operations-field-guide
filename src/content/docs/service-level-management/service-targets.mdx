@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A service target is the specific, measurable number you commit to in an
@@ -105,6 +107,68 @@ starting point — enough headroom to absorb a deploy and an incident without
 triggering credits. The stance flips toward a tighter external number only when
 downtime directly loses revenue *and* you have the redundancy to back it, and
 toward a looser one whenever a key dependency's underpinning contract is shaky.
+
+<DecisionTree
+  client:visible
+  caption="Is this target achievable — and where should it land?"
+  root={{
+    question: "Do you have at least a few weeks of measured performance for this indicator?",
+    branches: [
+      {
+        label: "No measurement data yet",
+        next: {
+          leaf: {
+            recommendation: "Don't commit a contractual target yet",
+            detail: "Instrument first, commit second. A number pulled from the air is either trivially easy or a standing breach. Run best-effort and baseline before you sign.",
+          },
+        },
+      },
+      {
+        label: "Yes, I have history",
+        next: {
+          question: "Does the proposed target fit inside your underpinnings (OLAs and supplier UCs)?",
+          branches: [
+            {
+              label: "No — it exceeds a dependency's ceiling",
+              next: {
+                leaf: {
+                  recommendation: "Loosen the target to sit below your weakest UC",
+                  detail: "Never promise past your weakest dependency. Committing 99.95% when a supplier caps you at 99.9% is a breach waiting for a quiet weekend. Either relax the number or add a redundant supplier to raise the ceiling.",
+                },
+              },
+            },
+            {
+              label: "Yes — it fits the envelope",
+              next: {
+                question: "Is there a tighter internal objective (an SLO) this external target must sit beneath?",
+                branches: [
+                  {
+                    label: "Yes — derive from the SLO",
+                    next: {
+                      leaf: {
+                        recommendation: "Set the external target one clear step looser than the SLO",
+                        detail: "For a 99.9% internal objective, a 99.5% monthly external target is a sound start — you breach the internal line and react well before the contractual one costs money.",
+                      },
+                    },
+                  },
+                  {
+                    label: "No internal objective — baseline only",
+                    next: {
+                      leaf: {
+                        recommendation: "Set it a little below typical-good performance",
+                        detail: "Tight enough to be meaningful, loose enough to survive normal variance. Then pressure-test it: translate the target into permitted downtime and confirm the budget absorbs a routine deploy plus an incident.",
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

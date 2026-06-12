@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A fulfillment workflow is the defined sequence of tasks, hand-offs, and states a
@@ -35,6 +37,70 @@ Define an explicit workflow for a request type when:
   path to encode; defining the workflow is step one of automating it.
 - **Consistency matters.** Where every consumer must get the same result —
   standard access, standard build — the workflow is how you guarantee it.
+
+Match the weight of the path to the request type before you build it:
+
+<DecisionTree
+  client:visible
+  caption="Formal workflow or single task?"
+  root={{
+    question: 'Does this request type recur, or is it a one-off?',
+    branches: [
+      {
+        label: 'One-off, will not recur',
+        next: {
+          leaf: {
+            recommendation: 'Handle ad-hoc; build no reusable definition',
+            detail: 'A bespoke ask that will not repeat does not justify a workflow. Build one only once a genuine pattern of demand appears.',
+          },
+        },
+      },
+      {
+        label: 'It recurs',
+        next: {
+          question: 'Does fulfillment need per-instance risk assessment and change sign-off?',
+          branches: [
+            {
+              label: 'Yes — risk recurs per instance',
+              next: {
+                leaf: {
+                  recommendation: 'Model it as a change, not a request workflow',
+                  detail: 'Forcing it through a lightweight request workflow strips out the risk control that is the whole point.',
+                },
+              },
+            },
+            {
+              label: 'No — bounded, pre-assessed',
+              next: {
+                question: 'Does fulfillment cross hands/systems, or do you need stage-level metrics?',
+                branches: [
+                  {
+                    label: 'Yes — multiple hands or measurable stages',
+                    next: {
+                      leaf: {
+                        recommendation: 'Define a formal multi-state workflow',
+                        detail: 'Use explicit named states and clean hand-offs so nothing falls into the gap between teams and you can timestamp each stage. Parallelise independent tasks.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — one person, one obvious action',
+                    next: {
+                      leaf: {
+                        recommendation: 'Keep it a single task with an owner and an SLA',
+                        detail: 'A formal multi-state workflow with hand-off gates is overhead here. Do not ceremonialise a one-step task.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## When NOT to use it
 

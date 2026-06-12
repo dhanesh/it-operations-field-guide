@@ -6,6 +6,9 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A deployment model is the *strategy* for moving a new version into production and
@@ -97,6 +100,20 @@ Match the model to **risk, traffic, and statefulness**:
 | Canary | A few % of users | Fast (shrink the slice) | High traffic, risky change, want production validation |
 | Feature flags | Whatever cohort you enable | Instant (toggle off) | Decouple deploy from release, A/B, gradual behaviour rollout |
 
+<CompareMatrix
+  client:visible
+  caption="Deployment models across the dimensions that decide between them"
+  columns={["Rolling", "Blue-green", "Canary", "Feature flags"]}
+  rows={[
+    { criterion: "Blast radius if bad", cells: ["Whole fleet, gradually", "Whole fleet at cutover", "A few % of users", "Whatever cohort is enabled"] },
+    { criterion: "Rollback speed", cells: ["Slow — roll old version forward again", "Instant — switch back to blue", "Fast — shrink the slice", "Instant — toggle the flag off"] },
+    { criterion: "Infra cost", cells: ["Low — in-place replacement", "High — two full environments", "Medium — traffic splitting + analysis", "Low — conditional in code"] },
+    { criterion: "Production validation", cells: ["None before full roll", "Smoke-test green pre-cutover", "Strong — real traffic on a slice", "Strong — dark in prod, then enable"] },
+    { criterion: "Statefulness tolerance", cells: ["Mixed versions live mid-roll", "Hard — shared state across cutover", "Two versions live at once", "Code dark, behaviour gated"] },
+    { criterion: "Best when", cells: ["Stateless, routine, cost-sensitive", "Zero-downtime, fast undo critical", "High traffic, risky change", "Deploy and release move apart"] },
+  ]}
+/>
+
 Decision rules:
 
 - **Canary criteria:** use a canary when (a) traffic is high enough for a small
@@ -120,6 +137,48 @@ routine changes; blue-green when instant rollback justifies the cost of a second
 environment; feature flags whenever deploy and release should move
 independently.** The stance flips toward simpler models as traffic, risk, and
 statefulness all drop.
+
+<DecisionTree
+  client:visible
+  caption="Pick a deployment model for this change"
+  root={{
+    question: "Do you need to release the behaviour on a different schedule than you deploy the code (ship dark, A/B, toggle off without a deploy)?",
+    branches: [
+      {
+        label: "Yes — decouple deploy from release",
+        next: { leaf: { recommendation: "Feature flags", detail: "Deploy the code off, enable it independently for a cohort or percentage. Remember: every flag is a branch you must remove once the rollout is done." } },
+      },
+      {
+        label: "No — deploy and release together",
+        next: {
+          question: "Is traffic high enough that a small slice (1-5%) gives a real error-rate and latency signal, and is the change risky enough to warrant gradual exposure?",
+          branches: [
+            {
+              label: "Yes — high traffic and risky",
+              next: { leaf: { recommendation: "Canary", detail: "Route a small slice to the new version, compare against baseline on objective criteria, and widen in stages. Needs observability to compare canary vs baseline — without it, a canary is just ceremony." } },
+            },
+            {
+              label: "No — low traffic or low risk",
+              next: {
+                question: "Is instant rollback critical enough to justify running a second full environment, and is the service state manageable across a cutover?",
+                branches: [
+                  {
+                    label: "Yes — zero-downtime, instant undo",
+                    next: { leaf: { recommendation: "Blue-green", detail: "Smoke-test the idle environment out of the traffic path, then switch all traffic at once; roll back by switching straight back. Watch shared state (databases, queues) consistency across the cutover." } },
+                  },
+                  {
+                    label: "No — routine, cost-sensitive",
+                    next: { leaf: { recommendation: "Rolling", detail: "Replace instances a few at a time; the common default for stateless, low-risk changes. Make the change backward-compatible so old and new can coexist mid-roll, and accept that rolling back means rolling the old version forward again." } },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

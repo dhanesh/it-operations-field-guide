@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A breach is a missed target — attainment fell below the committed number, or a
@@ -97,6 +99,68 @@ in the agreement so a bad month can't become an existential one. The stance
 shifts toward heavier, faster, more formal handling as penalty exposure and
 customer visibility rise, and toward lightweight review-time notes for
 no-consequence internal targets.
+
+<DecisionTree
+  client:visible
+  caption="A target is at risk — how do you respond right now?"
+  root={{
+    question: "Has the breach actually crossed the target, or are you still approaching the threshold?",
+    branches: [
+      {
+        label: "Still approaching — not breached yet",
+        next: {
+          leaf: {
+            recommendation: "Act inside the window; give a proactive heads-up",
+            detail: "Alert on attainment rate, not just end-of-period totals. If the path is customer-visible, send a proactive heads-up before the line is crossed so the breach isn't a surprise.",
+          },
+        },
+      },
+      {
+        label: "Breach confirmed against the definition",
+        next: {
+          question: "Is the breach disputed — do you and the customer agree it occurred?",
+          branches: [
+            {
+              label: "Disputed measurement",
+              next: {
+                leaf: {
+                  recommendation: "Pause the penalty; reconcile the definition first",
+                  detail: "A disputed breach usually traces to a fuzzy measurement, vantage point, or exclusion. Reconcile the definition jointly before applying any consequence — disputing a clear breach to dodge a penalty just converts a service problem into a trust problem.",
+                },
+              },
+            },
+            {
+              label: "Undisputed",
+              next: {
+                question: "Is the breach visible to the customer?",
+                branches: [
+                  {
+                    label: "Customer-visible",
+                    next: {
+                      leaf: {
+                        recommendation: "Communicate immediately, apply the agreed consequence, then remediate",
+                        detail: "Reach out before they ask — state impact and cause plainly. Apply the credit or penalty exactly as the agreement specifies (no more, no less), then run the root-cause fix. The credit without the fix is theatre.",
+                      },
+                    },
+                  },
+                  {
+                    label: "Not customer-visible",
+                    next: {
+                      leaf: {
+                        recommendation: "Note it at the next review and remediate the cause",
+                        detail: "No need for the full proactive-comms path, but still record it, apply any agreed consequence, run the remediation, and surface the pattern at the service review.",
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

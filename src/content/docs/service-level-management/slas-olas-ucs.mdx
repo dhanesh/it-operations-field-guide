@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 The service you sell to a customer is almost never delivered by a single team
@@ -82,6 +84,20 @@ The first decision is *which instrument a given commitment is*. Use this table:
 | You → external customer | SLA | Usually yes (credits/penalties) | You negotiate it |
 | Internal team → internal team | OLA | No — internal accountability only | Yes, jointly |
 | External supplier → you | UC | Per supplier contract | No — you take what's offered |
+
+<CompareMatrix
+  client:visible
+  caption="SLA vs OLA vs UC — which instrument is this commitment?"
+  columns={["SLA", "OLA", "UC"]}
+  rows={[
+    { criterion: "Promise is between", cells: ["You → external customer", "Internal team → internal team", "External supplier → you"] },
+    { criterion: "Who controls the target", cells: ["You negotiate it", "Set jointly by both teams", "Fixed — you take what's offered"] },
+    { criterion: "Carries financial penalty?", cells: ["Usually yes (credits/penalties)", "No — internal accountability only", "Per the supplier contract"] },
+    { criterion: "Role in the chain", cells: ["The customer-facing promise", "Funds the SLA from inside", "The hard ceiling at the bottom"] },
+    { criterion: "Must sit relative to others", cells: ["Looser than combined OLAs/UCs", "Tighter than the SLA it supports", "Caps everything above it"] },
+    { criterion: "Renegotiation", cells: ["At contract renewal", "Jointly, on a review cadence", "Only when the supplier offers it"] },
+  ]}
+/>
 
 The second decision is *how much headroom to build between layers*:
 

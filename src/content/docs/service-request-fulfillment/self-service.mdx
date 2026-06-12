@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Self-service is letting consumers raise, track, and sometimes complete their own
@@ -99,6 +101,28 @@ self-service when a consumer can complete the intake correctly *and* doing so
 genuinely saves agent effort. If either is false, an assisted channel is the
 honest answer — and that's fine. A focused portal covering your top ten request
 types beats an exhaustive one nobody can navigate.
+
+The self-service-versus-assisted call comes down to three lenses — when each
+channel fits, why it deflects work, and why the wrong choice backfires:
+
+<WhenWhyTabs
+  client:visible
+  caption="Self-service vs assisted intake"
+  tabs={[
+    {
+      label: 'When self-service fits',
+      content: 'Reach for self-service when the inputs are knowable by the consumer (validated fields, not "describe your problem"), volume is high enough that deflecting at scale frees real agent capacity, the outcome is standard with no judgement call in intake, consumers are comfortable with a portal and can find the offering, and self-tracking status removes "where is my request?" chase tickets.',
+    },
+    {
+      label: 'Why it deflects',
+      content: 'Self-service deflects work only when the request is genuinely self-completable or its inputs are self-suppliable — the consumer does the data entry an agent would otherwise chase. A portal is two layers: presentation (findable, plain-language offerings) and routing (clean structured data handed to the workflow). Clean self-service data is what makes downstream automation possible. Measure deflection, not portal adoption.',
+    },
+    {
+      label: 'Why assisted instead',
+      content: 'Keep assisted intake when the ask is consultative and needs a conversation to scope, when volume is too low for a form to pay back its build-and-maintain cost, or when the action carries real environmental risk that belongs in change enablement rather than a thin form. A portal in front of a request that still needs an agent to interpret and key in details has not deflected anything — it just moved the typing to the consumer and kept all the toil.',
+    },
+  ]}
+/>
 
 ## Common failure modes
 

@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A back-out plan is the pre-defined, pre-tested procedure for returning a service
@@ -106,6 +108,48 @@ back when the cause is unclear, and roll forward only when the fix is small and
 understood or when reverting state is the more dangerous move.** The stance leans
 harder on up-front reversibility-by-design the more state and blast radius are
 involved.
+
+<DecisionTree
+  client:visible
+  caption="Roll back or roll forward when a release goes bad?"
+  root={{
+    question: "Do you understand the cause of the failure?",
+    branches: [
+      {
+        label: "No — cause unknown",
+        next: { leaf: { recommendation: "Roll back to the last known-good state", detail: "Restoring stable stops the bleeding and buys time to diagnose calmly. Rolling forward on a cause you do not understand risks a second failure on top of the first." } },
+      },
+      {
+        label: "Yes — cause known",
+        next: {
+          question: "Did the change migrate data or change a schema such that reverting the code would lose or corrupt state?",
+          branches: [
+            {
+              label: "Yes — reverting state is dangerous",
+              next: { leaf: { recommendation: "Roll forward with a targeted fix", detail: "When a revert would itself be the riskier operation against migrated state, a small fix-forward is often safer. Use expand/contract so both versions tolerate the data during the window." } },
+            },
+            {
+              label: "No — change is cleanly reversible",
+              next: {
+                question: "Is the fix small, well-understood, and faster to ship than a revert?",
+                branches: [
+                  {
+                    label: "Yes — trivial, well-understood fix",
+                    next: { leaf: { recommendation: "Roll forward (fix is trivial)", detail: "If a known fix ships faster than reverting and carries low risk of a second bug, fix forward. Otherwise default to rolling back first." } },
+                  },
+                  {
+                    label: "No — fix is uncertain or slow",
+                    next: { leaf: { recommendation: "Roll back via the deployment model's instant path", detail: "Prefer the cheap back-out the model gives you for free — a flag toggle, a blue-green switch, or shrinking the canary slice — then diagnose and ship the real fix deliberately." } },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

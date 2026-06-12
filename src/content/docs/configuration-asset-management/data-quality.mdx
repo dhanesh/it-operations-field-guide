@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Data accuracy and governance is the operating discipline that keeps the
@@ -100,6 +102,88 @@ accuracy is enough?" is answered by the decisions the data feeds: enough that
 impact analysis and change risk assessment can be trusted *without re-verifying*.
 Below that bar the model is a liability; far above it on trivial records is wasted
 money.
+
+Work out how much accuracy a given record actually deserves — and how to keep it
+there — before you spend the budget:
+
+<DecisionTree
+  client:visible
+  caption="How much accuracy does this record deserve?"
+  root={{
+    question: 'Does any live process (incident impact analysis, change risk assessment, compliance) actually read this attribute?',
+    branches: [
+      {
+        label: 'No — no process reads it',
+        next: {
+          leaf: {
+            recommendation: 'Stop governing it (or delete it)',
+            detail: 'A vanity field no decision depends on is over-modeling. Don’t spend accuracy budget on it; deleting it is often the honest move.',
+          },
+        },
+      },
+      {
+        label: 'Yes — a decision depends on it',
+        next: {
+          question: 'Is there a compliance or security obligation forcing an accuracy floor regardless of criticality?',
+          branches: [
+            {
+              label: 'Yes — an external obligation sets the bar',
+              next: {
+                leaf: {
+                  recommendation: 'Meet the mandated floor, owned and audited',
+                  detail: 'The obligation raises the target from "best effort" to "demonstrably accurate and owned" — but never let breadth here starve critical-tier accuracy.',
+                },
+              },
+            },
+            {
+              label: 'No — judge it on operational consequence',
+              next: {
+                question: 'Does this record carry critical-service impact or change risk?',
+                branches: [
+                  {
+                    label: 'Yes — it’s critical-tier',
+                    next: {
+                      question: 'Is it machine-observable by discovery?',
+                      branches: [
+                        {
+                          label: 'Yes — observable',
+                          next: {
+                            leaf: {
+                              recommendation: 'High target, measured continuously via discovery reconciliation',
+                              detail: 'Lean on reconciliation as the ongoing accuracy signal, route conflicts to a named owner with a resolution SLA, and report accuracy for this tier — never blended.',
+                            },
+                          },
+                        },
+                        {
+                          label: 'No — non-observable (ownership, business context)',
+                          next: {
+                            leaf: {
+                              recommendation: 'High target, periodic manual audit with a named owner',
+                              detail: 'Discovery can’t see it, so reserve manual audit for exactly this. Assign accountable ownership with teeth — unowned critical data is about to rot.',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    label: 'No — it’s periphery',
+                    next: {
+                      leaf: {
+                        recommendation: 'Lighter target — don’t chase perfection',
+                        detail: 'Accuracy cost rises steeply near the top. Spending it uniformly starves critical records to perfect trivial ones; accept a lighter bar here and redirect the budget to what matters.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

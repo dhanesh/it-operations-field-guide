@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 The request catalog is the curated, consumer-facing menu of things people can
@@ -56,6 +58,71 @@ Put an offering in the catalog when it is genuinely a **request** — meaning:
 - **Don't list an offering you can't actually fulfill predictably.** A catalog
   entry with no real fulfillment path behind it is a promise you will break —
   worse than not offering it, because consumers order it and then wait.
+
+Walk an ambiguous ask through the request-vs-change-vs-incident test before you
+catalog it:
+
+<DecisionTree
+  client:visible
+  caption="Does this ask belong in the request catalog?"
+  root={{
+    question: 'Is something broken that used to work?',
+    branches: [
+      {
+        label: 'Yes — it failed',
+        next: {
+          leaf: {
+            recommendation: 'Route to incident management, not the catalog',
+            detail: 'A request grants something new; an incident restores something that failed. Re-requesting a broken grant hides the real fault.',
+          },
+        },
+      },
+      {
+        label: 'No — it grants something new',
+        next: {
+          question: 'Does each instance need its own risk assessment?',
+          branches: [
+            {
+              label: 'Yes — risk recurs per instance',
+              next: {
+                leaf: {
+                  recommendation: 'Send it to change enablement',
+                  detail: 'Opening a firewall rule or altering production config needs case-by-case risk judgement — that is change work, not a routine pre-approved request.',
+                },
+              },
+            },
+            {
+              label: 'No — risk is bounded and pre-assessed',
+              next: {
+                question: 'Is the demand genuinely repeating?',
+                branches: [
+                  {
+                    label: 'Yes — dozens or hundreds a year',
+                    next: {
+                      leaf: {
+                        recommendation: 'Catalog it as a pre-defined offering',
+                        detail: 'Give it an owner, eligibility, an approval rule, a fulfillment workflow, and an SLA. Design it once, reuse it every order.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — rare or bespoke',
+                    next: {
+                      leaf: {
+                        recommendation: 'Handle ad-hoc; do not catalog yet',
+                        detail: 'A once-a-year ask that looks different each time is dead weight to maintain. Promote it only once a real pattern of demand appears.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## How it works
 

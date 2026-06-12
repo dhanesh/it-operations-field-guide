@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Two distinct controls sit on top of every request type. An **approval** is a gate
@@ -37,6 +39,70 @@ delay, and an SLA that accounts for the ones that remain — is the whole craft 
 **Set an SLA** for every request type, always — a request without a time
 commitment has no clock and will drift. The SLA's tightness varies by type; its
 existence does not.
+
+Before adding an approval gate, make it earn its delay:
+
+<DecisionTree
+  client:visible
+  caption="Does this request type need an approval gate?"
+  root={{
+    question: 'Does fulfilling it commit real money or grant meaningful access/privilege?',
+    branches: [
+      {
+        label: 'No — low-risk standard request',
+        next: {
+          leaf: {
+            recommendation: 'Pre-authorise it — no gate',
+            detail: 'The design is the approval. An approver who always says yes adds pure delay and risk theatre, not control.',
+          },
+        },
+      },
+      {
+        label: 'Yes — cost, access, or privilege',
+        next: {
+          question: 'Can a rule decide eligibility, or does it need human judgement?',
+          branches: [
+            {
+              label: 'A rule can decide it',
+              next: {
+                leaf: {
+                  recommendation: 'Automate the eligibility check — no human gate',
+                  detail: 'Is the person in the right group? Under quota? Encode it as an automated check. Reserve human approval for genuine judgement a rule cannot capture.',
+                },
+              },
+            },
+            {
+              label: 'Needs human judgement',
+              next: {
+                question: 'Does a second approver add a genuinely distinct check?',
+                branches: [
+                  {
+                    label: 'No — one accountable person suffices',
+                    next: {
+                      leaf: {
+                        recommendation: 'Single role-based approver, with timeout escalation',
+                        detail: 'Approve on a role, not a named person, so it survives turnover. Define what happens on timeout (escalate, auto-approve, or auto-reject) per offering.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Yes — e.g. budget and security',
+                    next: {
+                      leaf: {
+                        recommendation: 'Add the second approver — run them in parallel',
+                        detail: 'Each approver must add a distinct check. Parallel rather than serial sign-offs keep the approval stage from blowing the SLA clock.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## When NOT to use it
 

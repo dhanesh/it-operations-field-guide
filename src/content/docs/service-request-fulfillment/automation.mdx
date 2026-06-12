@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Request automation is the replacement of manual fulfillment steps with system-driven
@@ -105,6 +107,70 @@ temptations: automating exotic low-volume requests because they're technically
 interesting (no payback), and chasing full zero-touch autonomy on requests that
 still need a human judgement (confidently wrong outcomes). Automate toil, not
 decisions.
+
+Run a candidate request type through the automate-or-not gate, in priority order:
+
+<DecisionTree
+  client:visible
+  caption="Should you automate this request type?"
+  root={{
+    question: 'Is this request type high-volume?',
+    branches: [
+      {
+        label: 'No — long tail',
+        next: {
+          leaf: {
+            recommendation: 'Leave it assisted',
+            detail: 'The build-and-maintain cost never pays back on a request ordered a few times a year. Spend the engineering on the high-volume head.',
+          },
+        },
+      },
+      {
+        label: 'Yes — high volume',
+        next: {
+          question: 'Is the workflow already defined, stable, and correct?',
+          branches: [
+            {
+              label: 'No — broken or still churning',
+              next: {
+                leaf: {
+                  recommendation: 'Fix and stabilise the manual process first',
+                  detail: 'Automating a bad workflow casts the mess in concrete — wrong outcomes, faster and harder to fix. Stabilise, then automate the good version.',
+                },
+              },
+            },
+            {
+              label: 'Yes — defined and settled',
+              next: {
+                question: 'Are the fulfillment steps mechanical and deterministic?',
+                branches: [
+                  {
+                    label: 'Needs human judgement',
+                    next: {
+                      leaf: {
+                        recommendation: 'Go low-touch: automate the toil, keep judgement human',
+                        detail: 'Risk, eligibility nuance, and exception handling stay with a person; automate the mechanical steps around them. Always design a clean fallback to a human with context.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Purely mechanical and low-risk',
+                    next: {
+                      leaf: {
+                        recommendation: 'Candidate for zero-touch — with guardrails',
+                        detail: 'Encode the steps with validation, error handling, and a clean failure path. Verify outcomes (system check at minimum) and monitor success rate so it does not silently rot.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 
