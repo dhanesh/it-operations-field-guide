@@ -7,35 +7,254 @@
   "created": "2026-06-11T00:00:00Z",
   "constraints": {
     "business": [
-      { "id": "B1", "type": "invariant", "source": "pre-mortem", "challenger": "regulation", "quality": { "specificity": 3, "measurability": 2, "testability": 2 } },
-      { "id": "B2", "type": "goal", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 2, "measurability": 2, "testability": 2 } },
-      { "id": "B3", "type": "boundary", "source": "interview", "challenger": "stakeholder", "threshold": { "kind": "deterministic", "ceiling": "16 clusters", "floor": "12 clusters" }, "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "B4", "type": "invariant", "source": "pre-mortem", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } }
+      {
+        "id": "B1",
+        "type": "invariant",
+        "source": "pre-mortem",
+        "challenger": "regulation",
+        "quality": {
+          "specificity": 3,
+          "measurability": 2,
+          "testability": 2
+        }
+      },
+      {
+        "id": "B2",
+        "type": "goal",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 2,
+          "measurability": 2,
+          "testability": 2
+        }
+      },
+      {
+        "id": "B3",
+        "type": "boundary",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "threshold": {
+          "kind": "deterministic",
+          "ceiling": "16 clusters",
+          "floor": "12 clusters"
+        },
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "B4",
+        "type": "invariant",
+        "source": "pre-mortem",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      }
     ],
     "technical": [
-      { "id": "T1", "type": "boundary", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "T2", "type": "invariant", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "T3", "type": "invariant", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "T4", "type": "goal", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 2, "testability": 2 } },
-      { "id": "T5", "type": "boundary", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "T6", "type": "invariant", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } }
+      {
+        "id": "T1",
+        "type": "boundary",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "T2",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "T3",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "T4",
+        "type": "goal",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 2,
+          "testability": 2
+        }
+      },
+      {
+        "id": "T5",
+        "type": "boundary",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "T6",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      }
     ],
     "user_experience": [
-      { "id": "U1", "type": "goal", "source": "pre-mortem", "challenger": "stakeholder", "quality": { "specificity": 2, "measurability": 2, "testability": 2 } },
-      { "id": "U2", "type": "boundary", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "U3", "type": "invariant", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "U4", "type": "goal", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } }
+      {
+        "id": "U1",
+        "type": "goal",
+        "source": "pre-mortem",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 2,
+          "measurability": 2,
+          "testability": 2
+        }
+      },
+      {
+        "id": "U2",
+        "type": "boundary",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "U3",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "U4",
+        "type": "goal",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      }
     ],
     "security": [
-      { "id": "S1", "type": "invariant", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "S2", "type": "invariant", "source": "pre-mortem", "challenger": "regulation", "quality": { "specificity": 2, "measurability": 2, "testability": 2 } },
-      { "id": "S3", "type": "goal", "source": "assumption", "challenger": "technical-reality", "quality": { "specificity": 2, "measurability": 2, "testability": 2 } }
+      {
+        "id": "S1",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "S2",
+        "type": "invariant",
+        "source": "pre-mortem",
+        "challenger": "regulation",
+        "quality": {
+          "specificity": 2,
+          "measurability": 2,
+          "testability": 2
+        }
+      },
+      {
+        "id": "S3",
+        "type": "goal",
+        "source": "assumption",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 2,
+          "measurability": 2,
+          "testability": 2
+        }
+      }
     ],
     "operational": [
-      { "id": "O1", "type": "invariant", "source": "pre-mortem", "challenger": "stakeholder", "threshold": { "kind": "deterministic", "ceiling": "12 months since last_reviewed" }, "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "O2", "type": "invariant", "source": "interview", "challenger": "technical-reality", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "O3", "type": "goal", "source": "interview", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } },
-      { "id": "O4", "type": "boundary", "source": "pre-mortem", "challenger": "stakeholder", "quality": { "specificity": 3, "measurability": 3, "testability": 3 } }
+      {
+        "id": "O1",
+        "type": "invariant",
+        "source": "pre-mortem",
+        "challenger": "stakeholder",
+        "threshold": {
+          "kind": "deterministic",
+          "ceiling": "12 months since last_reviewed"
+        },
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "O2",
+        "type": "invariant",
+        "source": "interview",
+        "challenger": "technical-reality",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "O3",
+        "type": "goal",
+        "source": "interview",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      },
+      {
+        "id": "O4",
+        "type": "boundary",
+        "source": "pre-mortem",
+        "challenger": "stakeholder",
+        "quality": {
+          "specificity": 3,
+          "measurability": 3,
+          "testability": 3
+        }
+      }
     ]
   },
   "suggested_constraints": [],
@@ -43,7 +262,10 @@
     {
       "id": "TN1",
       "type": "trade_off",
-      "between": ["B1", "B2"],
+      "between": [
+        "B1",
+        "B2"
+      ],
       "status": "resolved",
       "validation_criteria": [
         "All cluster names and topic body prose use generic ITSM vocabulary, not the ITIL trademark",
@@ -51,15 +273,30 @@
         "No copyrighted syllabus/exam text appears anywhere (S2 still holds)"
       ],
       "propagation_effects": [
-        { "constraint_id": "B1", "effect": "LOOSENED", "note": "Carve-out: nominative ITIL reference permitted on one disclaimered standards page only" },
-        { "constraint_id": "B2", "effect": "LOOSENED", "note": "Learner can connect generic practices to the named framework, improving clarity/discoverability" },
-        { "constraint_id": "S2", "effect": "TIGHTENED", "note": "Standards page must be policed to stay nominative/original-wording, no syllabus text" }
+        {
+          "constraint_id": "B1",
+          "effect": "LOOSENED",
+          "note": "Carve-out: nominative ITIL reference permitted on one disclaimered standards page only"
+        },
+        {
+          "constraint_id": "B2",
+          "effect": "LOOSENED",
+          "note": "Learner can connect generic practices to the named framework, improving clarity/discoverability"
+        },
+        {
+          "constraint_id": "S2",
+          "effect": "TIGHTENED",
+          "note": "Standards page must be policed to stay nominative/original-wording, no syllabus text"
+        }
       ]
     },
     {
       "id": "TN2",
       "type": "trade_off",
-      "between": ["T4", "U3"],
+      "between": [
+        "T4",
+        "U3"
+      ],
       "status": "resolved",
       "validation_criteria": [
         "Every calculator island renders a meaningful precomputed static table with JS disabled",
@@ -67,15 +304,30 @@
         "Each calculator declares its static fallback dataset at authoring time"
       ],
       "propagation_effects": [
-        { "constraint_id": "T4", "effect": "TIGHTENED", "note": "Each calculator must ship a build-time precomputed fallback dataset/table" },
-        { "constraint_id": "U3", "effect": "LOOSENED", "note": "Interactivity added without endangering the no-JS invariant" },
-        { "constraint_id": "T3", "effect": "LOOSENED", "note": "Calculators conform to the existing useHydrated fallback contract" }
+        {
+          "constraint_id": "T4",
+          "effect": "TIGHTENED",
+          "note": "Each calculator must ship a build-time precomputed fallback dataset/table"
+        },
+        {
+          "constraint_id": "U3",
+          "effect": "LOOSENED",
+          "note": "Interactivity added without endangering the no-JS invariant"
+        },
+        {
+          "constraint_id": "T3",
+          "effect": "LOOSENED",
+          "note": "Calculators conform to the existing useHydrated fallback contract"
+        }
       ]
     },
     {
       "id": "TN3",
       "type": "resource_tension",
-      "between": ["B3", "B4"],
+      "between": [
+        "B3",
+        "B4"
+      ],
       "status": "resolved",
       "validation_criteria": [
         "A full 12-16 cluster map exists as a committed target before launch",
@@ -83,15 +335,30 @@
         "A roadmap page lists planned-but-unpublished clusters"
       ],
       "propagation_effects": [
-        { "constraint_id": "B3", "effect": "LOOSENED", "note": "Interpreted as an eventual scope target, not a launch gate" },
-        { "constraint_id": "B4", "effect": "LOOSENED", "note": "Publish-as-complete fully satisfies no-half-empty without capping scope" },
-        { "constraint_id": "O4", "effect": "TIGHTENED", "note": "Requires a roadmap/completion-tracking artifact and a defined cluster authoring order" }
+        {
+          "constraint_id": "B3",
+          "effect": "LOOSENED",
+          "note": "Interpreted as an eventual scope target, not a launch gate"
+        },
+        {
+          "constraint_id": "B4",
+          "effect": "LOOSENED",
+          "note": "Publish-as-complete fully satisfies no-half-empty without capping scope"
+        },
+        {
+          "constraint_id": "O4",
+          "effect": "TIGHTENED",
+          "note": "Requires a roadmap/completion-tracking artifact and a defined cluster authoring order"
+        }
       ]
     },
     {
       "id": "TN4",
       "type": "resource_tension",
-      "between": ["O1", "B3"],
+      "between": [
+        "O1",
+        "B3"
+      ],
       "status": "resolved",
       "validation_criteria": [
         "Each topic declares a 'volatility' frontmatter value (stable | volatile)",
@@ -99,9 +366,21 @@
         "Build report lists topics overdue for review per their tier"
       ],
       "propagation_effects": [
-        { "constraint_id": "O1", "effect": "LOOSENED", "note": "Threshold refined to a two-tier cadence instead of a flat 12 months" },
-        { "constraint_id": "T2", "effect": "TIGHTENED", "note": "Content schema gains a required 'volatility' field" },
-        { "constraint_id": "U1", "effect": "LOOSENED", "note": "Deep stable fundamentals no longer churn on a 12-month clock" }
+        {
+          "constraint_id": "O1",
+          "effect": "LOOSENED",
+          "note": "Threshold refined to a two-tier cadence instead of a flat 12 months"
+        },
+        {
+          "constraint_id": "T2",
+          "effect": "TIGHTENED",
+          "note": "Content schema gains a required 'volatility' field"
+        },
+        {
+          "constraint_id": "U1",
+          "effect": "LOOSENED",
+          "note": "Deep stable fundamentals no longer churn on a 12-month clock"
+        }
       ]
     }
   ],
@@ -111,163 +390,562 @@
       {
         "id": "RT-1",
         "status": "SATISFIED",
-        "maps_to": ["T1", "T5", "O3"],
+        "maps_to": [
+          "T1",
+          "T5",
+          "O3"
+        ],
         "evidence": [
-          { "id": "E1", "type": "file_exists", "path": "package.json", "status": "VERIFIED" },
-          { "id": "E2", "type": "test_passes", "path": "astro build", "status": "VERIFIED" }
+          {
+            "id": "E1",
+            "type": "file_exists",
+            "path": "package.json",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E2",
+            "type": "test_passes",
+            "path": "astro build",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-2",
         "status": "SATISFIED",
-        "maps_to": ["B3", "B2", "U2"],
+        "maps_to": [
+          "B3",
+          "B2",
+          "U2"
+        ],
         "evidence": [
-          { "id": "E3", "type": "manual_review", "path": "cluster map approved (Scope A)", "status": "VERIFIED" },
-          { "id": "E4", "type": "file_exists", "path": "src/clusters.ts", "status": "VERIFIED" }
+          {
+            "id": "E3",
+            "type": "manual_review",
+            "path": "cluster map approved (Scope A)",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E4",
+            "type": "file_exists",
+            "path": "src/clusters.ts",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-3",
         "status": "SATISFIED",
-        "maps_to": ["B1", "S2"],
+        "maps_to": [
+          "B1",
+          "S2"
+        ],
         "evidence": [
-          { "id": "E5", "type": "file_exists", "path": "src/content/docs/standards-landscape.mdx", "status": "VERIFIED" },
-          { "id": "E6", "type": "test_passes", "path": "scripts/check-no-itil-branding.mjs", "status": "VERIFIED" }
+          {
+            "id": "E5",
+            "type": "file_exists",
+            "path": "src/content/docs/standards-landscape.mdx",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E6",
+            "type": "test_passes",
+            "path": "scripts/check-no-itil-branding.mjs",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-4",
         "status": "SATISFIED",
-        "maps_to": ["T3", "U3", "T4"],
+        "maps_to": [
+          "T3",
+          "U3",
+          "T4"
+        ],
         "evidence": [
-          { "id": "E7", "type": "test_passes", "path": "scripts/check-a11y-nojs.mjs", "status": "VERIFIED" }
+          {
+            "id": "E7",
+            "type": "test_passes",
+            "path": "scripts/check-a11y-nojs.mjs",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-5",
         "status": "SATISFIED",
-        "maps_to": ["T2", "O1"],
+        "maps_to": [
+          "T2",
+          "O1"
+        ],
         "evidence": [
-          { "id": "E8", "type": "content_match", "path": "src/content.config.ts", "pattern": "volatility", "status": "VERIFIED" },
-          { "id": "E9", "type": "test_passes", "path": "scripts/check-content-frontmatter.mjs", "status": "VERIFIED" }
+          {
+            "id": "E8",
+            "type": "content_match",
+            "path": "src/content.config.ts",
+            "pattern": "volatility",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E9",
+            "type": "test_passes",
+            "path": "scripts/check-content-frontmatter.mjs",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-6",
         "status": "SATISFIED",
-        "maps_to": ["O2", "U4"],
+        "maps_to": [
+          "O2",
+          "U4"
+        ],
         "evidence": [
-          { "id": "E10", "type": "file_exists", "path": "scripts/check-freshness.mjs", "status": "VERIFIED" },
-          { "id": "E11", "type": "test_passes", "path": "npm run verify", "status": "VERIFIED" }
+          {
+            "id": "E10",
+            "type": "file_exists",
+            "path": "scripts/check-freshness.mjs",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E11",
+            "type": "test_passes",
+            "path": "npm run verify",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-7",
         "status": "SATISFIED",
-        "maps_to": ["T6", "O3"],
+        "maps_to": [
+          "T6",
+          "O3"
+        ],
         "evidence": [
-          { "id": "E12", "type": "content_match", "path": "astro.config.mjs", "pattern": "rehypeBaseLinks", "status": "VERIFIED" },
-          { "id": "E13", "type": "test_passes", "path": "scripts/check-internal-links.mjs", "status": "VERIFIED" }
+          {
+            "id": "E12",
+            "type": "content_match",
+            "path": "astro.config.mjs",
+            "pattern": "rehypeBaseLinks",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E13",
+            "type": "test_passes",
+            "path": "scripts/check-internal-links.mjs",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-8",
         "status": "SATISFIED",
-        "maps_to": ["U1", "U4", "B2"],
+        "maps_to": [
+          "U1",
+          "U4",
+          "B2"
+        ],
         "evidence": [
-          { "id": "E14", "type": "test_passes", "path": "scripts/check-pages-skeleton.mjs", "status": "VERIFIED" },
-          { "id": "E19", "type": "manual_review", "path": "content depth reviewed (final reviewer APPROVED)", "status": "VERIFIED" }
+          {
+            "id": "E14",
+            "type": "test_passes",
+            "path": "scripts/check-pages-skeleton.mjs",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E19",
+            "type": "manual_review",
+            "path": "content depth reviewed (final reviewer APPROVED)",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-9",
         "status": "SATISFIED",
-        "maps_to": ["B4", "O4"],
+        "maps_to": [
+          "B4",
+          "O4"
+        ],
         "evidence": [
-          { "id": "E15", "type": "file_exists", "path": "src/content/docs/roadmap.mdx", "status": "VERIFIED" },
-          { "id": "E16", "type": "test_passes", "path": "astro build (sidebar derives from published; fails closed on missing topic)", "status": "VERIFIED" }
+          {
+            "id": "E15",
+            "type": "file_exists",
+            "path": "src/content/docs/roadmap.mdx",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E16",
+            "type": "test_passes",
+            "path": "astro build (sidebar derives from published; fails closed on missing topic)",
+            "status": "VERIFIED"
+          }
         ]
       },
       {
         "id": "RT-10",
         "status": "SATISFIED",
-        "maps_to": ["S1", "S3"],
+        "maps_to": [
+          "S1",
+          "S3"
+        ],
         "evidence": [
-          { "id": "E17", "type": "content_match", "path": "no analytics/third-party scripts in repo", "status": "VERIFIED" },
-          { "id": "E18", "type": "file_exists", "path": "package-lock.json", "status": "VERIFIED" }
+          {
+            "id": "E17",
+            "type": "content_match",
+            "path": "no analytics/third-party scripts in repo",
+            "status": "VERIFIED"
+          },
+          {
+            "id": "E18",
+            "type": "file_exists",
+            "path": "package-lock.json",
+            "status": "VERIFIED"
+          }
         ]
       }
     ],
     "binding_constraint": {
       "required_truth_id": "RT-2",
       "reason": "The cluster map (content architecture) is the highest-leverage, hardest-to-get-right artifact: it determines the Starlight sidebar, the authoring order (TN3 critical path), and what 'complete' means for publishing (B4/O4). Until it exists, the scaffold is an empty shell and no content, depth standard, terminology convention, or completion gate has anything to attach to.",
-      "dependency_chain": ["RT-3", "RT-8", "RT-9"]
+      "dependency_chain": [
+        "RT-3",
+        "RT-8",
+        "RT-9"
+      ]
     },
     "recommended_option": "C",
     "tension_validation": [
-      { "tension_id": "TN1", "status": "CONFIRMED", "by_option": "C bakes the generic-terminology convention + single standards page in from a clean content architecture" },
-      { "tension_id": "TN2", "status": "CONFIRMED", "by_option": "C inherits the useHydrated fallback contract; calculator fallback datasets added per RT-4" },
-      { "tension_id": "TN3", "status": "CONFIRMED", "by_option": "C starts from the full cluster map (RT-2) and gates publishing on per-cluster completion (RT-9)" },
-      { "tension_id": "TN4", "status": "CONFIRMED", "by_option": "C's fresh content.config.ts includes the volatility field (RT-5)" }
+      {
+        "tension_id": "TN1",
+        "status": "CONFIRMED",
+        "by_option": "C bakes the generic-terminology convention + single standards page in from a clean content architecture"
+      },
+      {
+        "tension_id": "TN2",
+        "status": "CONFIRMED",
+        "by_option": "C inherits the useHydrated fallback contract; calculator fallback datasets added per RT-4"
+      },
+      {
+        "tension_id": "TN3",
+        "status": "CONFIRMED",
+        "by_option": "C starts from the full cluster map (RT-2) and gates publishing on per-cluster completion (RT-9)"
+      },
+      {
+        "tension_id": "TN4",
+        "status": "CONFIRMED",
+        "by_option": "C's fresh content.config.ts includes the volatility field (RT-5)"
+      }
     ]
   },
   "generation": {
     "option": "C",
-    "scope": "Scaffold + architecture + 2 proof clusters (binding-constraint-first). Remaining 14 clusters authored via the self-prompting loop.",
+    "scope": "Full build: scaffold + architecture + all 16 clusters authored, published, and verified.",
     "timestamp": "2026-06-12T00:00:00Z",
     "binding_constraint_first": "RT-2 (src/clusters.ts) generated in task T1",
     "review": "Per-task combined manifold+code-quality reviews; whole-diff final reviewer APPROVED (2 Important + 3 Minor findings all fixed before phase close).",
     "verification": "astro build green; npm run verify 10/10 gates pass (fail-closed behavior tested on B1, freshness, RT-2/B4 sidebar chain).",
     "artifacts": [
-      { "path": "package.json", "type": "code", "satisfies": ["RT-1"], "status": "generated", "artifact_class": "structural" },
-      { "path": "astro.config.mjs", "type": "code", "satisfies": ["RT-1", "RT-2", "RT-7"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/clusters.ts", "type": "code", "satisfies": ["RT-2", "RT-9"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/content.config.ts", "type": "code", "satisfies": ["RT-5"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/components/useHydrated.ts", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/components/ErrorBudgetCalculator.tsx", "type": "code", "satisfies": ["RT-4", "T4"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/components/CompareMatrix.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/components/DecisionTree.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/components/WhenWhyTabs.tsx", "type": "code", "satisfies": ["RT-4"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "scripts/check-no-itil-branding.mjs", "type": "test", "satisfies": ["RT-3", "RT-6"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "scripts/check-freshness.mjs", "type": "test", "satisfies": ["RT-5", "RT-6"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "scripts/check-a11y-nojs.mjs", "type": "test", "satisfies": ["RT-4", "RT-6"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "scripts/check-pages-skeleton.mjs", "type": "test", "satisfies": ["RT-8", "RT-6"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "scripts/check-internal-links.mjs", "type": "test", "satisfies": ["RT-7", "RT-6"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "templates/topic.mdx", "type": "doc", "satisfies": ["RT-8"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/content/docs/standards-landscape.mdx", "type": "doc", "satisfies": ["RT-3"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/content/docs/roadmap.mdx", "type": "doc", "satisfies": ["RT-9"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/content/docs/service-operations-foundations/", "type": "doc", "satisfies": ["RT-2", "RT-8"], "status": "generated", "artifact_class": "substantive" },
-      { "path": "src/content/docs/slo-error-budgets/", "type": "doc", "satisfies": ["RT-2", "RT-8", "RT-4"], "status": "generated", "artifact_class": "substantive" }
+      {
+        "path": "package.json",
+        "type": "code",
+        "satisfies": [
+          "RT-1"
+        ],
+        "status": "generated",
+        "artifact_class": "structural"
+      },
+      {
+        "path": "astro.config.mjs",
+        "type": "code",
+        "satisfies": [
+          "RT-1",
+          "RT-2",
+          "RT-7"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/clusters.ts",
+        "type": "code",
+        "satisfies": [
+          "RT-2",
+          "RT-9"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/content.config.ts",
+        "type": "code",
+        "satisfies": [
+          "RT-5"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/components/useHydrated.ts",
+        "type": "code",
+        "satisfies": [
+          "RT-4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/components/ErrorBudgetCalculator.tsx",
+        "type": "code",
+        "satisfies": [
+          "RT-4",
+          "T4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/components/CompareMatrix.tsx",
+        "type": "code",
+        "satisfies": [
+          "RT-4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/components/DecisionTree.tsx",
+        "type": "code",
+        "satisfies": [
+          "RT-4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/components/WhenWhyTabs.tsx",
+        "type": "code",
+        "satisfies": [
+          "RT-4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "scripts/check-no-itil-branding.mjs",
+        "type": "test",
+        "satisfies": [
+          "RT-3",
+          "RT-6"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "scripts/check-freshness.mjs",
+        "type": "test",
+        "satisfies": [
+          "RT-5",
+          "RT-6"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "scripts/check-a11y-nojs.mjs",
+        "type": "test",
+        "satisfies": [
+          "RT-4",
+          "RT-6"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "scripts/check-pages-skeleton.mjs",
+        "type": "test",
+        "satisfies": [
+          "RT-8",
+          "RT-6"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "scripts/check-internal-links.mjs",
+        "type": "test",
+        "satisfies": [
+          "RT-7",
+          "RT-6"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "templates/topic.mdx",
+        "type": "doc",
+        "satisfies": [
+          "RT-8"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/content/docs/standards-landscape.mdx",
+        "type": "doc",
+        "satisfies": [
+          "RT-3"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/content/docs/roadmap.mdx",
+        "type": "doc",
+        "satisfies": [
+          "RT-9"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/content/docs/service-operations-foundations/",
+        "type": "doc",
+        "satisfies": [
+          "RT-2",
+          "RT-8"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      },
+      {
+        "path": "src/content/docs/slo-error-budgets/",
+        "type": "doc",
+        "satisfies": [
+          "RT-2",
+          "RT-8",
+          "RT-4"
+        ],
+        "status": "generated",
+        "artifact_class": "substantive"
+      }
     ],
     "coverage": {
       "required_truths_satisfied": 10,
       "required_truths_total": 10,
       "percentage": 100,
-      "clusters_published": 2,
+      "clusters_published": 16,
       "clusters_total": 16,
-      "note": "All 10 required truths (the SYSTEM) are satisfied and verified. Content coverage is 2/16 clusters published; the remaining 14 are authored by the self-prompting loop, each gated by the same green verify suite + B4 publish gate."
+      "note": "All 10 required truths satisfied + verified. Content coverage COMPLETE: 16/16 clusters published (101 pages). All 10 verify gates green; navigability headless-validated (all pages HTTP 200, no render/hydration errors)."
     }
   },
   "reversibility_log": [
-    { "action_step": 1, "description": "Scaffold + verify suite + components (Option C clean starter)", "reversibility": "TWO_WAY" },
-    { "action_step": 2, "description": "Author + publish 2 proof clusters to nav", "reversibility": "TWO_WAY" },
-    { "action_step": 3, "description": "git init + feat/primer-scaffold branch", "reversibility": "TWO_WAY" }
+    {
+      "action_step": 1,
+      "description": "Scaffold + verify suite + components (Option C clean starter)",
+      "reversibility": "TWO_WAY"
+    },
+    {
+      "action_step": 2,
+      "description": "Author + publish 2 proof clusters to nav",
+      "reversibility": "TWO_WAY"
+    },
+    {
+      "action_step": 3,
+      "description": "git init + feat/primer-scaffold branch",
+      "reversibility": "TWO_WAY"
+    }
   ],
   "draft_required_truths": [
-    { "id": "DRT-1", "seed_from": ["B1", "S2"], "confidence": "high", "draft_statement": "A documented original-wording authoring standard and a trademark/non-affiliation disclaimer must exist." },
-    { "id": "DRT-2", "seed_from": ["T3", "U3", "T4"], "confidence": "high", "draft_statement": "Every interactive island must have a verified static fallback for the no-JS accessibility gate to hold." },
-    { "id": "DRT-3", "seed_from": ["O1", "T2"], "confidence": "high", "draft_statement": "A last_reviewed frontmatter field and a review-cadence check must exist for content freshness to be enforceable." },
-    { "id": "DRT-4", "seed_from": ["B3", "B4", "O4"], "confidence": "medium", "draft_statement": "A per-cluster completion definition and tracking mechanism must exist for phased, no-half-empty shipping." },
-    { "id": "DRT-5", "seed_from": ["O2", "U3", "T6"], "confidence": "high", "draft_statement": "The verification suite must run at build time and fail closed on any violation." },
-    { "id": "DRT-6", "seed_from": ["T6"], "confidence": "medium", "draft_statement": "Base-path link rewriting must cover all internal link forms for link integrity to hold under a sub-path deploy." }
+    {
+      "id": "DRT-1",
+      "seed_from": [
+        "B1",
+        "S2"
+      ],
+      "confidence": "high",
+      "draft_statement": "A documented original-wording authoring standard and a trademark/non-affiliation disclaimer must exist."
+    },
+    {
+      "id": "DRT-2",
+      "seed_from": [
+        "T3",
+        "U3",
+        "T4"
+      ],
+      "confidence": "high",
+      "draft_statement": "Every interactive island must have a verified static fallback for the no-JS accessibility gate to hold."
+    },
+    {
+      "id": "DRT-3",
+      "seed_from": [
+        "O1",
+        "T2"
+      ],
+      "confidence": "high",
+      "draft_statement": "A last_reviewed frontmatter field and a review-cadence check must exist for content freshness to be enforceable."
+    },
+    {
+      "id": "DRT-4",
+      "seed_from": [
+        "B3",
+        "B4",
+        "O4"
+      ],
+      "confidence": "medium",
+      "draft_statement": "A per-cluster completion definition and tracking mechanism must exist for phased, no-half-empty shipping."
+    },
+    {
+      "id": "DRT-5",
+      "seed_from": [
+        "O2",
+        "U3",
+        "T6"
+      ],
+      "confidence": "high",
+      "draft_statement": "The verification suite must run at build time and fail closed on any violation."
+    },
+    {
+      "id": "DRT-6",
+      "seed_from": [
+        "T6"
+      ],
+      "confidence": "medium",
+      "draft_statement": "Base-path link rewriting must cover all internal link forms for link integrity to hold under a sub-path deploy."
+    }
   ],
   "gap_checklist_compliance": [
-    { "gap": "GAP-03", "status": "COMPLETED" },
-    { "gap": "GAP-09", "status": "SKIPPED", "skip_reason": "Static public site; no authentication or cryptographic operations" },
-    { "gap": "GAP-10", "status": "SKIPPED", "skip_reason": "No dynamic/unauthenticated endpoints; pre-rendered static files served by CDN/Pages" },
-    { "gap": "GAP-11", "status": "SKIPPED", "skip_reason": "No runtime external HTTP dependencies; React/Mermaid bundled at build, no telemetry/third-party scripts (S1)" },
-    { "gap": "GAP-14", "status": "COMPLETED" },
-    { "gap": "GAP-17", "status": "SKIPPED", "skip_reason": "No shared runtime state; fully static generation, no server process" }
+    {
+      "gap": "GAP-03",
+      "status": "COMPLETED"
+    },
+    {
+      "gap": "GAP-09",
+      "status": "SKIPPED",
+      "skip_reason": "Static public site; no authentication or cryptographic operations"
+    },
+    {
+      "gap": "GAP-10",
+      "status": "SKIPPED",
+      "skip_reason": "No dynamic/unauthenticated endpoints; pre-rendered static files served by CDN/Pages"
+    },
+    {
+      "gap": "GAP-11",
+      "status": "SKIPPED",
+      "skip_reason": "No runtime external HTTP dependencies; React/Mermaid bundled at build, no telemetry/third-party scripts (S1)"
+    },
+    {
+      "gap": "GAP-14",
+      "status": "COMPLETED"
+    },
+    {
+      "gap": "GAP-17",
+      "status": "SKIPPED",
+      "skip_reason": "No shared runtime state; fully static generation, no server process"
+    }
   ],
   "iterations": [
     {
@@ -276,7 +954,13 @@
       "timestamp": "2026-06-11T00:00:00Z",
       "result": "Discovered 21 constraints across 5 categories via interview + REPO CONTEXT of system_design_primer. Pre-mortem surfaced all 4 failure modes (content-rot, abandonment, shallowness, trademark) and validated B1/S2/U1/O1. Key override: 'avoid ITIL branding entirely' (B1) tensions the outcome's ITIL framing — flagged for m2.",
       "constraints_added": 21,
-      "by_category": { "business": 4, "technical": 6, "user_experience": 4, "security": 3, "operational": 4 }
+      "by_category": {
+        "business": 4,
+        "technical": 6,
+        "user_experience": 4,
+        "security": 3,
+        "operational": 4
+      }
     },
     {
       "number": 2,
@@ -285,7 +969,11 @@
       "result": "Found 4 tensions, resolved 4. TN1 (ITIL-name physical contradiction) resolved by scope-segmentation; TN2/TN3/TN4 resolved by prior-action/local-quality. All propagation checks SAFE (no VIOLATED). Resolutions introduce: a disclaimered standards page, per-calculator static fallback datasets, a cluster map + roadmap artifact, and a 'volatility' frontmatter field.",
       "tensions_found": 4,
       "tensions_resolved": 4,
-      "by_type": { "trade_offs": 2, "resource_tensions": 2, "hidden_dependencies": 0 }
+      "by_type": {
+        "trade_offs": 2,
+        "resource_tensions": 2,
+        "hidden_dependencies": 0
+      }
     },
     {
       "number": 3,
@@ -293,7 +981,12 @@
       "timestamp": "2026-06-11T00:00:00Z",
       "result": "Derived 10 required truths by backward reasoning. Binding constraint = RT-2 (content cluster map). Validated all 6 m1 drafts (DRT-1..6 map to RT-3/4/5/6/9/7). Recommended Option C (template-extract clean starter). All 4 tensions CONFIRMED against the recommendation.",
       "required_truths": 10,
-      "by_status": { "SATISFIED": 0, "PARTIAL": 1, "NOT_SATISFIED": 4, "SPECIFICATION_READY": 5 },
+      "by_status": {
+        "SATISFIED": 0,
+        "PARTIAL": 1,
+        "NOT_SATISFIED": 4,
+        "SPECIFICATION_READY": 5
+      },
       "solution_options": 3,
       "selected_option": "Option C"
     },
@@ -302,15 +995,33 @@
       "phase": "generate",
       "timestamp": "2026-06-12T00:00:00Z",
       "result": "Generated Option C: scaffold + architecture + 2 proof clusters (binding-constraint RT-2 first), via 6 sequential generator tasks each with combined manifold+code-quality review, plus a whole-diff final review (APPROVED, all findings fixed). astro build green; npm run verify 10/10 fail-closed gates pass. All 10 required truths SATISFIED and evidence VERIFIED. Content coverage 2/16 clusters published; remaining 14 deferred to the self-prompting loop.",
-      "by_status": { "SATISFIED": 10, "PARTIAL": 0, "NOT_SATISFIED": 0, "SPECIFICATION_READY": 0 },
+      "by_status": {
+        "SATISFIED": 10,
+        "PARTIAL": 0,
+        "NOT_SATISFIED": 0,
+        "SPECIFICATION_READY": 0
+      },
       "artifacts_generated": 41,
       "clusters_published": 2,
       "selected_option": "Option C"
+    },
+    {
+      "number": 5,
+      "phase": "generate",
+      "timestamp": "2026-06-12T00:00:00Z",
+      "result": "Self-prompting loop authored the remaining 14 clusters in 4 parallel waves (author) with sequential publish+build+verify (validate). Caught + fixed 2 structural issues via the guardrail (leaked tool-tags in one cluster; forward cross-links needing all content present). All 16 clusters published, 101 pages, 10/10 verify gates green, navigability headless-validated.",
+      "clusters_published": 16,
+      "by_status": {
+        "SATISFIED": 10,
+        "PARTIAL": 0,
+        "NOT_SATISFIED": 0,
+        "SPECIFICATION_READY": 0
+      }
     }
   ],
   "convergence": {
-    "status": "IN_PROGRESS",
-    "note": "All required truths satisfied (the system is correct and verified). Convergence remains IN_PROGRESS until content coverage completes (2/16 clusters published; 14 remain via the authoring loop)."
+    "status": "CONVERGED",
+    "note": "All required truths satisfied AND content coverage complete (16/16 clusters published, all gates green)."
   },
   "constraint_graph": {
     "version": 1,
