@@ -36,11 +36,11 @@ const ALLOWED = new Set([
 const ITIL = /\bITIL\b/i;
 
 // The project's own deploy slug legitimately contains a hyphen-delimited "itil"
-// token (itops-itil-sre-primer). That appears in in-content references to the
+// token (it-operations-field-guide). That appears in in-content references to the
 // base path (e.g. Starlight hero-action links) and is NOT trademark branding, so
 // strip it before testing. Any other casing of standalone "itil" in prose still
 // trips the check.
-const PROJECT_SLUG = /itops-itil-sre-primer/g;
+const PROJECT_SLUG = /it-operations-field-guide/g;
 
 // Extensions we police, by area.
 const SCAN_EXT = /\.(md|mdx|ts|tsx|astro|mjs|js|jsx)$/i;

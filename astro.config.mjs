@@ -6,7 +6,7 @@ import { sidebarFromClusters } from './src/clusters.ts';
 
 // Single source of truth for the deploy base path. Used for `base` AND to
 // rewrite in-content absolute links (see rehypeBaseLinks below).
-const BASE = '/itops-itil-sre-primer';
+const BASE = '/it-operations-field-guide';
 
 // rehype plugin: prefix the deploy base onto absolute, in-content internal links.
 // Markdown/MDX links written as `/cluster/page/` are NOT base-prefixed by Astro,
@@ -41,7 +41,7 @@ function rehypeBaseLinks(opts = {}) {
 // No analytics, no third-party scripts, no cookies (S1 / RT-10).
 export default defineConfig({
   // GitHub Pages PROJECT page: served under a sub-path. The repo
-  // publishes to dhanesh.github.io/itops-itil-sre-primer/.
+  // publishes to dhanesh.github.io/it-operations-field-guide/.
   // `base` must match the repo name so internal links/assets resolve.
   site: 'https://dhanesh.github.io',
   base: BASE,

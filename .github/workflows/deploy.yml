@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 # Builds the static site and publishes it to GitHub Pages on every push to main
 # (closes m5 gap G5 / satisfies O3). This is a PROJECT page served under the base
-# sub-path /itops-itil-sre-primer (see `base` in astro.config.mjs); rollback =
+# sub-path /it-operations-field-guide (see `base` in astro.config.mjs); rollback =
 # revert the commit and let this workflow redeploy the prior build.
 #
 # One-time setup before this runs: repo Settings -> Pages -> Source = GitHub Actions.
