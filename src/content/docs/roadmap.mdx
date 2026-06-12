@@ -6,6 +6,8 @@ volatility: volatile
 template: splash
 ---
 
+import { clusters } from '../../clusters.ts';
+
 ## How publishing works
 
 This guide is built cluster by cluster, and a cluster does not appear in the site
@@ -22,35 +24,36 @@ on. The status column here is the honest backlog; the sidebar is the published s
 
 ## Status legend
 
-- **Planned** — scoped in the content map, not yet authored.
-- **In progress** — being authored now; not yet in the sidebar.
+- **Planned** — scoped in the content map, not yet complete or verified.
 - **Published** — complete, verified, and live in navigation.
 
 ## Cluster status
 
-| # | Lane | Cluster | Status |
-|---|------|---------|--------|
-| 1 | Foundations | Service Operations Foundations | Published |
-| 2 | ServiceOps | Incident Management | Planned |
-| 3 | ServiceOps | Problem Management | Planned |
-| 4 | ServiceOps | Change Enablement | Planned |
-| 5 | ServiceOps | Service Request Fulfillment | Planned |
-| 6 | ServiceOps | Service Level Management | Planned |
-| 7 | ServiceOps | Configuration & Asset Management | Planned |
-| 8 | ServiceOps | Release & Deployment Management | Planned |
-| 9 | SRE | SLOs & Error Budgets | Published |
-| 10 | SRE | Monitoring & Observability | Planned |
-| 11 | SRE | On-Call & Incident Response | Planned |
-| 12 | SRE | Postmortems | Planned |
-| 13 | SRE | Toil & Automation | Planned |
-| 14 | SRE | Capacity & Performance | Planned |
-| 15 | Bridge | Service Ops ↔ SRE Bridge | Planned |
-| 16 | Bridge | Operating Model & Culture | Planned |
+The table below is generated directly from the content map (`src/clusters.ts`) —
+the same single source of truth the sidebar derives from — so a cluster's status
+here can never drift from whether it is actually live in navigation.
+
+<table>
+  <thead>
+    <tr><th>#</th><th>Lane</th><th>Cluster</th><th>Topics</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {[...clusters].sort((a, b) => a.order - b.order).map((c) => (
+      <tr key={c.slug}>
+        <td>{c.order}</td>
+        <td>{c.lane}</td>
+        <td>{c.label}</td>
+        <td>{c.topics.length}</td>
+        <td>{c.published ? 'Published' : 'Planned'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
 
 ## What's next
 
-The two in-progress clusters are being authored first because they anchor the two
-lanes the rest of the guide hangs off: the service-operations foundations establish
-the shared vocabulary, and the SLOs and error-budgets cluster anchors the
-reliability-engineering side. As each cluster clears verification it will flip to
-**Published** here and appear in the sidebar.
+The first clusters are authored to anchor the two lanes the rest of the guide hangs
+off: the service-operations foundations establish the shared vocabulary, and the
+SLOs and error-budgets cluster anchors the reliability-engineering side. As each
+cluster clears verification its `published` flag flips in the content map — and it
+appears both in this table and in the sidebar at once.

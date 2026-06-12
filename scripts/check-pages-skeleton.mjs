@@ -64,9 +64,15 @@ for (const f of files) {
   if (/^\s*template:\s*splash\s*$/m.test(fm)) continue; // landing exempt
   // Cluster OVERVIEW pages are not topics: they orient and link to topics, so
   // they are exempt from the 8-section topic skeleton while still rendering in
-  // the normal `doc` layout (sidebar + TOC). Opt out explicitly so the exemption
-  // is intentional and greppable, not a side effect of layout choice. (RT-8/U2)
-  if (/^\s*page_type:\s*overview\s*$/m.test(fm)) continue;
+  // the normal `doc` layout (sidebar + TOC). The exemption is honored ONLY for a
+  // cluster's index.mdx — so a real topic mis-tagged `page_type: overview` cannot
+  // silently bypass U1 depth enforcement (matters once 16 clusters are authored
+  // by the autonomous loop). Opt out explicitly + greppable. (RT-8/U2)
+  if (/^\s*page_type:\s*overview\s*$/m.test(fm)) {
+    if (/(^|[\\/])index\.mdx?$/.test(f)) continue;
+    problems.push(`${relative(ROOT, f)}: page_type:overview is only valid on a cluster index.(md|mdx); a topic page must follow the skeleton.`);
+    continue;
+  }
 
   checked++;
   const rel = relative(ROOT, f);

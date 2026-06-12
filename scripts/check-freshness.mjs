@@ -34,8 +34,18 @@ const ROOT = process.cwd();
 const DOCS = join(ROOT, 'src', 'content', 'docs');
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-// Anchored "today" for deterministic output. Override with FRESHNESS_NOW.
-const NOW = parseISO(process.env.FRESHNESS_NOW || '2026-06-12');
+// "Today" defaults to the live date so O1 staleness detection advances in CI.
+// FRESHNESS_NOW (YYYY-MM-DD) overrides it for deterministic tests/fixtures.
+const NOW = process.env.FRESHNESS_NOW
+  ? parseISO(process.env.FRESHNESS_NOW)
+  : (() => {
+      const d = new Date();
+      return parseISO(
+        `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(
+          d.getUTCDate(),
+        ).padStart(2, '0')}`,
+      );
+    })();
 
 const WINDOW_MONTHS = { volatile: 12, stable: 24 };
 

@@ -21,7 +21,7 @@
  * Dependency-free (node: builtins only). Scans SOURCE — no build needed.
  */
 import { readdirSync, statSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative } from 'node:path';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'src');
@@ -68,7 +68,7 @@ for (const f of files) {
 
   const lines = readFileSync(f, 'utf8').split('\n');
   lines.forEach((line, i) => {
-    if (ITIL.test(line.replace(PROJECT_SLUG, ''))) {
+    if (ITIL.test(line.replace(PROJECT_SLUG, ' '))) {
       offenders.push(`${rel}:${i + 1}  ${line.trim().slice(0, 100)}`);
     }
   });
