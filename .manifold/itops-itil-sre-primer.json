@@ -1037,6 +1037,17 @@
       "satisfied": 21,
       "partial": 0,
       "gaps": 0
+    },
+    {
+      "number": 8,
+      "phase": "integrate",
+      "timestamp": "2026-06-12T12:30:00Z",
+      "result": "Identified 8 integration points: 4 deploy (remote/merge/Pages-enable/site-verify — all need user GitHub env), 4 widget-enrichment (3 islands + Mermaid built but only demo-used). 0 auto-wireable (deploy=external, widget-embed=content change). Required ops calculator already wired.",
+      "integration_points": 8,
+      "completed": 0,
+      "pending": 7,
+      "auto_wireable": 0,
+      "manual_required": 8
     }
   ],
   "convergence": {
@@ -1050,6 +1061,122 @@
       "dependencies": [],
       "conflicts": [],
       "satisfies": []
+    }
+  },
+  "integration": {
+    "timestamp": "2026-06-12T12:30:00Z",
+    "iteration": 8,
+    "checklist": [
+      {
+        "id": "INT-1",
+        "category": "deploy",
+        "source": ".github/workflows/deploy.yml",
+        "target": "git remote",
+        "action": "Add GitHub remote (origin) — repo must exist at github.com/<owner>/itops-itil-sre-primer",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "O3"
+        ]
+      },
+      {
+        "id": "INT-2",
+        "category": "deploy",
+        "source": "feat/primer-scaffold",
+        "target": "main",
+        "action": "Merge feature branch to main (workflows trigger on push to main)",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "O3"
+        ]
+      },
+      {
+        "id": "INT-3",
+        "category": "deploy",
+        "source": "repo",
+        "target": "GitHub Pages settings",
+        "action": "Settings -> Pages -> Source = GitHub Actions (one-time)",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "O3"
+        ]
+      },
+      {
+        "id": "INT-4",
+        "category": "deploy",
+        "source": "astro.config.mjs",
+        "target": "site/base",
+        "action": "Verify site=https://<owner>.github.io matches the actual GitHub owner (currently dhanesh); base=/itops-itil-sre-primer is correct for a project page",
+        "status": "verify",
+        "auto_wireable": false,
+        "satisfies": [
+          "T6",
+          "O3"
+        ]
+      },
+      {
+        "id": "INT-5",
+        "category": "enhancement",
+        "source": "src/components/DecisionTree.tsx",
+        "target": "content topics (e.g. incident severity, change-type, deployment-model choice)",
+        "action": "Embed DecisionTree in decision-heavy topics (built + a11y-verified, but 0 non-demo usage)",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "U1",
+          "T3"
+        ]
+      },
+      {
+        "id": "INT-6",
+        "category": "enhancement",
+        "source": "src/components/CompareMatrix.tsx",
+        "target": "comparison topics (deployment-models, slas-olas-ucs, etc.)",
+        "action": "Embed CompareMatrix in comparison topics (0 non-demo usage)",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "U1",
+          "T3"
+        ]
+      },
+      {
+        "id": "INT-7",
+        "category": "enhancement",
+        "source": "src/components/WhenWhyTabs.tsx",
+        "target": "when/when-not topics",
+        "action": "Embed WhenWhyTabs where useful (0 non-demo usage)",
+        "status": "pending",
+        "auto_wireable": false,
+        "satisfies": [
+          "U1",
+          "T3"
+        ]
+      },
+      {
+        "id": "INT-8",
+        "category": "enhancement",
+        "source": "src/components/Mermaid.astro",
+        "target": "topics needing diagrams",
+        "action": "Optional: use <Mermaid> for flow/architecture diagrams (0 usage; not required)",
+        "status": "optional",
+        "auto_wireable": false,
+        "satisfies": [
+          "U1"
+        ]
+      }
+    ],
+    "summary": {
+      "total_points": 8,
+      "completed": 0,
+      "pending": 7,
+      "optional": 1,
+      "deploy": 4,
+      "enhancement": 4,
+      "auto_wireable": 0,
+      "note": "ErrorBudgetCalculator (the constraint-required ops calculator, T4) IS integrated into 2 SLO content pages. The other 3 islands are built + demo-proven + a11y-verified but only used on the _demo page. Deploy points need the user GitHub environment."
     }
   }
 }
