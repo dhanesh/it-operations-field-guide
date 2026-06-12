@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Blameless culture is the operating norm that incident reviews focus on *how the
@@ -89,6 +91,52 @@ fault.** The reframe is not a euphemism — it is where the actionable fix lives
 because you can change tooling and process but you cannot patch "be more
 careful." The stance flips only for clear, deliberate misconduct, which leaves
 the blameless track entirely and goes to a conduct process.
+
+Isolate either column to study one framing at a time, and notice that the
+blameless column is also where the actionable system fix lives:
+
+<CompareMatrix
+  client:visible
+  caption="Same fact, two framings: which question does each provoke?"
+  columns={['Blameful framing (avoid)', 'Blameless framing (use)']}
+  rows={[
+    {
+      criterion: 'Wrong command run',
+      cells: [
+        'X ran a destructive command',
+        'Tooling let a destructive command run with no guard or dry-run',
+      ],
+    },
+    {
+      criterion: 'Bad change approved',
+      cells: [
+        'Y rubber-stamped it',
+        'The approval step had no checklist that would have caught this',
+      ],
+    },
+    {
+      criterion: 'Alert missed',
+      cells: [
+        'On-call ignored the page',
+        'The alert was one of 40 that shift; signal was buried in noise',
+      ],
+    },
+    {
+      criterion: 'Slow response',
+      cells: [
+        'The team was too slow',
+        'The runbook was stale and the right owner was not paged',
+      ],
+    },
+    {
+      criterion: 'Where it points',
+      cells: [
+        'A person to punish — nothing in the system changes',
+        'A property of the system you can actually fix',
+      ],
+    },
+  ]}
+/>
 
 ## Common failure modes
 

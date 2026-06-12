@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 A postmortem document is the written record of an incident: what happened, when,
@@ -103,6 +105,88 @@ template rather than nothing.
 On length: **optimise for being read, not for being complete.** A two-page
 postmortem that the whole team reads beats a twelve-page one nobody finishes. Put
 the action items where they cannot be missed.
+
+Walk the trigger bar against a specific incident to see which treatment it earns:
+
+<DecisionTree
+  client:visible
+  caption="Does this incident warrant a postmortem — and how heavy?"
+  root={{
+    question: 'Was there a data-loss or security event?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          leaf: {
+            recommendation: 'Full postmortem + review meeting',
+            detail:
+              'Data-loss and security events get a full write-up by default, regardless of size — the learning and accountability value is too high to skip.',
+          },
+        },
+      },
+      {
+        label: 'No',
+        next: {
+          question:
+            'Did it clear your major-severity bar (outage, key-target breach, wide blast radius, or past the duration bar)?',
+          branches: [
+            {
+              label: 'Yes',
+              next: {
+                leaf: {
+                  recommendation: 'Full postmortem + review meeting',
+                  detail:
+                    'At or above the major-severity threshold, the incident earns the full template and a facilitated review.',
+                },
+              },
+            },
+            {
+              label: 'No',
+              next: {
+                question:
+                  'Was it a novel failure or a surprising near-miss — any learning a stranger could use?',
+                branches: [
+                  {
+                    label: 'Yes',
+                    next: {
+                      leaf: {
+                        recommendation:
+                          'Full postmortem — high learning value',
+                        detail:
+                          'Surprise and near-misses are the cheapest lessons available; write them up even at low impact.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — moderate impact, routine cause',
+                    next: {
+                      leaf: {
+                        recommendation:
+                          'Lightweight postmortem (summary, timeline, 1-2 actions)',
+                        detail:
+                          'Known cause with some impact: capture it tightly rather than skip it, but do not run the full ritual.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — transient blip, no impact, known cause',
+                    next: {
+                      leaf: {
+                        recommendation: 'Log line; no postmortem',
+                        detail:
+                          'A self-healing event with no novel cause does not justify senior time. A one-line entry suffices.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

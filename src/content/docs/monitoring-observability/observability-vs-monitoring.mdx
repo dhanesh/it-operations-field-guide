@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Monitoring and observability are related but distinct jobs, and treating them as
@@ -97,6 +99,28 @@ The trigger to invest in observability is a pattern of incidents where you
 detected fast but couldn't answer "why?" from existing data. The stance stays at
 plain monitoring for genuinely simple systems where deep observability tooling
 would be cost and complexity chasing failures that don't occur.
+
+<WhenWhyTabs
+  client:visible
+  caption="Monitoring and observability, side by side"
+  tabs={[
+    {
+      label: "Monitoring",
+      content:
+        "Watches a predefined set of signals and alerts when they cross known thresholds. It answers questions you decided to ask in advance and catches the failure modes you anticipated. Low-cardinality, aggregate, cheap, tuned for precision and recall. Its job is detection: wake the right person at the right time. Investment goes into good alerts and dashboards.",
+    },
+    {
+      label: "Observability",
+      content:
+        "A property of the system: whether its telemetry is rich and high-cardinality enough to ask new, unplanned questions without shipping new code. Slice by any dimension, follow any request. Its job is diagnosis: once paged, answer which tenant, which build, which shard or flag. Investment goes into rich instrumentation, high cardinality, and tools to explore it interactively.",
+    },
+    {
+      label: "When each wins",
+      content:
+        "Monitoring is non-negotiable for every service - without alerts, nobody knows to look. Observability is the deliberate next investment once failures are mostly novel rather than predictable. The trigger to invest in observability is a pattern of incidents detected fast but where you could not answer why from existing data. Stay at plain monitoring for genuinely simple, stable systems with no unknown-unknowns to chase.",
+    },
+  ]}
+/>
 
 ## Common failure modes
 

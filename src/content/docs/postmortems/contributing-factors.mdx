@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 Contributing factors are the multiple conditions that each had to be true for an
@@ -94,6 +96,31 @@ link and forcing more is manufacturing factors.
 A useful test for whether you've gone deep enough: **can you describe a fix that
 would prevent a whole category of incidents, not just this exact one?** If every
 proposed fix is hyper-specific to what just happened, you're still at the trigger.
+
+The two stances toward "cause" produce very different systems afterward — compare
+what each one asks for, leaves behind, and protects you from:
+
+<WhenWhyTabs
+  client:visible
+  caption="Single root cause vs contributing factors: two stances toward cause"
+  tabs={[
+    {
+      label: 'Single root cause (the trap)',
+      content:
+        'Asks: what is the one culprit? Stops at the first satisfying answer — usually the proximate trigger ("the bad deploy", "operator error"). Ships one hyper-specific fix (revert the commit) and closes. Feels decisive and is almost always wrong for any system of complexity: it resolves THIS incident while leaving every latent condition that let the trigger through still in place. Fingerprint: exactly one "root cause" per postmortem, and the same failure recurring from a different trigger next time.',
+    },
+    {
+      label: 'Contributing factors (the honest output)',
+      content:
+        'Asks: what had to be true for this to happen, and for nothing to stop it? Branches at every "why" instead of tunnelling, so it surfaces a SET of conditions — the test gap AND the misconfigured canary AND the muted alert AND the stale runbook. Separates the trigger from the latent conditions, and prevention from detection, then ranks factors by leverage times tractability and fixes the conditions. The payoff: fixes that prevent a whole class of future incidents, not just a replay of this one.',
+    },
+    {
+      label: 'When one link really is enough',
+      content:
+        'The stance relaxes only for a genuinely atomic failure — a typo in a config with a clear one-line fix and no systemic angle. Forcing a five-why fishbone onto that is manufacturing factors, which is as useless as a single cause. Match analysis depth to incident complexity: a real chain gets the full set; a true point gets a point fix. The recurrence rate, not the list length, tells you whether you stopped in the right place.',
+    },
+  ]}
+/>
 
 ## Common failure modes
 

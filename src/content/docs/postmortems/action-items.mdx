@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Action items are the concrete changes a postmortem commits to making so the
@@ -91,6 +93,46 @@ free; doing them costs real engineering time that competes with features, so the
 lose by default unless the process forces them to compete openly and visibly. The
 stance softens only on prioritisation — it is legitimate to *consciously*
 deprioritise a low-leverage action, but never to let it silently lapse.
+
+Isolate either column to see, attribute by attribute, what separates an action
+that closes from one that quietly rots:
+
+<CompareMatrix
+  client:visible
+  caption="What makes an action item legitimate: weak vs strong, attribute by attribute"
+  columns={['Weak action (avoid)', 'Strong action (use)']}
+  rows={[
+    {
+      criterion: 'Owner',
+      cells: ['The SRE team', 'A named individual'],
+    },
+    {
+      criterion: 'Due date',
+      cells: ['Soon / none', 'A concrete date, tracked'],
+    },
+    {
+      criterion: 'Done-condition',
+      cells: [
+        'Improve resilience',
+        'Canary blocks deploy on >1% error rate',
+      ],
+    },
+    {
+      criterion: 'Location',
+      cells: [
+        'Only in the postmortem',
+        'In the backlog, tagged, prioritised',
+      ],
+    },
+    {
+      criterion: 'Verification',
+      cells: [
+        'Ticket marked closed',
+        'Change shipped and re-tested against the failure',
+      ],
+    },
+  ]}
+/>
 
 The single highest-impact habit: **verify closure against the original failure.**
 The point isn't a closed ticket; it's that the failure genuinely can't happen the

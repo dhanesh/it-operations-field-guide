@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A runbook is a step-by-step operational guide for handling a specific, known
@@ -104,6 +106,31 @@ toward *automation* whenever a runbook's steps require no human judgement — at
 point a human executing it is toil, and the runbook's value is only as a fallback
 when the automation fails. It flips toward a *playbook* when a single linear
 sequence can't capture the branching ("if X do A, if Y do B").
+
+The three live options — a written runbook, a tool that does it, or leaving it to
+the responder — each earn their place under different conditions:
+
+<WhenWhyTabs
+  client:visible
+  caption="Runbook vs automation vs improvise"
+  tabs={[
+    {
+      label: 'Write a runbook',
+      content:
+        'When: the procedure is rare, high-stakes, or sequence-sensitive and needs some judgement — failover, restore-from-backup, a freshly-revealed gap. Every paging alert earns one starting from "you just got paged for this". Why: it moves operational knowledge out of one person’s head into a form the 3am stranger can execute, removing the single point of failure and cutting mean-time-to-resolve. Why NOT: skip it for the obvious and low-stakes (clutter) and for fast-changing tools (it rots within a sprint and misleads).',
+    },
+    {
+      label: 'Automate instead',
+      content:
+        'When: the procedure is fully deterministic — same steps, same outcome, no judgement — and especially if it is run frequently. Why: a human mechanically copy-pasting commands is toil; a script does it faster and without slips, and the runbook shrinks to "run this tool". Why NOT: do not over-automate steps that genuinely need a human decision; keep the runbook as the fallback for when the automation itself fails.',
+    },
+    {
+      label: 'Improvise (write nothing)',
+      content:
+        'When: the action is obvious to any responder and low-stakes — a restart everyone already knows by heart. Why: documenting it adds clutter that buries the runbooks that matter and still has to be maintained. Why NOT: never leave a paging alert, a rare risky procedure, or one-person-only knowledge to improvisation — that is exactly where a tired responder will fumble for an hour or do real damage.',
+    },
+  ]}
+/>
 
 On **maintenance**: an out-of-date runbook is worse than none, because it
 confidently leads the responder astray. Treat staleness as a defect. Tie runbook

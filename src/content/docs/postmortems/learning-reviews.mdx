@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 An incident learning review is the facilitated session where a team walks through
@@ -88,6 +90,80 @@ so the same lesson gets re-learned by team after team at full incident cost. A
 searchable archive plus a routed digest is cheap insurance against that waste. The
 stance flips toward a heavier, broader review whenever the lesson generalises
 beyond the team that lived it.
+
+Walk a specific incident through the two decisions — meet or not, and how widely
+to spread the lesson:
+
+<DecisionTree
+  client:visible
+  caption="Meet or not — and how widely to disseminate?"
+  root={{
+    question:
+      'Is the incident trivial and contained — low impact, clear single cause?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          leaf: {
+            recommendation: 'No meeting — async note to the team channel',
+            detail:
+              'A self-contained, low-impact event does not need a room of people. Circulate the short write-up and move on.',
+          },
+        },
+      },
+      {
+        label: 'No',
+        next: {
+          question:
+            'Does the lesson generalise — could other teams running similar systems hit the same failure, or do the factors span teams?',
+          branches: [
+            {
+              label: 'Yes — cross-team or broadly generalisable',
+              next: {
+                question: 'Is it a novel or high-learning failure?',
+                branches: [
+                  {
+                    label: 'Yes — novel / high-learning',
+                    next: {
+                      leaf: {
+                        recommendation:
+                          'Full review, possibly org-wide share',
+                        detail:
+                          'Disseminate broadly — talk, newsletter, all-hands — plus the searchable archive. The lesson is worth more than the room.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — major but familiar class',
+                    next: {
+                      leaf: {
+                        recommendation:
+                          'Full facilitated review meeting',
+                        detail:
+                          'Pre-read, facilitate blamelessly, own actions in the room. Disseminate via org digest, the archive, and adjacent teams.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'No — moderate, single-team',
+              next: {
+                leaf: {
+                  recommendation:
+                    'Short async review or quick sync',
+                  detail:
+                    'Keep it light, but still publish to the team archive so the next similar incident can find it.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 The highest-leverage habit: **a periodic review *across* postmortems.** Reading
 ten reviews together reveals systemic themes — recurring alert fatigue, a

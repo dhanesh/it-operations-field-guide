@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 The four golden signals are a deliberately tiny checklist of what to measure on
@@ -76,6 +78,56 @@ Each signal has a standard way to express it:
 **S**aturation (queued/overflow work), **E**rrors (device/resource errors) — the
 checklist for hosts, disks, network and pools. RED tells you the service is
 unhappy; USE tells you which resource is the reason.
+
+<CompareMatrix
+  client:visible
+  caption="RED vs USE - which recipe for which thing"
+  columns={["RED", "USE"]}
+  rows={[
+    {
+      criterion: "Applies to",
+      cells: [
+        "Request-driven services (anything serving requests)",
+        "Resources (hosts, disks, network, pools, queues)",
+      ],
+    },
+    {
+      criterion: "Stands for",
+      cells: [
+        "Rate, Errors, Duration",
+        "Utilisation, Saturation, Errors",
+      ],
+    },
+    {
+      criterion: "Question it answers",
+      cells: [
+        "Is the service unhappy, and how?",
+        "Which resource is the reason?",
+      ],
+    },
+    {
+      criterion: "Maps to golden signals",
+      cells: [
+        "Traffic, errors, latency",
+        "Saturation plus how busy and resource errors",
+      ],
+    },
+    {
+      criterion: "Page on",
+      cells: [
+        "Errors and duration (the symptoms)",
+        "Resource errors only - not utilisation or saturation",
+      ],
+    },
+    {
+      criterion: "Inform only",
+      cells: [
+        "Rate (the denominator and context)",
+        "Utilisation and saturation (capacity, leading indicators)",
+      ],
+    },
+  ]}
+/>
 
 ## Decision guidance
 

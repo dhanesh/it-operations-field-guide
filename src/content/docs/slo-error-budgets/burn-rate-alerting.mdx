@@ -81,8 +81,49 @@ for hours after recovery.
 
 ## Decision guidance
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 The core decisions are *how many burn-rate tiers* to run and *what should page
 versus ticket*.
+
+The three canonical tiers differ in how fast they trip and how hard they
+interrupt — isolate a column to see one tier's full profile:
+
+<CompareMatrix
+  client:visible
+  caption="Burn-rate alert tiers compared"
+  columns={['Fast', 'Medium', 'Slow']}
+  rows={[
+    {
+      criterion: 'Burn rate (approx.)',
+      cells: ['~14×', '~6×', '~3×'],
+    },
+    {
+      criterion: 'Budget consumed before it trips',
+      cells: ['~2% in 1h', '~5% in 6h', '~10% in 24h'],
+    },
+    {
+      criterion: 'Long / short windows',
+      cells: ['1h and 5m', '6h and 30m', '24h and 2h'],
+    },
+    {
+      criterion: 'What it catches',
+      cells: [
+        'Acute, severe outage',
+        'Sustained heavy degradation',
+        'Slow corrosive failure',
+      ],
+    },
+    {
+      criterion: 'Response',
+      cells: ['Page immediately', 'Page (urgent)', 'Ticket / business-hours'],
+    },
+    {
+      criterion: 'In the default two-tier setup',
+      cells: ['Included (the page)', 'Dropped', 'Included (the ticket)'],
+    },
+  ]}
+/>
 
 | You have… | Run | Rationale |
 | --- | --- | --- |

@@ -83,8 +83,61 @@ import ErrorBudgetCalculator from '../../../components/ErrorBudgetCalculator.tsx
 
 ## Decision guidance
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 The core decision is *which "nine" to commit to*, and over *what window*. More
 nines is not better — it is a trade against velocity and cost.
+
+Before committing to a number, it helps to be clear about where the SLO sits
+between the raw indicator it targets and the contract it protects:
+
+<CompareMatrix
+  client:visible
+  caption="SLI vs SLO vs SLA — what each one is for"
+  columns={['SLI', 'SLO', 'SLA']}
+  rows={[
+    {
+      criterion: 'What it is',
+      cells: [
+        'A measured ratio of good events to total',
+        'A target value for the SLI over a window',
+        'A contractual promise to a customer',
+      ],
+    },
+    {
+      criterion: 'Chosen or measured?',
+      cells: [
+        'Measured from real traffic',
+        'Chosen — a deliberate line you draw',
+        'Negotiated and signed',
+      ],
+    },
+    {
+      criterion: 'Audience',
+      cells: [
+        'Engineers and on-call',
+        'Product and engineering jointly',
+        'Customers, legal, sales',
+      ],
+    },
+    {
+      criterion: 'Consequence of missing it',
+      cells: [
+        'n/a — it is just the number',
+        'Burn error budget; trigger policy',
+        'Penalties, credits, broken trust',
+      ],
+    },
+    {
+      criterion: 'How strict it should be',
+      cells: [
+        'As honest as the data allows',
+        'Stricter than the SLA, for headroom',
+        'The loosest of the three — the floor',
+      ],
+    },
+  ]}
+/>
 
 | Target | Budget / 30d | Fits when |
 | --- | --- | --- |

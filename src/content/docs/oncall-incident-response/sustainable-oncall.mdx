@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Sustainable on-call is the practice of treating the human cost of carrying the
@@ -94,6 +96,49 @@ exceeded, and how to compensate.**
 | Response to breaching limits | Divert engineering effort to cut the load (fix, automate, staff) | Escalate to pausing feature work if the load persists across rotations |
 | Compensation | Explicit recognition: pay, TOIL, or reduced project load — never "free" | Formality scales with burden; near-silent rotations need only acknowledgement |
 | Recovery after heavy shift | Expected and normalised, not begrudged | — |
+
+Hold each lever's default against the condition that should move it, so you can see
+at a glance where your rotation already deviates:
+
+<CompareMatrix
+  client:visible
+  caption="On-call load levers: default stance vs when it shifts"
+  columns={['Default stance', 'When it shifts']}
+  rows={[
+    {
+      criterion: 'After-hours page ceiling',
+      cells: [
+        'A shift should allow most nights’ sleep; chronic overnight paging is unacceptable',
+        'Tighten for latency/safety-critical services; a brief spike during a known incident is fine',
+      ],
+    },
+    {
+      criterion: 'Rotation frequency floor',
+      cells: [
+        'No more often than ~1 week in 6–8',
+        'Looser only for very low-load rotations; never tighter without a recovery plan',
+      ],
+    },
+    {
+      criterion: 'Response to breaching limits',
+      cells: [
+        'Divert engineering effort to cut the load (fix, automate, staff)',
+        'Escalate to pausing feature work if the load persists across rotations',
+      ],
+    },
+    {
+      criterion: 'Compensation',
+      cells: [
+        'Explicit recognition: pay, TOIL, or reduced project load — never "free"',
+        'Formality scales with burden; near-silent rotations need only acknowledgement',
+      ],
+    },
+    {
+      criterion: 'Recovery after heavy shift',
+      cells: ['Expected and normalised, not begrudged', '—'],
+    },
+  ]}
+/>
 
 Default stance: **measure on-call load, set explicit limits, and make exceeding
 those limits *automatically* convert into engineering time to reduce the load —

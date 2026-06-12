@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+
 ## What it is
 
 A dashboard is a curated set of charts that lets a human see a system's state at
@@ -94,6 +96,28 @@ is too busy, not too sparse. The stance flips toward richer single-page
 dashboards only for dedicated NOC/wall-display contexts where a human genuinely
 is watching continuously — and even then, that display is a supplement to
 alerting, not a replacement.
+
+<WhenWhyTabs
+  client:visible
+  caption="Dashboard or alert - which does the job"
+  tabs={[
+    {
+      label: "Make it a dashboard when",
+      content:
+        "A human needs to explore a system's state once they are already looking - is this service healthy now, where is the latency coming from. Dashboards are for active investigation: curated charts that answer a specific question for a specific audience in seconds. The overview leads with the golden signals, orders symptom-over-cause, and links out to deeper diagnostics rather than cramming everything onto one page.",
+    },
+    {
+      label: "Make it an alert when",
+      content:
+        "A condition must trigger human action when it is met. Watching a graph is not detection - it fails the moment nobody is looking. If something must wake someone, it is an alert, not a chart. Dashboards detect nothing on their own; the dashboard is where you go after the page, not the thing that pages you.",
+    },
+    {
+      label: "Why the line matters",
+      content:
+        "Dashboards are for humans actively looking; alerts are for telling humans to look. Conflating them produces the classic failure: outages found late because someone was meant to be watching. Convert any watched condition into a real alert, and keep the dashboard as the curated place you investigate from once paged.",
+    },
+  ]}
+/>
 
 ## Common failure modes
 

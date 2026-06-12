@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 An incident command system is the role structure you put on top of a live
@@ -108,6 +110,75 @@ hats) and splits into dedicated roles as severity and headcount grow. The trigge
 to add a dedicated Comms lead is "stakeholder questions are pulling responders off
 the fix"; the trigger to add a Scribe is "we'll struggle to reconstruct this
 afterward".
+
+Work the live incident through this to size the structure to what is actually in
+front of you:
+
+<DecisionTree
+  client:visible
+  caption="How much command structure does this incident need?"
+  root={{
+    question: 'Does the response involve more than one person (or cross a severity threshold)?',
+    branches: [
+      {
+        label: 'No — one responder, minutes to fix',
+        next: {
+          leaf: {
+            recommendation: 'No formal command — just fix it',
+            detail:
+              'A single on-call who can diagnose and resolve in a few minutes does not need a declared IC and roles. Standing up command here is ceremony that slows them down.',
+          },
+        },
+      },
+      {
+        label: 'Yes — multi-person or high-severity',
+        next: {
+          question: 'Is it a major / high-severity incident with several responders?',
+          branches: [
+            {
+              label: 'No — two or three responders, contained',
+              next: {
+                leaf: {
+                  recommendation: 'Lightweight command',
+                  detail:
+                    'Name one person as IC who also wears the comms hat; the others fix. Keep the IC hands-off the keyboard so the whole picture stays lit.',
+                },
+              },
+            },
+            {
+              label: 'Yes — major, multi-person',
+              next: {
+                question: 'Is it crossing teams or already running long?',
+                branches: [
+                  {
+                    label: 'No — single-team major incident',
+                    next: {
+                      leaf: {
+                        recommendation: 'Full command',
+                        detail:
+                          'Split the roles: a dedicated IC (coordinating, not fixing), an Ops lead doing the work, a Comms lead owning stakeholder updates, and a Scribe on the timeline.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Yes — cross-team or prolonged',
+                    next: {
+                      leaf: {
+                        recommendation: 'Full command plus handoffs',
+                        detail:
+                          'Add explicit IC rotation with a state restatement at each handoff, plus per-team liaisons, so a single point of decision survives fatigue and multiple teams.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 On **who should be IC**: pick for coordination and communication, not raw technical
 depth. Train multiple people to hold the role so it isn't a single point of failure,

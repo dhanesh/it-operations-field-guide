@@ -70,8 +70,86 @@ Define explicit SLIs when:
 
 ## Decision guidance
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 The core decision is *what makes a good event "good"*, and whether to use a
 count-based or threshold-based SLI.
+
+<DecisionTree
+  client:visible
+  caption="Which SLI should this service start with?"
+  root={{
+    question: 'Does the service have a meaningful external consumer?',
+    branches: [
+      {
+        label: 'No — internal job only its owners depend on',
+        next: {
+          leaf: {
+            recommendation: 'Skip a formal SLI; use a simple completion check',
+            detail:
+              'A nightly batch nobody else relies on rarely needs a good-event ratio. A “did it finish by the deadline?” check is enough until a real consumer appears.',
+          },
+        },
+      },
+      {
+        label: 'Yes — real users or downstream systems depend on it',
+        next: {
+          question: 'What shape is the primary user journey?',
+          branches: [
+            {
+              label: 'Request/response (API, web page)',
+              next: {
+                question: 'Is the pain mostly failures, or mostly slowness?',
+                branches: [
+                  {
+                    label: 'Failures — requests erroring out',
+                    next: {
+                      leaf: {
+                        recommendation: 'Start with one availability SLI, measured close to the user',
+                        detail:
+                          'Good = non-5xx response ÷ total, counted at the load balancer or client rather than deep in the backend. Add a latency SLI second.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'Slowness — a vocal tail of slow requests',
+                    next: {
+                      leaf: {
+                        recommendation: 'Use a threshold-based latency SLI (not average latency)',
+                        detail:
+                          'Good = proportion of requests served under a target threshold, tracked at p95/p99. Averages hide the slow tail that actually hurts users.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'Data pipeline or batch output',
+              next: {
+                leaf: {
+                  recommendation: 'Use freshness + correctness SLIs',
+                  detail:
+                    'Good = output produced within its target age and free of malformed records ÷ total. Validate the SLI dropped during a known-bad run before trusting it.',
+                },
+              },
+            },
+            {
+              label: 'Async queue or long-running stream',
+              next: {
+                leaf: {
+                  recommendation: 'Use throughput/latency (queue) or quality/uptime (stream)',
+                  detail:
+                    'For a queue: job completes within its deadline ÷ total. For a stream: connection holds and messages are delivered in order. Add a request-count floor so tiny denominators don’t whipsaw the ratio.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 | Service shape | Primary SLI | "Good" defined as |
 | --- | --- | --- |

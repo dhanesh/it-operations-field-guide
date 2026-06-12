@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 Metrics, logs and traces are the three families of telemetry that nearly every
@@ -85,6 +87,62 @@ to the leftmost column that can answer it:
 | Where in the call chain did time/error originate | Trace | Metrics can't attribute across hops; logs lack the stitched path |
 | Is this trend healthy vs last week | Metric | The others have no cheap long-window view |
 | Why did THIS specific request fail | Log (found via trace) | Metrics are aggregate; trace localises but log explains |
+
+<CompareMatrix
+  client:visible
+  caption="Metric vs log vs trace, on the dimensions that drive the choice"
+  columns={["Metric", "Log", "Trace"]}
+  rows={[
+    {
+      criterion: "Answers the question",
+      cells: [
+        "How many / how fast / what % over time",
+        "What exactly happened in one event",
+        "Where in the call chain time or error originated",
+      ],
+    },
+    {
+      criterion: "Shape of the data",
+      cells: [
+        "Numeric aggregate (counter, gauge, histogram)",
+        "Discrete timestamped record with fields",
+        "One request stitched across service hops",
+      ],
+    },
+    {
+      criterion: "Cost scales with",
+      cells: [
+        "Cardinality (distinct label combinations)",
+        "Volume (events x retention)",
+        "Volume (events x retention), tamed by sampling",
+      ],
+    },
+    {
+      criterion: "High-cardinality IDs",
+      cells: [
+        "Never as labels - causes a cardinality explosion",
+        "Cheap and welcome here",
+        "Cheap and welcome here",
+      ],
+    },
+    {
+      criterion: "Role in an incident",
+      cells: [
+        "Detect and alert (that something is wrong)",
+        "Explain (the why, found via a trace)",
+        "Localise (which hop is responsible)",
+      ],
+    },
+    {
+      criterion: "Default sampling",
+      cells: [
+        "Keep all - it is already aggregated",
+        "Level-gate and sample successes, keep errors",
+        "Sample with error and slow-request bias",
+      ],
+    },
+  ]}
+/>
 
 Default stance: **instrument metrics first and broadly, logs deliberately and
 structured, traces where you have real service-to-service fan-out.** Metrics are

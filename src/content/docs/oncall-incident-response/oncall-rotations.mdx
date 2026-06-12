@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import CompareMatrix from '../../../components/CompareMatrix.tsx';
+
 ## What it is
 
 A rotation is the schedule that assigns responsibility for responding to
@@ -97,6 +99,52 @@ region with a real rotation (not one person) — at which point eliminating
 overnight pages is worth the scheduling complexity. It flips to **shorter shifts**
 when a week of the current page volume is more than a person can absorb without
 recovery time — but treat that as a signal to fix paging hygiene first.
+
+The coverage-model choice is the one that most changes who gets woken up. Compare
+the two models head-to-head against what actually decides it:
+
+<CompareMatrix
+  client:visible
+  caption="Single-timezone overnight paging vs follow-the-sun"
+  columns={['Single timezone, overnight paging', 'Follow-the-sun']}
+  rows={[
+    {
+      criterion: 'Overnight paging',
+      cells: [
+        'Yes — the on-call carries the night and can be woken at 2am',
+        'No — each region covers its own daytime and hands off at region close',
+      ],
+    },
+    {
+      criterion: 'Headcount needed',
+      cells: [
+        'One well-staffed rotation (6–8 responders)',
+        'At least 4–5 capable responders in each of 2+ regions',
+      ],
+    },
+    {
+      criterion: 'Scheduling complexity',
+      cells: [
+        'Lower — one schedule, one timezone',
+        'Higher — multiple regional schedules and clean region-boundary handoffs',
+      ],
+    },
+    {
+      criterion: 'Main failure mode',
+      cells: [
+        'After-hours burnout if page volume is high overnight',
+        'The unstaffable region — one person per region is more fragile than one good timezone',
+      ],
+    },
+    {
+      criterion: 'Pick it when',
+      cells: [
+        'You have one strong timezone and tolerable overnight load',
+        'You genuinely have the regional headcount to staff each region with a real rotation',
+      ],
+    },
+  ]}
+/>
 
 On **escalation timing**: set the primary's ack timeout to a few minutes (long
 enough to wake up and grab a laptop, short enough that a truly missed page reaches

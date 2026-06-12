@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Instrumentation is the work of making a system emit telemetry: adding the
@@ -95,6 +97,92 @@ it's cheaper to add a signal when a real question appears than to carry hundreds
 of unused ones. The stance flips toward heavier, retained logging in audit- or
 compliance-driven contexts where per-event records are themselves a requirement
 rather than a debugging convenience.
+
+<DecisionTree
+  client:visible
+  caption="What to emit for a given question - signal type, layer and cardinality"
+  root={{
+    question: "What does the question you need to answer look like?",
+    branches: [
+      {
+        label: "How many / how fast / what % over time",
+        next: {
+          question: "Does any dimension you would add have unbounded values (user ID, request ID, raw path)?",
+          branches: [
+            {
+              label: "No - a small known set of values",
+              next: {
+                leaf: {
+                  recommendation: "Emit a metric, bounded labels only",
+                  detail:
+                    "Aggregate questions are a metric. Keep labels to a small, known set so cardinality stays bounded. For symptom signals measure at the edge, closest to the user; for cause signals measure at the component.",
+                },
+              },
+            },
+            {
+              label: "Yes - high-cardinality identifiers",
+              next: {
+                leaf: {
+                  recommendation: "Keep the metric, push the ID to logs or traces",
+                  detail:
+                    "Never put high-cardinality dimensions in metric labels - that is how the backend OOMs. Emit the bounded metric, and carry the identifier on the correlated log line or trace attribute where high cardinality is cheap.",
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        label: "What exactly happened in one event",
+        next: {
+          question: "Is this verbose per-request detail on the hot path?",
+          branches: [
+            {
+              label: "Yes, useful now (e.g. during a launch)",
+              next: {
+                leaf: {
+                  recommendation: "Structured log, level-gated and sample-able",
+                  detail:
+                    "Emit a structured log with consistent keys so it is queryable, not just readable. Gate it by level and make it sample-able rather than always-on, so it does not become a permanent cost and noise problem at scale. Keep all errors.",
+                },
+              },
+            },
+            {
+              label: "No, or a regulated audit requirement",
+              next: {
+                leaf: {
+                  recommendation: "Structured log, retained per policy",
+                  detail:
+                    "Per-event records that are themselves an audit or compliance requirement get retained. Otherwise emit the structured log and set retention shorter than your cheap metrics.",
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        label: "Where in a multi-service call chain time or error came from",
+        next: {
+          leaf: {
+            recommendation: "Trace span, sampled with error and slow bias",
+            detail:
+              "Cross-service timing is a trace. Sample with a low baseline rate plus all errors and slow requests, rather than tracing everything at 100%. Stamp the shared correlation ID so you can pivot metric to trace to log.",
+          },
+        },
+      },
+      {
+        label: "It is a framework or transport-level signal (HTTP, client, runtime)",
+        next: {
+          leaf: {
+            recommendation: "Lean on vendor-neutral auto-instrumentation",
+            detail:
+              "Modern frameworks emit RED-style signals and traces for free. Do not hand-reimplement them - that is wasted effort and a drift risk. Hand-write only the small set of domain or business signals auto-instrumentation cannot know about.",
+          },
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

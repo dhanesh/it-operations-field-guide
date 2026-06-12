@@ -6,6 +6,8 @@ decision_guidance: true
 volatility: stable
 ---
 
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 ## What it is
 
 Paging hygiene is the discipline of deciding which signals are permitted to
@@ -103,6 +105,92 @@ over-paging is the lesser evil.
 A practical operating rule: **if a page fires and the responder's correct action
 was "do nothing, it cleared", that alert is a bug — fix or demote it that week.**
 Treat false pages as defects with owners, not as background weather.
+
+Walk a single candidate alert through the three-part test to see where it belongs:
+
+<DecisionTree
+  client:visible
+  caption="Where should this alert go: page, ticket, or log?"
+  root={{
+    question: 'Is there customer-visible impact happening now (or imminent)?',
+    branches: [
+      {
+        label: 'Yes',
+        next: {
+          question: 'Can a human do something useful about it right now?',
+          branches: [
+            {
+              label: 'Yes',
+              next: {
+                question: 'Does waiting make it materially worse?',
+                branches: [
+                  {
+                    label: 'Yes — urgent',
+                    next: {
+                      leaf: {
+                        recommendation: 'Page',
+                        detail:
+                          'Urgent, actionable and real — it passes all three parts of the test. Attach a runbook and tie the severity to paging routing.',
+                      },
+                    },
+                  },
+                  {
+                    label: 'No — can wait hours',
+                    next: {
+                      leaf: {
+                        recommendation: 'Ticket',
+                        detail:
+                          'A real problem that does not need a human this minute (slow degradation, redundancy holding). Create work for the business day.',
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              label: 'No — nothing a human can do',
+              next: {
+                leaf: {
+                  recommendation: 'Log / dashboard only',
+                  detail:
+                    'If no human action helps, a page only adds noise. Record it as diagnostic context for when a real page sends someone looking.',
+                },
+              },
+            },
+          ],
+        },
+      },
+      {
+        label: 'No — self-healing blip or trend',
+        next: {
+          question: 'Is it a real problem with days of runway (e.g. a capacity trend)?',
+          branches: [
+            {
+              label: 'Yes — slow burn',
+              next: {
+                leaf: {
+                  recommendation: 'Ticket',
+                  detail:
+                    'Genuine but non-urgent. File it so it gets handled before the runway runs out — no need to wake anyone.',
+                },
+              },
+            },
+            {
+              label: 'No — cleared on its own / informational',
+              next: {
+                leaf: {
+                  recommendation: 'Log / dashboard only',
+                  detail:
+                    'Self-resolving blips and nice-to-know signals belong in telemetry, never on the pager. A page here is a hygiene defect.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 ## Common failure modes
 

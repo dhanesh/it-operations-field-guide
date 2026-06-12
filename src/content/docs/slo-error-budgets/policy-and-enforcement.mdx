@@ -74,8 +74,36 @@ Put an error-budget policy in place when:
 
 ## Decision guidance
 
+import WhenWhyTabs from '../../../components/WhenWhyTabs.tsx';
+import DecisionTree from '../../../components/DecisionTree.tsx';
+
 The core decisions are *how strict the freeze is* and *how hard the exception
 path is to use* — too soft and it's ignored, too hard and it gets bypassed.
+
+There is no single right strictness — it depends on how noisy the budget is and
+what a freeze costs the business. The three stances:
+
+<WhenWhyTabs
+  client:visible
+  caption="How strict should the freeze be?"
+  tabs={[
+    {
+      label: 'Default — automatic freeze',
+      content:
+        'Budget exhaustion triggers an automatic freeze on feature-bearing changes, with reliability and security fixes permanently exempt, and a documented, named-approver exception required for anything else. The automation is the point: the freeze should not depend on someone winning an argument. This is the right default for a standard production service with a trustworthy SLO.',
+    },
+    {
+      label: 'Soften — heightened review',
+      content:
+        'For services where the budget is somewhat noisy, or where the business cost of a hard freeze is very high, soften the freeze to “heightened review” rather than a hard stop. Risky changes get extra scrutiny and non-essential risk is deferred, but the line keeps moving. Use this when a full freeze would punish the team for measurement noise more than it protects users.',
+    },
+    {
+      label: 'Harden — no easy exceptions',
+      content:
+        'For services under regulatory or contractual reliability obligations, harden the policy: no exceptions without senior sign-off, and a tighter recorded justification. The cost of an unplanned breach is high enough that the exception path should be deliberately expensive. Reliability and security fixes stay exempt — safety is never the thing you block.',
+    },
+  ]}
+/>
 
 | Budget state | Policy action | Override path |
 | --- | --- | --- |
@@ -93,6 +121,76 @@ What always ships during a freeze:
 | Risk-reducing change (rollback, safer config) | ✓ Always |
 | New feature / unrelated risky change | ✗ Frozen |
 | Cosmetic / low-risk change | Case-by-case, low priority |
+
+Walk a specific change through the freeze decision:
+
+<DecisionTree
+  client:visible
+  caption="The budget is exhausted — can this change ship?"
+  root={{
+    question: 'Is the budget actually exhausted (remaining ≤ 0)?',
+    branches: [
+      {
+        label: 'No — still healthy or only low',
+        next: {
+          leaf: {
+            recommendation: 'Normal flow, or heightened review if low',
+            detail:
+              'Above 20% remaining, ship normally. In the 5–20% band, defer non-essential risk and add review on risky changes — team-lead judgement, no formal exception needed.',
+          },
+        },
+      },
+      {
+        label: 'Yes — budget is spent',
+        next: {
+          question: 'What kind of change is it?',
+          branches: [
+            {
+              label: 'Fix for the reliability problem burning the budget',
+              next: {
+                leaf: {
+                  recommendation: 'Ship it — built-in exemption',
+                  detail:
+                    'The fix for the very problem draining the budget is permanently exempt. No special approval; blocking it would harm users more than the change risks.',
+                },
+              },
+            },
+            {
+              label: 'Security patch or risk-reducing change',
+              next: {
+                leaf: {
+                  recommendation: 'Ship it — built-in exemption',
+                  detail:
+                    'Security fixes, rollbacks, and safer-config changes always ship during a freeze. Safety is never the thing the freeze blocks.',
+                },
+              },
+            },
+            {
+              label: 'New feature or unrelated risky change',
+              next: {
+                leaf: {
+                  recommendation: 'Frozen — requires a documented, named-approver exception',
+                  detail:
+                    'The exception path must exist but cost something: a recorded justification plus a named approver. If exceptions are free, every change becomes one and the freeze is meaningless.',
+                },
+              },
+            },
+            {
+              label: 'Cosmetic or genuinely low-risk change',
+              next: {
+                leaf: {
+                  recommendation: 'Case-by-case, low priority',
+                  detail:
+                    'Not automatically exempt and not automatically blocked. Judge it against the cost of distraction during a stabilisation push.',
+                },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
 
 Default stance: **make budget exhaustion trigger an automatic freeze on
 feature-bearing changes, with reliability and security fixes permanently
