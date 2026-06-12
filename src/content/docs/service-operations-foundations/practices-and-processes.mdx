@@ -1,0 +1,131 @@
+---
+title: Practices vs processes
+description: Decide when to codify work as a rigid, repeatable process versus a flexible practice with capabilities — and avoid the trap of over- or under-formalising your operating model.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A **process** is a defined sequence of steps that turns specific inputs into a
+specific output, the same way every time — it optimises for repeatability and
+auditability. A **practice** is broader: a set of organisational capabilities
+(people, skills, tools, and *several* processes) brought to bear on a type of
+work, which can be applied flexibly to context. The distinction matters because
+it decides how much of your operating model is locked into fixed workflows
+versus left to skilled judgement. Get the balance wrong and you either drown in
+bureaucracy or operate on tribal knowledge that evaporates when people leave.
+
+## When to use it
+
+Reach for a **strict process** when:
+
+- The work is **high-frequency and repetitive**, so consistency pays off.
+- **Auditability or compliance** requires you to prove each step happened.
+- **The cost of variation is high** — e.g. a deployment or access-grant
+  sequence where skipping a step causes outages or breaches.
+- You are **onboarding people fast** and need them productive without years of
+  context.
+
+Frame work as a broader **practice** when:
+
+- The work is **judgement-heavy and context-dependent** — no two instances look
+  alike (major incident handling, architecture review).
+- You need to **combine multiple processes and skills** fluidly toward an
+  outcome rather than march through one fixed path.
+- The environment **changes faster than you can revise a rigid procedure**.
+
+## When NOT to use it
+
+- **Don't impose a rigid process on genuinely novel work.** Forcing creative,
+  diagnostic, or design work through a fixed step sequence produces malicious
+  compliance — people follow the steps and the outcome still fails.
+- **Don't leave high-stakes repetitive work as "a practice / use your
+  judgement".** Access provisioning, change deployment, and backup restoration
+  need codified steps; "we know how to do it" is how a key person's absence
+  becomes an incident.
+- **Don't process-ify to look mature.** Writing a 14-step procedure for
+  something done twice a year, by one expert, is documentation debt: it goes
+  stale, nobody reads it, and it gives false confidence.
+- **Don't confuse a tool's workflow with your practice.** Configuring your
+  ticketing tool's default states is not the same as deciding how your team
+  actually works; the tool should serve the practice, not define it.
+
+## How it works
+
+Think of it as nested scopes:
+
+1. **Capability layer (practice).** Define the *capability* — "we can manage
+   incidents" — including who is involved, what skills and tools are needed, and
+   the value it delivers. This is durable and changes slowly.
+2. **Workflow layer (processes).** Inside that practice, identify the specific
+   repeatable flows worth codifying — e.g. "log and triage a routine incident",
+   "convene a major-incident bridge". Document each with clear inputs, steps,
+   roles, and outputs.
+3. **Judgement layer.** Explicitly mark where the practice relies on skilled
+   discretion rather than a fixed flow, so people know when to follow the
+   procedure and when to think.
+4. **Feedback.** Processes are revised when they stop fitting reality;
+   capabilities are matured when the organisation needs to do the work better,
+   faster, or at larger scale. Review both on a cadence, not just after failures.
+
+## Decision guidance
+
+The decision is **how much to codify**. Use this test per piece of work:
+
+| Trait | Lean process (codify steps) | Lean practice (capability + judgement) |
+| --- | --- | --- |
+| Frequency | High, repetitive | Low or highly variable |
+| Variation between instances | Low | High |
+| Compliance/audit need | Yes | Usually no |
+| Cost of a missed step | High (outage, breach) | Low / self-correcting |
+| Dependence on expert judgement | Low | High |
+
+Default stance: **codify the repeatable core, leave the edges to judgement.**
+Most real work is a practice that *contains* a few processes — the routine 80%
+gets a documented flow, the unpredictable 20% relies on skilled people. The
+anti-pattern at both extremes is uniformity: a single rigid process for
+everything is brittle; "everything is a flexible practice" is unaccountable.
+
+## Common failure modes
+
+- **Process sprawl.** *Symptom:* dozens of procedures, most untouched in a year.
+  *Cause:* writing a process for every scenario "to be thorough". *Fix:* keep
+  only the processes that are followed and add value; retire the rest and let
+  the practice carry the long tail.
+- **Stale runbooks.** *Symptom:* documented steps that no longer match reality,
+  so people ignore them and improvise. *Cause:* no ownership or review cadence.
+  *Fix:* assign each codified process an owner and a review date; an unmaintained
+  process is worse than none.
+- **Tribal knowledge.** *Symptom:* only one or two people can do a critical task,
+  and it slows or breaks when they're away. *Cause:* under-codifying repetitive,
+  high-stakes work. *Fix:* codify the core path and cross-train against it.
+- **Tool-tail-wagging-dog.** *Symptom:* the team works the way the tool defaults,
+  not the way the work demands. *Cause:* adopting a tool's out-of-box workflow as
+  the practice. *Fix:* design the practice first, configure the tool to match.
+
+## Signals & metrics
+
+- **Process adherence vs improvisation rate** — how often documented flows are
+  actually followed. *Good:* high adherence on codified flows; *bad:* high
+  adherence on paper but widespread quiet workarounds (a sign the process is wrong).
+- **Documentation freshness** — proportion of processes reviewed within their
+  window. *Bad:* a large backlog of stale procedures.
+- **Bus-factor on critical tasks** — number of people who can independently
+  perform each high-stakes task. *Good:* ≥3; *bad:* 1.
+- **Onboarding time to competence** — for repetitive work, falling time-to-
+  productive is a sign the codified processes are sound.
+
+Avoid gaming: "number of documented processes" is a vanity metric — more
+documents is not more capability and often signals sprawl. Measure adherence
+and freshness instead.
+
+## Related practices
+
+- **Roles & responsibilities** — every codified process needs defined roles;
+  ambiguous ownership is what makes processes decay.
+- **The service lifecycle** — practices are exercised across lifecycle stages;
+  some stages favour rigid process, others favour adaptive judgement.
+- **Continual improvement** (later cluster) — the discipline of revising
+  processes and maturing capabilities over time.

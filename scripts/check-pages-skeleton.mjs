@@ -60,7 +60,13 @@ let checked = 0;
 
 for (const f of files) {
   const text = readFileSync(f, 'utf8');
-  if (/^\s*template:\s*splash\s*$/m.test(frontmatter(text))) continue; // landing exempt
+  const fm = frontmatter(text);
+  if (/^\s*template:\s*splash\s*$/m.test(fm)) continue; // landing exempt
+  // Cluster OVERVIEW pages are not topics: they orient and link to topics, so
+  // they are exempt from the 8-section topic skeleton while still rendering in
+  // the normal `doc` layout (sidebar + TOC). Opt out explicitly so the exemption
+  // is intentional and greppable, not a side effect of layout choice. (RT-8/U2)
+  if (/^\s*page_type:\s*overview\s*$/m.test(fm)) continue;
 
   checked++;
   const rel = relative(ROOT, f);

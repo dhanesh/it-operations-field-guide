@@ -19,6 +19,10 @@ export const collections = {
         // TN4 / O1 — content freshness tier. 'volatile' content must be
         // reviewed within 12 months; 'stable' content within 24 months.
         volatility: z.enum(['stable', 'volatile']).optional(),
+        // RT-8 / U2 — page role. 'overview' marks a cluster landing page that
+        // orients + links to topics and is exempt from the 8-section topic
+        // skeleton (it is not a topic). Topics omit this or set 'topic'.
+        page_type: z.enum(['overview', 'topic']).optional(),
       }),
     }),
   }),

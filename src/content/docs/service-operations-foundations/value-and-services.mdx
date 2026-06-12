@@ -1,0 +1,136 @@
+---
+title: Value, services & outcomes
+description: Decide whether you are managing a service or just running infrastructure — and reframe your team's work around the outcomes your consumers actually pay for.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A service is a way of delivering value to consumers by helping them achieve an
+outcome they want, *without* them having to own the cost and risk of producing
+it themselves. The defining shift is from thinking about what you build
+(outputs: servers, tickets closed, features shipped) to what your consumers can
+now do (outcomes: "I can run payroll", "I can onboard a customer in minutes").
+Framing work as a service makes the cost, risk, and value of running technology
+explicit and negotiable, instead of buried in an infrastructure budget nobody
+can connect to business results.
+
+## When to use it
+
+Adopt explicit service framing when:
+
+- **Multiple teams or business units consume what you run**, and you need a
+  shared way to talk about what they get and what it costs.
+- **You are being asked to justify spend** and can only point to inputs ("we
+  run 400 VMs") rather than value delivered.
+- **Demand is rising faster than budget**, forcing prioritisation — service
+  framing lets you rank by value and outcome, not by who shouts loudest.
+- **You are introducing chargeback, showback, or SLAs** — all of which require
+  a defined service as the unit of account.
+- **Ownership is contested** — naming a service forces the question "who is
+  accountable for this outcome?"
+
+## When NOT to use it
+
+Service framing is overhead, and the overhead is wasted when:
+
+- **The thing is a one-off or short-lived experiment.** Wrapping a two-week
+  proof-of-concept in a service definition, catalog entry, and SLA is pure
+  ceremony. Run it as a project; promote it to a service only if it survives.
+- **There is a single consumer who is also the producer.** A team's internal
+  build tooling that only that team uses rarely needs formal service framing —
+  the value conversation is happening informally and correctly already.
+- **You are using "service" as a synonym for "microservice".** Architectural
+  services and value-delivery services are different things; conflating them
+  leads to a catalog full of components nobody outside engineering recognises.
+- **The organisation will not honour the contract.** Defining a service with
+  targets you have no authority or capacity to meet manufactures broken
+  promises and erodes trust faster than having no service definition at all.
+
+## How it works
+
+1. **Identify the outcome.** Start from the consumer: what are they trying to
+   achieve? Name it in their language, not yours.
+2. **Define the service boundary.** State what is included, what is explicitly
+   out of scope, and who the consumers are. Ambiguity here is the root of most
+   future disputes.
+3. **Make the value proposition explicit.** What does the consumer gain
+   (utility — does it do what's needed?) and how reliable is it (warranty —
+   is it available, performant, secure, continuous enough)? Both must hold for
+   value to land.
+4. **Surface the cost and risk you are absorbing** on the consumer's behalf —
+   this is what justifies the service existing rather than every team rolling
+   their own.
+5. **Agree the terms** — targets, support hours, escalation — at a level you
+   can actually sustain.
+6. **Publish and operate** the service as a named, owned thing, and review the
+   value it delivers periodically against the outcome you started from.
+
+## Decision guidance
+
+The core call is *output thinking vs outcome thinking*, and where on that
+spectrum a given piece of work belongs.
+
+| Situation | Frame it as | Why |
+| --- | --- | --- |
+| Shared capability, multiple consumers, ongoing | A managed service | Value/cost must be negotiable across stakeholders |
+| Internal component used only by its builders | Not a formal service | Ceremony with no consumer benefit |
+| Short-lived experiment | A project | Promote to service only if it persists |
+| Regulatory or contractual obligation attached | A service with explicit warranty terms | The warranty (availability, security, continuity) is the obligation |
+
+Default stance: **frame work as a service the moment there is a consumer
+distinct from the producer and the relationship is ongoing.** It flips back to
+"don't bother" when the thing is temporary or has no external consumer.
+Remember utility *and* warranty: a feature-complete service that is constantly
+down delivers no value, and a rock-solid service that does the wrong thing
+delivers no value either.
+
+## Common failure modes
+
+- **Output theatre.** *Symptom:* dashboards full of ticket counts and uptime,
+  but stakeholders still feel underserved. *Cause:* measuring activity, not
+  outcomes. *Fix:* tie at least one headline metric to a consumer outcome
+  ("time to run a successful payroll cycle"), not an internal output.
+- **The catalog of components.** *Symptom:* a "service catalog" only engineers
+  understand, listing databases and clusters. *Cause:* confusing architectural
+  building blocks with value-delivery services. *Fix:* write catalog entries in
+  consumer language; technical components are supporting elements beneath them.
+- **Warranty blindness.** *Symptom:* a service does everything asked but is
+  slow, flaky, or insecure, and consumers route around it. *Cause:* optimising
+  utility while ignoring warranty. *Fix:* set and track availability,
+  performance, security, and continuity targets alongside functionality.
+- **Phantom services.** *Symptom:* services with named owners who left, or
+  targets nobody monitors. *Cause:* defining services as a paperwork exercise.
+  *Fix:* a service without an active owner and a live measure is decommissioned
+  or merged, not maintained on a slide.
+
+## Signals & metrics
+
+- **Outcome attainment** — the rate at which consumers achieve the outcome the
+  service exists for (e.g. successful end-to-end completions). *Good:* trending
+  with or ahead of demand. *Bad:* output metrics climb while this stays flat.
+- **Consumer-perceived value** — satisfaction or a value score from the people
+  who use the service. *Good:* stable-to-rising; *bad:* divergence between your
+  internal "green" status and consumer sentiment.
+- **Cost-to-value ratio** — cost of running the service against the value or
+  volume of outcomes delivered. Watch for cost rising while outcomes plateau.
+- **Service definition coverage** — proportion of what you run that is mapped to
+  a named, owned service. *Bad:* large "miscellaneous infrastructure" with no
+  service framing — that is where value disputes hide.
+
+Avoid gaming: do not let "number of services in the catalog" become a target —
+it incentivises padding the catalog with components rather than meaningful,
+owned value streams.
+
+## Related practices
+
+- **Practices vs processes** — once a service exists, how you operate it is a
+  question of which practices and processes you apply.
+- **Roles & responsibilities** — every service needs an accountable owner; this
+  is where that accountability is assigned.
+- **The service lifecycle** — services are defined, operated, and retired
+  through the lifecycle stages.
+- **Service level management** (later cluster) — the warranty terms named here
+  become the targets formalised there.

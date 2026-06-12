@@ -1,0 +1,132 @@
+---
+title: Roles & responsibilities
+description: Decide how to assign accountability versus execution across your operating model so that nothing critical is unowned and no decision stalls for want of a clear authority.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Roles and responsibilities define *who is accountable* for an outcome and *who
+does the work* to achieve it — two different things that get conflated at the
+cost of stalled decisions and orphaned work. A **role** is a set of
+responsibilities and authorities assigned to a person or team; one person can
+hold several roles, and one role can be shared. The point of making this
+explicit is to eliminate the two failure states that quietly cripple
+operations: work that nobody owns, and decisions that nobody is empowered to
+make. Clear accountability is the difference between "someone will deal with it"
+and "Priya owns this and can decide".
+
+## When to use it
+
+Make roles explicit when:
+
+- **Work falls between teams** and keeps getting dropped ("I thought you had
+  it"). Cross-boundary work is where unowned tasks accumulate.
+- **A decision is repeatedly escalated** because no one at the working level is
+  authorised to make it.
+- **You are standing up a new service, process, or on-call rotation** — assign
+  ownership at creation, not after the first incident exposes the gap.
+- **Headcount changes** — reorgs, departures, and growth all silently reassign
+  or orphan responsibilities; re-map deliberately.
+- **An audit or incident review asks "who was responsible?"** and you cannot
+  answer cleanly.
+
+## When NOT to use it
+
+- **Don't build a heavyweight responsibility matrix for a small, co-located
+  team.** Three people who talk constantly do not need a formal RACI for daily
+  work; the overhead exceeds the clarity gained. Use it for genuinely
+  cross-team or high-stakes work.
+- **Don't assign accountability to a group.** "The platform team is accountable"
+  means no one is. Accountability must land on a single role/person even when
+  execution is shared.
+- **Don't freeze roles in a document and walk away.** A role map that isn't
+  maintained becomes actively misleading — people trust it and chase the wrong
+  owner. If you can't keep it current, a lighter informal model is honest.
+- **Don't use role definitions to entrench silos.** Drawing crisp boundaries can
+  harden into "not my job" turf behaviour; pair clear ownership with explicit
+  collaboration expectations.
+
+## How it works
+
+1. **Identify the work and the decisions** that need clear ownership — both the
+   *doing* and the *deciding* are in scope.
+2. **Separate accountability from execution.** For each item, name exactly one
+   **accountable** owner (the buck stops here) and the parties **responsible**
+   for doing the work (can be several).
+3. **Name who must be consulted and informed** — the people whose input is
+   needed before, and whose awareness is needed after. (This is the familiar
+   responsible / accountable / consulted / informed split.)
+4. **Define the authorities** attached to each role — what decisions it can make
+   alone, and what must be escalated. Authority without clarity is the source of
+   most decision-stalls.
+5. **Publish it where the work happens** — in the runbook, the service record,
+   the on-call schedule — not in a buried governance deck.
+6. **Re-validate on change** — every reorg, new hire, or service launch triggers
+   a re-check that nothing was orphaned.
+
+## Decision guidance
+
+The recurring decision is *how much role formality a given piece of work needs*.
+
+| Context | Recommended model | Reason |
+| --- | --- | --- |
+| Small, co-located, high-trust team | Informal, shared ownership | Formality adds friction, not clarity |
+| Cross-team workflow | Explicit accountable owner + responsibility map | This is where work gets dropped |
+| Regulated / audited process | Documented roles with named authorities | You must prove who was responsible |
+| On-call / incident response | Single accountable role per shift (e.g. incident commander) | Crises cannot wait for committee decisions |
+
+Default stance: **one accountable owner per outcome, always; formal
+responsibility mapping only where work crosses boundaries or stakes are high.**
+The rule that never flips: accountability is singular. The rule that flexes:
+how much documented ceremony surrounds it. When in doubt during an incident,
+the bias is toward a single clear decision-maker over consensus.
+
+## Common failure modes
+
+- **The orphaned task.** *Symptom:* recurring work that silently doesn't happen
+  (certs expire, a queue grows unattended). *Cause:* no accountable owner.
+  *Fix:* assign a single owner; "everyone" and "the team" mean no one.
+- **Decision deadlock.** *Symptom:* the same call gets escalated repeatedly,
+  delaying response. *Cause:* no one at the working level has the authority.
+  *Fix:* push decision authority down to a named role with stated limits.
+- **Diffused accountability.** *Symptom:* after a failure, every team points at
+  another. *Cause:* accountability assigned to a group, not a person. *Fix:*
+  re-assign to one role; responsibility for *doing* can stay distributed.
+- **The stale map.** *Symptom:* people contact the wrong owner; the listed owner
+  left months ago. *Cause:* no maintenance trigger. *Fix:* tie role re-validation
+  to reorgs, departures, and service launches.
+- **RACI-as-bureaucracy.** *Symptom:* elaborate matrices nobody consults. *Cause:*
+  over-formalising low-stakes work. *Fix:* reserve the matrix for cross-boundary,
+  high-consequence work; keep the rest lightweight.
+
+## Signals & metrics
+
+- **Ownership coverage** — proportion of services, critical tasks, and key
+  decisions with a single named accountable owner. *Good:* ~100% for critical
+  items; *bad:* a long tail of "TBD" owners.
+- **Escalation-for-authority rate** — how often work stalls waiting for someone
+  empowered to decide. *Good:* low and falling; *bad:* the same decision type
+  escalating repeatedly (authority is sitting too high).
+- **Orphaned-work incidents** — number of incidents whose root cause was "no one
+  owned this". *Target:* trending to zero.
+- **Role-map freshness** — time since the ownership map was last validated.
+  *Bad:* longer than your reorg cadence.
+
+Avoid gaming: filling every RACI cell to make the matrix "complete" creates
+false clarity. An accurate map with gaps you know about beats a tidy map that
+lies.
+
+## Related practices
+
+- **Value, services & outcomes** — every service needs a single accountable
+  owner; that assignment is made here.
+- **Practices vs processes** — codified processes are where roles get named at
+  each step.
+- **On-call & incident response** (later cluster) — incident command roles are a
+  high-stakes specialisation of this topic, where single clear authority is
+  non-negotiable.
+- **Team topologies & ownership** (later cluster) — how role assignment scales
+  into a whole operating structure.

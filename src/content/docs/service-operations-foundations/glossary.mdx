@@ -1,0 +1,152 @@
+---
+title: Core vocabulary
+description: Use a precise, shared set of operating terms so cross-team conversations stop stalling on definitions — and know when a glossary helps versus when it becomes dead weight.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A core vocabulary is the small, agreed set of terms a team uses precisely and
+consistently when talking about running services. It exists to solve a specific,
+expensive problem: most cross-team friction in operations is not technical
+disagreement but *definitional* — two people using "incident", "service", or
+"priority" to mean different things and arguing past each other. A shared
+vocabulary is the cheapest reliability investment available, because it removes a
+whole class of miscommunication before it turns into a missed handoff or a
+mis-prioritised outage.
+
+## When to use it
+
+Invest in a shared vocabulary when:
+
+- **Multiple teams collaborate on operations** and you notice recurring "wait,
+  what do you mean by X?" moments in incidents, changes, or planning.
+- **You're onboarding people** who bring conflicting vocabularies from previous
+  employers (especially the terms below, which vary widely in casual use).
+- **A handoff keeps going wrong** — between dev and ops, or shift to shift —
+  because key terms carry different meanings on each side.
+- **You're writing runbooks, SLAs, or policy** where an imprecise term creates
+  real ambiguity about what must happen.
+
+## When NOT to use it
+
+- **Don't build an exhaustive enterprise glossary nobody reads.** A 300-term
+  document is a graveyard. The value is in a *short* list of the terms that
+  actually cause confusion, agreed and used — not completeness.
+- **Don't police vocabulary in a small, fluent team.** If everyone already
+  shares meanings implicitly, formalising them is overhead with no payoff.
+- **Don't let the glossary fossilise.** A definition that no longer matches how
+  the team actually works misleads more than it helps; an unmaintained glossary
+  is worse than none.
+- **Don't import a framework's branded terminology wholesale.** Borrowing a
+  certification syllabus's exact term list imposes vocabulary your team doesn't
+  use and won't adopt. Define terms in your own words, for your context.
+
+## How it works
+
+1. **Harvest the terms that actually cause friction** — listen in incidents and
+   handoffs for words people stumble over or use differently. Start there, not
+   with a dictionary.
+2. **Agree one definition per term**, in plain language, owned by the team.
+3. **Distinguish the easily-confused pairs explicitly** — the value is often in
+   the *boundary* (incident vs problem, request vs incident).
+4. **Publish it where the work happens** and reference it from runbooks and
+   policy.
+5. **Maintain it on a cadence** and whenever a term's meaning drifts.
+
+### The starter set
+
+These are the terms most worth pinning down. Definitions are deliberately
+plain-language and contrast the easily-confused neighbours.
+
+- **Service** — a way of delivering value to consumers so they achieve an
+  outcome without owning the underlying cost and risk. *Not* a synonym for a
+  server or a microservice.
+- **Outcome vs output** — an *outcome* is what the consumer can now achieve
+  (run payroll); an *output* is what you produced (a deployed service). You are
+  judged on outcomes.
+- **Utility vs warranty** — *utility* is whether a service does what's needed
+  (fit for purpose); *warranty* is whether it does so reliably enough —
+  available, performant, secure, continuous (fit for use). Value needs both.
+- **Incident** — an unplanned interruption or degradation of a service. The goal
+  is to restore normal service fast.
+- **Problem** — the underlying cause of one or more incidents. Incidents are
+  restored; problems are investigated and eliminated. (Same fire vs same faulty
+  wiring.)
+- **Service request** — a routine, pre-approved ask for something standard
+  (access, a password reset, a new laptop). *Not* an incident — nothing is
+  broken.
+- **Change** — the addition, modification, or removal of anything that could
+  affect a service. Distinct from a release (the package) and a deployment (the
+  act of moving it live).
+- **Impact, urgency, priority** — *impact* is how much is affected, *urgency* is
+  how fast it must be addressed, and *priority* is the scheduling decision
+  derived from both. They are not interchangeable.
+- **Practice vs process** — a *practice* is a capability (people, skills, tools,
+  processes) applied flexibly; a *process* is a fixed repeatable sequence.
+- **SLA / OLA / underpinning contract** — an *SLA* is a target with a consumer,
+  an *OLA* is an internal supporting agreement between teams, and an
+  *underpinning contract* is the equivalent with an external supplier.
+
+## Decision guidance
+
+The decision is *how much vocabulary to formalise*.
+
+| Situation | Recommendation |
+| --- | --- |
+| Small, fluent team | Keep it informal; don't write a glossary |
+| Cross-team friction on a few terms | Pin down *those* terms only |
+| Regulated / contractual work | Define terms precisely where ambiguity has cost |
+| Large, multi-team org | A short canonical list (10–20 terms), actively maintained |
+
+Default stance: **maintain the shortest glossary that removes real confusion —
+add a term only when its ambiguity has demonstrably cost you, retire terms that
+no longer cause friction.** The model flips toward formality with team size and
+regulatory stakes, and away from it with team fluency. Always prefer your own
+plain definitions over imported branded ones.
+
+## Common failure modes
+
+- **The graveyard glossary.** *Symptom:* a huge term list nobody consults.
+  *Cause:* optimising for completeness over usefulness. *Fix:* prune to the terms
+  that actually cause friction; measure usage, not size.
+- **Definition drift.** *Symptom:* the documented meaning no longer matches usage.
+  *Cause:* no owner or review cadence. *Fix:* assign ownership and review when
+  meanings shift.
+- **The incident/problem blur.** *Symptom:* "problems" closed when service is
+  restored, so root causes never get fixed and incidents recur. *Cause:*
+  conflating the two terms. *Fix:* enforce the boundary — restoring an incident
+  is not resolving a problem.
+- **Request-as-incident.** *Symptom:* routine asks logged as incidents, inflating
+  incident counts and starving real outages of attention. *Cause:* fuzzy term
+  boundary. *Fix:* a clear "is anything broken?" test at intake.
+
+## Signals & metrics
+
+- **Definitional rework in incidents** — how often time is lost clarifying what a
+  term means mid-response. *Good:* rare; *bad:* recurring (your shared vocabulary
+  isn't shared).
+- **Glossary usage** — references or lookups. *Good:* steady use of a small list;
+  *bad:* zero use of a large one (it's a graveyard).
+- **Miscategorisation rate** — share of tickets logged under the wrong type
+  (request vs incident, incident vs problem). *Good:* low and falling; *bad:*
+  high — terms aren't landing operationally.
+- **Glossary freshness** — time since last review. *Bad:* longer than your team's
+  rate of change.
+
+Avoid gaming: "number of terms defined" is a vanity metric. A growing glossary
+is usually a *worse* one. Measure whether the vocabulary reduces confusion, not
+how big it is.
+
+## Related practices
+
+- **Value, services & outcomes** — the service / outcome / utility / warranty
+  terms originate there.
+- **Practices vs processes** — that distinction is one of the most consequential
+  vocabulary boundaries.
+- **Roles & responsibilities** — precise role names are part of the shared
+  vocabulary.
+- **Incident management** and **problem management** (later clusters) — depend
+  entirely on the incident-vs-problem boundary defined here.

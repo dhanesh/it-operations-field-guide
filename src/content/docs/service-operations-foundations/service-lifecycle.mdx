@@ -1,0 +1,138 @@
+---
+title: The service lifecycle
+description: Decide where a service sits in its life and where to invest next — using the lifecycle stages to spot under-investment in design, early-life support, or retirement before they bite.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+The service lifecycle is the arc a service travels from idea to retirement:
+it is conceived, designed, built and transitioned into live use, operated and
+improved, and eventually decommissioned. Naming the stages gives you a shared
+language for *where a service is now* and *what kind of work it needs next* —
+because the right investment for a service being designed is completely
+different from the right investment for one nearing end-of-life. Teams that
+ignore the lifecycle tend to over-invest in building and badly under-invest in
+transition and retirement, which is where most avoidable operational pain lives.
+
+## When to use it
+
+Use lifecycle thinking when:
+
+- **Deciding where to spend effort** on a service — design, hardening,
+  improvement, or wind-down — and you need a frame to argue it.
+- **Planning a launch or major change**, so transition and early-life support
+  are funded *before* go-live, not discovered after.
+- **A service feels "stuck"** — perpetually live but degrading — and you need to
+  decide whether to reinvest, sustain, or retire it.
+- **Building a portfolio view** — knowing the lifecycle stage of each service
+  tells you where your operational risk and cost are concentrated.
+- **Onboarding a service you inherited** — placing it on the lifecycle reveals
+  what was skipped (often: no transition plan, no exit plan).
+
+## When NOT to use it
+
+- **Don't impose heavyweight stage-gates on small or fast-moving services.** A
+  rigid phase-gate process with formal sign-offs between every stage is
+  appropriate for a core platform, not for an internal tool a team iterates on
+  weekly. Use the stages as a *lens*, not a mandatory toll-booth sequence.
+- **Don't treat the lifecycle as strictly linear.** Modern services iterate —
+  design, build, and operate overlap continuously. Forcing a waterfall reading
+  of the stages onto a continuously-delivered service creates fake ceremony.
+- **Don't use it to justify hoarding dead services.** "It's still in the operate
+  stage" should not be an excuse to keep a zombie service alive; the lifecycle
+  *includes retirement* precisely to force that decision.
+- **Don't let the model obscure value.** Stages are a means to allocate
+  attention, not an end. If the conversation becomes about which box a service
+  is in rather than what it needs, drop the formalism.
+
+## How it works
+
+The stages, with the work each demands:
+
+1. **Conceive / define** — establish the outcome the service will deliver, its
+   consumers, and whether it's worth doing at all. Output: a service definition
+   and a value case.
+2. **Design** — shape utility and warranty together (functionality *and*
+   availability, performance, security, continuity). Under-investing here is
+   the single most common cause of expensive operational pain later.
+3. **Build & transition** — construct the service and move it into live use:
+   testing, knowledge transfer, runbooks, and an **early-life support** plan for
+   the fragile first weeks after go-live. This stage is chronically underfunded.
+4. **Operate** — run the service day to day: handle incidents, fulfil requests,
+   enable changes, hold service levels. Most of a service's life is spent here.
+5. **Improve** — continually refine the service against its outcome; not a
+   separate phase so much as an always-on discipline overlaid on operation.
+6. **Retire** — decommission deliberately: migrate consumers, preserve data,
+   reclaim cost, and close out. Skipping this leaves zombie services consuming
+   budget and attention.
+
+Crucially, modern services loop through design → build → operate → improve
+repeatedly rather than marching through once.
+
+## Decision guidance
+
+The decision is *where to invest next given the stage*. Symptoms by stage:
+
+| If the service is… | The under-investment usually is… | Invest in… |
+| --- | --- | --- |
+| About to launch | Transition & early-life support | A go-live support plan, runbooks, knowledge transfer |
+| Newly live and unstable | Design warranty | Hardening: availability, performance, resilience |
+| Long-lived and degrading | Improvement | Targeted reinvestment, or a retirement decision |
+| Low-value but still running | Retirement | An exit plan and consumer migration |
+
+Default stance: **fund transition and retirement deliberately — they are the
+two stages teams reflexively skip, and skipping them is where cost and risk
+compound.** The model flips from "lens" to "formal gates" only as service
+criticality rises: core, regulated, high-blast-radius services earn stage
+discipline; small internal tools do not.
+
+## Common failure modes
+
+- **The unsupported launch.** *Symptom:* a chaotic first month live, on-call
+  burnout, angry consumers. *Cause:* no early-life support investment in
+  transition. *Fix:* budget heightened support and rapid-fix capacity for the
+  weeks after go-live.
+- **Design debt surfacing in operation.** *Symptom:* recurring incidents tracing
+  to architectural choices. *Cause:* warranty under-designed to ship faster.
+  *Fix:* treat it as design rework, not just operational firefighting.
+- **Zombie services.** *Symptom:* services nobody can name a consumer for, still
+  consuming budget and on-call load. *Cause:* no retirement discipline. *Fix:*
+  periodic portfolio review with explicit retire/sustain/reinvest decisions.
+- **Waterfall cosplay.** *Symptom:* heavy stage-gate sign-offs slowing a
+  team that ships continuously. *Cause:* reading an iterative lifecycle as
+  linear. *Fix:* collapse the gates; use stages descriptively.
+- **Perpetual build.** *Symptom:* a service "almost ready" for years, never
+  truly operated or owned. *Cause:* no transition discipline. *Fix:* force a
+  go-live decision with named operational ownership.
+
+## Signals & metrics
+
+- **Lifecycle distribution of the portfolio** — how many services sit in each
+  stage. *Bad:* a pile-up in "operate" with nothing ever retired (zombie risk),
+  or everything perpetually in "build".
+- **Early-life incident rate** — incident volume in the first weeks post-launch
+  versus steady state. *Good:* a planned-for spike that decays quickly; *bad:* a
+  spike that never subsides (transition was skipped).
+- **Retirement throughput** — services decommissioned per period. *Good:* a
+  steady non-zero rate; *bad:* zero (nothing ever dies, cost only grows).
+- **Design-rework ratio** — share of operational incidents whose root cause is a
+  design decision. *Bad:* high and persistent — you are paying in operation for
+  skipped design.
+
+Avoid gaming: don't measure "services launched" in isolation — launching is
+cheap, *sustaining and retiring* are the hard parts. Pair launch metrics with
+early-life stability and retirement throughput.
+
+## Related practices
+
+- **Value, services & outcomes** — the lifecycle begins by defining the value a
+  service exists to deliver.
+- **Roles & responsibilities** — each stage needs clear ownership; transition
+  especially fails when operational ownership is unassigned.
+- **Practices vs processes** — different stages favour rigid process (transition
+  checklists) versus adaptive judgement (design, improvement).
+- **Release & deployment management** (later cluster) — the build-and-transition
+  stage's operational machinery.
