@@ -1,0 +1,161 @@
+---
+title: Setting SLO targets
+description: Decide what reliability number to commit to and over what window — choosing a target your users need and your team can actually sustain, without chasing 100%.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A Service Level Objective (SLO) is a target value for an SLI over a stated time
+window — for instance, "99.9% of requests succeed, measured over a rolling 30
+days". It is the line your team draws between "reliable enough" and "not
+reliable enough", and it is a deliberate choice, not a measurement. Setting an
+SLO is the act of deciding *how much* reliability is worth paying for, given
+that more reliability always costs more engineering, more redundancy, and more
+caution — and that the marginal user often can't even tell the difference
+between 99.9% and 99.99%.
+
+## When to use it
+
+Set an SLO when:
+
+- **You have a working SLI** and need to decide what value of it counts as
+  acceptable.
+- **You are about to build an error budget or burn-rate alerting** — both
+  require an SLO as their reference point.
+- **Product and engineering need a shared definition of "good enough"** to stop
+  re-litigating reliability priorities every sprint.
+- **You are entering an SLA** and need an internal target tighter than the
+  contractual one, to give yourself warning headroom.
+- **A service has stabilised enough** that historical SLI data exists to ground
+  the target in reality rather than aspiration.
+
+## When NOT to use it
+
+- **Don't set an SLO before you have weeks of SLI data.** Targets pulled from
+  thin air are either trivially met (useless) or impossible (demoralising).
+  Observe the SLI first; let the data suggest a realistic starting line.
+- **Don't chase 100%.** A 100% target is a category error: it is infinitely
+  expensive, leaves zero error budget (so you can never ship anything risky),
+  and is unachievable anyway because your own dependencies aren't 100%. If
+  someone demands it, the honest answer is "then we can never deploy".
+- **Don't set an SLO tighter than your dependencies can support.** If your
+  database is contractually 99.9%, promising 99.99% for a service that hard-
+  depends on it is a promise you cannot keep.
+- **Don't over-tier early.** A young service does not need different SLOs per
+  endpoint, region, and customer segment. One SLO per critical journey is plenty
+  until evidence demands more.
+
+## How it works
+
+1. **Start from user need, not engineering pride.** Ask: at what reliability do
+   users actually start to notice and care? That threshold — not the highest
+   number you can imagine — is where the SLO belongs.
+2. **Ground it in historical performance.** Look at the SLI over the last several
+   weeks. A defensible SLO sits a little below your typical-good performance —
+   tight enough to be meaningful, loose enough to be survivable.
+3. **Choose the window.** Shorter windows (e.g. 7 days) react fast but are noisy
+   and forgiving — the budget resets often. Longer windows (28–90 days) are
+   stable and stricter — one bad day lingers. Rolling windows avoid the
+   artificial "new month, fresh budget" gaming of calendar windows.
+4. **Set the target as an SLI percentage** over that window, e.g. "99.9%
+   availability over rolling 30 days; 99% of requests under 300 ms over rolling
+   30 days".
+5. **Leave SLA headroom.** Your internal SLO should be stricter than any external
+   SLA, so you breach the internal target (and react) well before the
+   contractual one (and pay).
+6. **Review and adjust.** If you consistently beat the SLO with budget to spare,
+   it may be too loose; if you constantly breach it, it's too tight or the
+   service genuinely needs investment.
+
+It helps to see what a target actually *costs* in minutes of permitted
+unreliability before committing to it. The calculator below turns any SLO and
+window into an allowed-downtime figure (and falls back to a static reference
+table with no JavaScript). Use it to sanity-check a proposed target: "99.99%
+over 30 days" sounds impressive until you see it leaves only ~4.3 minutes of
+budget a month — barely enough for a single rough deploy.
+
+import ErrorBudgetCalculator from '../../../components/ErrorBudgetCalculator.tsx';
+
+<ErrorBudgetCalculator client:visible caption="Allowed downtime by SLO target and window" />
+
+## Decision guidance
+
+The core decision is *which "nine" to commit to*, and over *what window*. More
+nines is not better — it is a trade against velocity and cost.
+
+| Target | Budget / 30d | Fits when |
+| --- | --- | --- |
+| 99% ("two nines") | ~7.2 hours | Internal tools, best-effort services, early-stage products |
+| 99.9% ("three nines") | ~43 minutes | Standard user-facing services; the common default |
+| 99.95% | ~21.6 minutes | Important revenue or workflow-critical services |
+| 99.99% ("four nines") | ~4.3 minutes | Critical infrastructure with real redundancy and mature ops |
+| 99.999% ("five nines") | ~26 seconds | Rarely justified; demands automation, redundancy, deep maturity |
+
+Window guidance:
+
+| Window | Behaviour | Choose when |
+| --- | --- | --- |
+| 7 days | Reactive, noisy, forgiving (resets weekly) | Fast-moving service, frequent deploys |
+| 28–30 days | Balanced — the common default | Most production services |
+| 90 days | Stable, strict, slow to forgive | Mature, change-averse, contractual services |
+
+Default stance: **99.9% over a rolling 30 days is the right starting point for a
+standard user-facing service.** It buys ~43 minutes of monthly budget — enough
+to absorb normal deploy risk and the occasional incident, without promising
+heroics. Move up a nine only when you have evidence users need it *and* the
+redundancy/automation to deliver it; move down when the service is internal or
+best-effort. The stance flips toward tighter targets when downtime directly
+loses revenue or breaches regulation, and toward looser ones when the team is
+small and velocity matters more than the marginal nine.
+
+## Common failure modes
+
+- **Aspirational SLO.** *Symptom:* the SLO is breached most weeks and everyone
+  has stopped caring. *Cause:* the target was set by ambition, not by what the
+  service can deliver. *Fix:* re-baseline against historical SLI data and invest
+  in reliability *or* relax the target — a permanently-red SLO is worse than an
+  honest one.
+- **The trophy SLO.** *Symptom:* a 99.99% target that's always green and never
+  constrains anything. *Cause:* set far below actual performance to look good.
+  *Fix:* tighten until the budget actually bites occasionally — an SLO that's
+  never at risk isn't doing its job.
+- **Calendar-window gaming.** *Symptom:* risky changes cluster at the start of
+  each month. *Cause:* a calendar window resets the budget on the 1st, so teams
+  "spend early". *Fix:* use a rolling window so the budget never has a free
+  reset.
+- **Dependency mismatch.** *Symptom:* you breach your SLO whenever an upstream
+  provider has a normal incident. *Cause:* your target is tighter than your
+  dependencies'. *Fix:* set your SLO inside the envelope your dependencies can
+  actually support, or add redundancy to escape the dependency.
+
+## Signals & metrics
+
+- **SLO attainment** — current SLI value vs target over the window. *Good:*
+  comfortably above target with budget to spare most of the time. *Bad:*
+  chronically at or below target.
+- **Budget burn pattern** — how the error budget is consumed across the window
+  (see burn-rate alerting). Smooth, partial consumption is healthy; repeated
+  full exhaustion signals the target or the service needs attention.
+- **Breach frequency and duration** — how often and how long the SLO is in
+  breach. Rare, short breaches are normal; frequent or sustained breaches are a
+  target/investment problem.
+- **SLA-to-SLO margin** — the gap between your internal SLO and any external SLA.
+  *Good:* a real buffer; *bad:* SLO equal to or looser than the SLA, leaving no
+  early warning.
+
+Avoid gaming: don't quietly relax the SLO the moment it's breached. Targets
+should change through review, with a rationale — not as a reflex to dodge a red
+dashboard.
+
+## Related practices
+
+- **Choosing good SLIs** — the SLO is meaningless if the underlying SLI doesn't
+  reflect user experience; design the SLI first.
+- **Error budgets explained** — the SLO directly defines the budget as `1 − SLO`.
+- **Error-budget policy** — the SLO is the threshold that policy actions trigger
+  around.
+- **SLAs vs SLOs** (bridge cluster) — how the internal target relates to the
+  contractual commitment.

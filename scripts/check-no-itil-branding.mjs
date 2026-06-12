@@ -35,6 +35,13 @@ const ALLOWED = new Set([
 // Standalone, case-insensitive "ITIL" (word boundaries: not part of a longer token).
 const ITIL = /\bITIL\b/i;
 
+// The project's own deploy slug legitimately contains a hyphen-delimited "itil"
+// token (itops-itil-sre-primer). That appears in in-content references to the
+// base path (e.g. Starlight hero-action links) and is NOT trademark branding, so
+// strip it before testing. Any other casing of standalone "itil" in prose still
+// trips the check.
+const PROJECT_SLUG = /itops-itil-sre-primer/g;
+
 // Extensions we police, by area.
 const SCAN_EXT = /\.(md|mdx|ts|tsx|astro|mjs|js|jsx)$/i;
 
@@ -61,7 +68,7 @@ for (const f of files) {
 
   const lines = readFileSync(f, 'utf8').split('\n');
   lines.forEach((line, i) => {
-    if (ITIL.test(line)) {
+    if (ITIL.test(line.replace(PROJECT_SLUG, ''))) {
       offenders.push(`${rel}:${i + 1}  ${line.trim().slice(0, 100)}`);
     }
   });

@@ -1,0 +1,155 @@
+---
+title: Burn-rate alerting
+description: Decide how to page on error-budget consumption speed instead of raw error spikes — catching both fast catastrophic failures and slow corrosive ones without drowning on-call in noise.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+Burn-rate alerting pages on *how fast* you are spending your error budget, not on
+raw error counts or threshold crossings. Burn rate is a multiplier: 1× means you
+are consuming budget at exactly the pace that would exhaust it precisely at the
+end of the window; 10× means you'll burn through the entire window's budget in a
+tenth of the time. By alerting on burn rate over multiple time windows at once,
+you get pages that are directly proportional to customer-visible risk — a fast,
+severe outage pages immediately, a slow corrosive degradation pages before it
+quietly drains your whole month, and a brief harmless blip pages nobody.
+
+## When to use it
+
+Adopt burn-rate alerting when:
+
+- **You have an SLO and an error budget** — burn rate is defined relative to
+  them.
+- **Your current alerting is noisy** — paging on every 5xx spike, waking on-call
+  for self-healing blips.
+- **Your current alerting is silent on slow failures** — a low-grade 0.5% error
+  rate that breaches nothing instantaneously but exhausts the budget over days.
+- **You want alert severity to mean something** — fast-burn → page now,
+  slow-burn → ticket / business-hours.
+- **You are consolidating per-symptom alerts** into a smaller set of SLO-based
+  ones that map to user impact.
+
+## When NOT to use it
+
+- **Don't use burn-rate alerting without a trustworthy SLI and SLO.** If the
+  underlying ratio is noisy or the target is fiction, burn-rate math amplifies
+  the garbage into confident pages.
+- **Don't drop all symptom-level diagnostics.** Burn-rate alerts tell you the
+  budget is draining; they don't tell you *why*. Keep cause-level signals (a
+  specific dependency down, a queue backing up) as non-paging context for the
+  responder.
+- **Don't apply it to very low-traffic services naively.** With tens of requests
+  an hour, a single failure is a huge percentage and short-window burn rates
+  swing wildly. Use longer windows, request-count floors, or simple absolute
+  thresholds instead.
+- **Don't over-engineer for a young service.** A new system can start with a
+  single fast-burn page; add the multi-window slow-burn tier once it has traffic
+  and history.
+
+## How it works
+
+1. **Compute burn rate.** Burn rate = (error rate over the lookback) ÷ (error
+   rate the budget allows). At 99.9% SLO the allowed error rate is 0.1%; a
+   measured 1% error rate is a 10× burn.
+2. **Use multiple windows.** A short window catches fast burns quickly; a long
+   window catches slow burns and filters short-window noise. Require *both* a
+   short and a long window to exceed the threshold before paging — this kills
+   one-off spikes.
+3. **Tier by severity.** A high burn rate over short windows is a page (act in
+   minutes); a lower burn rate over longer windows is a ticket (act this
+   business day).
+4. **Translate to budget-fraction language.** "Consuming 2% of the 30-day budget
+   in 1 hour" (fast) and "5% over 6 hours" (slow) are intuitive ways to state
+   the same thresholds.
+5. **Tie each alert to a runbook** that starts from "the budget is burning"
+   and points at the diagnostic signals to find the cause.
+
+A common, battle-tested multi-window setup for a 30-day budget:
+
+| Tier | Burn rate | Budget consumed | Windows (long / short) | Response |
+| --- | --- | --- | --- | --- |
+| Fast | ~14× | ~2% in 1h | 1h and 5m both hot | Page immediately |
+| Medium | ~6× | ~5% in 6h | 6h and 30m both hot | Page (urgent) |
+| Slow | ~3× | ~10% in 24h | 24h and 2h both hot | Ticket / business-hours |
+
+The short companion window (5m, 30m, 2h) must *also* be burning, so the alert
+clears quickly once the problem stops — avoiding a long-window alert that lingers
+for hours after recovery.
+
+## Decision guidance
+
+The core decisions are *how many burn-rate tiers* to run and *what should page
+versus ticket*.
+
+| You have… | Run | Rationale |
+| --- | --- | --- |
+| New / low-traffic service | One fast-burn page (+ absolute floor) | Multi-window math is noisy at low volume |
+| Standard production service | Fast page + slow ticket (2 tiers) | Covers acute outages and slow corrosion |
+| Critical / high-traffic service | Fast + medium + slow (3 tiers) | Fine-grained severity, fewer false pages |
+
+Default stance: **run a two-tier setup — a fast-burn page (~2% of budget in 1h,
+short window confirming) and a slow-burn ticket (~10% in 24h) — with both tiers
+requiring a long *and* short window to be hot.** Page only on the fast tier;
+the slow tier is a ticket, because slow corrosion is real but not a 3am problem.
+The stance flips to three tiers when traffic is high enough that the math is
+stable and the service is critical enough that the middle severity is worth
+distinguishing; it flips to a single absolute-threshold alert when traffic is so
+low that percentage-based burn rates are unreliable.
+
+What should *page* (interrupt a human now) vs *ticket* (handle in hours):
+
+| Signal | Page | Ticket |
+| --- | --- | --- |
+| Fast budget burn (acute outage) | ✓ | |
+| Slow budget burn (corrosion) | | ✓ |
+| Single short spike that self-heals | (neither — suppressed by multi-window) | |
+| Cause-level diagnostic (dependency down) | | context only, non-paging |
+
+## Common failure modes
+
+- **Single-window flapping.** *Symptom:* pages fire and clear repeatedly on
+  short spikes. *Cause:* alerting on one short window with no long-window
+  confirmation. *Fix:* require both a long and short window to exceed threshold.
+- **The lingering alert.** *Symptom:* a long-window burn alert stays firing for
+  hours after the incident is resolved. *Cause:* no short companion window, so
+  the long average decays slowly. *Fix:* add the short window as a co-condition
+  so the alert clears when the burn stops.
+- **Low-traffic whiplash.** *Symptom:* one failed request triggers a 50× burn
+  page. *Cause:* tiny denominators make any failure a huge ratio. *Fix:* add a
+  minimum request-count gate or fall back to absolute error thresholds.
+- **Cause-blind paging.** *Symptom:* responders get "budget burning" with no
+  starting point and waste minutes orienting. *Cause:* burn-rate alert with no
+  attached diagnostics. *Fix:* link a runbook and surface the golden-signal
+  context (which endpoint, which dependency) alongside the page.
+
+## Signals & metrics
+
+- **Current burn rate (per window)** — the live multiplier over each lookback.
+  *Good:* ≤ 1× most of the time; *bad:* sustained multi-× burn.
+- **Page volume and actionability** — pages per on-call shift, and the fraction
+  that were genuinely actionable. *Good:* low volume, high actionability; *bad:*
+  frequent pages that resolve themselves before anyone logs in.
+- **Time-to-detect** — gap between budget starting to burn fast and the page
+  firing. Fast-burn tiers should detect acute outages within minutes.
+- **False-page rate** — pages that fired with no real user impact. Multi-window
+  alerting should keep this near zero; a rising rate means thresholds or windows
+  need tuning.
+
+Avoid gaming: don't widen alert windows or raise thresholds purely to reduce
+page count — that trades real detection for a quieter pager and lets slow burns
+through. Reduce noise by fixing the underlying instability, not by blinding the
+alert.
+
+## Related practices
+
+- **Error budgets explained** — burn rate is the speed at which the budget
+  drains; it has no meaning without the budget.
+- **Setting SLO targets** — the SLO sets the allowed error rate that burn rate is
+  measured against.
+- **Alerting & paging hygiene** (on-call cluster) — burn-rate alerts are the
+  backbone of a low-noise, high-signal paging strategy.
+- **Runbooks & playbooks** (on-call cluster) — every burn-rate page should point
+  at one.

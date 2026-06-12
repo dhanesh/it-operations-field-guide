@@ -1,0 +1,135 @@
+---
+title: Choosing good SLIs
+description: Decide which measured ratio actually represents your users' experience — and avoid the trap of measuring something precise but irrelevant.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+A Service Level Indicator (SLI) is a measured ratio of "good events" to "total
+events" over a window — for example, successful HTTP requests divided by all
+requests, or requests served under 300 ms divided by all requests. It is the
+raw number that everything else in reliability engineering is built on: you
+cannot set a target (SLO) or budget unreliability (error budget) until you have
+decided *what* you are measuring. A good SLI tracks the experience of the user
+closely enough that when the SLI drops, real users are unhappy, and when it
+holds, they are content.
+
+## When to use it
+
+Define explicit SLIs when:
+
+- **You are about to set an SLO or sign an SLA** — there is nothing to target
+  until the indicator exists.
+- **Reliability disputes are anecdotal** — "it felt slow yesterday" with no
+  number to confirm or refute it.
+- **You have a user-facing service with a clear request/response or job-run
+  shape** — these map cleanly onto good-event ratios.
+- **Different teams disagree on whether the service is healthy** — a shared SLI
+  is the arbitration mechanism.
+- **You are choosing what to put on the primary on-call dashboard** — the SLIs
+  are the handful of numbers that should dominate it.
+
+## When NOT to use it
+
+- **Don't invent SLIs for systems with no meaningful consumer.** A nightly
+  internal batch job that only its owners depend on rarely needs a formal good-
+  event ratio; a simple "did it finish by 6am?" check is enough.
+- **Don't measure what you can measure instead of what matters.** CPU
+  utilisation, memory, and queue depth are *causes*, not user experience. They
+  belong on diagnostic dashboards, not as your headline SLIs. An SLI built on a
+  resource metric will be precisely wrong: green while users suffer, red during
+  harmless load spikes.
+- **Don't over-instrument early.** A brand-new service with three users does not
+  need five SLIs across four request classes. Start with one availability SLI;
+  add latency and others as real failure patterns emerge.
+- **Don't build SLIs you cannot collect cleanly.** If the only data source is
+  lossy, sampled at the wrong layer, or delayed by hours, the SLI will mislead.
+  A rough-but-honest metric beats a sophisticated one you can't trust.
+
+## How it works
+
+1. **Pick the user journey.** Identify the interaction that matters — serving a
+   page, completing a payment, returning a query result. Measure as close to the
+   user as practical (load balancer or client beats deep backend).
+2. **Choose the SLI type.** The common families:
+   - *Availability* — good responses ÷ total responses.
+   - *Latency* — requests faster than a threshold ÷ total requests.
+   - *Quality / correctness* — responses without errors or degradation ÷ total.
+   - *Freshness* (for data/pipelines) — records updated within target age ÷ total.
+   - *Throughput / coverage* — for batch and streaming workloads.
+3. **Define "good" precisely.** State the exact condition: which status codes
+   count as failures, what latency threshold separates fast from slow, what
+   counts as a valid event in the denominator.
+4. **Choose the measurement point and window.** Decide where the events are
+   counted and over what rolling period they aggregate.
+5. **Validate against reality.** During a known-bad period, confirm the SLI
+   actually dropped. If it didn't, you are measuring the wrong thing.
+
+## Decision guidance
+
+The core decision is *what makes a good event "good"*, and whether to use a
+count-based or threshold-based SLI.
+
+| Service shape | Primary SLI | "Good" defined as |
+| --- | --- | --- |
+| Request/response API | Availability + latency | Non-5xx response; served under p-threshold |
+| Web page / UI | Latency + availability | Page interactive under target; loads without error |
+| Data pipeline | Freshness + correctness | Output within target age; no malformed records |
+| Async job queue | Throughput + latency | Job completes; completes within deadline |
+| Long-running stream | Quality + uptime | Connection holds; messages delivered in order |
+
+Default stance: **start with one availability SLI measured as close to the user
+as you can get, add a latency SLI second, and resist adding more until a real
+incident proves you're blind to something.** Prefer latency SLIs expressed as
+"proportion of requests under a threshold" over "average latency" — averages
+hide the slow tail that actually hurts users. The stance flips toward more SLIs
+when a service has genuinely distinct request classes (e.g. cheap reads vs
+expensive writes) whose experiences diverge enough that one number lies.
+
+## Common failure modes
+
+- **The vanity metric.** *Symptom:* the SLI is always ~100% but users complain.
+  *Cause:* measuring something that rarely fails (e.g. "did the load balancer
+  respond?") rather than the real journey. *Fix:* move the measurement point
+  closer to the user and tighten the "good" definition.
+- **Averages hiding the tail.** *Symptom:* mean latency looks fine, a vocal
+  minority is furious. *Cause:* the average is dominated by fast requests while
+  p99 is terrible. *Fix:* switch to a threshold-based ratio and track p95/p99.
+- **Denominator drift.** *Symptom:* the SLI jumps around for no operational
+  reason. *Cause:* the set of "total events" silently changed (health checks,
+  bots, retries counted inconsistently). *Fix:* pin down exactly what is in the
+  denominator and exclude synthetic traffic deliberately.
+- **Cause masquerading as experience.** *Symptom:* paging on CPU at 80% while
+  users are fine, or fine while users suffer. *Cause:* a resource metric was
+  promoted to an SLI. *Fix:* demote it to diagnostics; build the SLI on
+  user-visible outcomes.
+
+## Signals & metrics
+
+- **SLI–experience correlation** — does the SLI move when users actually suffer?
+  *Good:* every real incident shows a visible SLI dip. *Bad:* incidents with no
+  SLI movement (you're blind) or SLI dips with no user impact (you're crying
+  wolf).
+- **Headline SLI value** — the current good-event ratio, e.g. availability % and
+  the latency-threshold attainment %. Track p50/p95/p99 alongside the ratio.
+- **Denominator stability** — total-event count should track real demand, not
+  swing on instrumentation quirks.
+- **SLI count per service** — *good:* a small, intentional set (often 1–3).
+  *Bad:* dozens of SLIs nobody looks at — a sign of measurement theatre.
+
+Avoid gaming: never let teams pick the SLI threshold *after* seeing the data to
+guarantee a green number. Set "good" from the user's needs first, then measure.
+
+## Related practices
+
+- **Setting SLO targets** — the SLI is the thing an SLO sets a target for; the
+  two are authored together.
+- **Error budgets explained** — the SLI's shortfall from 100% is what the error
+  budget meters.
+- **Metrics, logs & traces** (monitoring cluster) — the telemetry layer SLIs are
+  computed from.
+- **The four golden signals** (monitoring cluster) — latency, traffic, errors,
+  and saturation are the usual raw material for SLIs.

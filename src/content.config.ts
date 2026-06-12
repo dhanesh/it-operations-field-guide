@@ -10,9 +10,14 @@ export const collections = {
     loader: docsLoader(),
     schema: docsSchema({
       extend: z.object({
-        // O1 / RT-5 — ISO date the topic was last reviewed. Freshness checks
-        // compare this against the volatility tier's review window.
-        last_reviewed: z.string().optional(),
+        // O1 / RT-5 — ISO date (YYYY-MM-DD) the topic was last reviewed.
+        // Freshness checks compare this against the volatility tier's window.
+        // Unquoted YAML dates parse to a JS Date, so accept both Date and string
+        // and normalise to an ISO date string — authors needn't quote the date.
+        last_reviewed: z
+          .union([z.string(), z.date()])
+          .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
+          .optional(),
         // U1 — whether the topic offers explicit decision guidance
         // (when to use / when NOT), so it can be surfaced as decision-oriented.
         decision_guidance: z.boolean().optional(),

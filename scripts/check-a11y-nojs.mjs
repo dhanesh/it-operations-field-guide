@@ -40,7 +40,11 @@ if (!existsSync(DEMO_HTML)) {
     { what: 'CompareMatrix renders a semantic <table> without JS', pat: /<table/i },
     { what: 'ErrorBudgetCalculator static SLO table present without JS', pat: /<table/i },
     { what: 'DecisionTree renders a <details> outline without JS', pat: /<details/i },
-    { what: 'WhenWhyTabs panels rendered without JS (tabpanel role present)', pat: /role=["']tabpanel["']/i },
+    // WhenWhyTabs degrades to stacked, headed <section>s (NOT tabpanels — a tab
+    // role without JS is misleading since nothing can switch tabs). Assert the
+    // panel CONTENT is present without JS, matching the demo page's tab labels.
+    { what: 'WhenWhyTabs "When to use" panel present without JS', pat: /When to use/ },
+    { what: 'WhenWhyTabs "Why NOT" panel present without JS (all panels stacked)', pat: /Why NOT/ },
   ];
   for (const m of NOJS_MARKERS) {
     if (!m.pat.test(noScript)) {

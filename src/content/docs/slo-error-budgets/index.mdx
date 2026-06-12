@@ -1,0 +1,67 @@
+---
+title: SLOs & Error Budgets
+description: The reliability-math toolkit — how to measure reliability (SLIs), set targets for it (SLOs), turn those targets into a spending account (error budgets), and use that account to decide when to ship and when to stop.
+last_reviewed: 2026-06-12
+volatility: stable
+page_type: overview
+---
+
+This cluster is the reliability-engineering core of the guide, and the one with
+the sharpest decision payoff. Most operations teams argue about reliability in
+vague terms — "the system feels flaky", "we should be more stable" — and have
+no shared, numeric way to decide how much reliability is enough or what to do
+when they fall short. The SLI / SLO / error-budget toolkit replaces that
+argument with arithmetic. It gives you a measured number for reliability, an
+agreed target for that number, and an explicit budget of allowed unreliability
+that you can spend deliberately rather than blow through by accident.
+
+## The four terms, kept straight
+
+These four words get used interchangeably in practice, and the confusion is
+expensive. They are distinct:
+
+- **SLI — Service Level Indicator.** A *measured ratio*: the proportion of
+  events that were "good". Example: successful requests ÷ total requests over a
+  window, or requests served faster than 300 ms ÷ total requests. An SLI is a
+  fact about what happened, expressed as a percentage.
+- **SLO — Service Level Objective.** A *target* for an SLI over a stated window:
+  "99.9% of requests succeed, measured over a rolling 30 days". The SLO is a
+  number you choose and commit to internally; it is the line between "reliable
+  enough" and "not".
+- **SLA — Service Level Agreement.** A *contractual consequence* attached to a
+  reliability commitment — credits, penalties, refunds — usually with a looser
+  target than your internal SLO so you have headroom before money is at stake.
+  An SLA is a business document; an SLO is an engineering one.
+- **Error budget.** The *allowed unreliability*: `1 − SLO`. A 99.9% SLO grants
+  a 0.1% error budget. Over 30 days that is ~43 minutes of permitted downtime.
+  The budget is a spendable account — every failed request, every minute of
+  degradation, draws it down.
+
+The relationship is a chain: you **measure** with an SLI, you **target** with an
+SLO, the gap between 100% and the SLO **is** the error budget, and the SLA sits
+*outside* all of it as the contractual safety net. Get the chain right and
+reliability becomes a budget conversation instead of a feelings conversation.
+
+## Why this matters operationally
+
+- **It makes "how reliable?" a decidable question.** 100% is the wrong target
+  for almost everything — it is infinitely expensive and your dependencies
+  won't deliver it anyway. The SLO is where you consciously decide how much
+  unreliability you can tolerate in exchange for shipping speed and cost.
+- **It converts reliability into a budget you can spend.** Error budget left
+  over means you can take risks — ship faster, run experiments. Budget
+  exhausted means stop and stabilise. The same number drives both decisions.
+- **It aligns product and operations.** When the budget is the shared currency,
+  the argument shifts from "dev wants features, ops wants stability" to "we have
+  43 minutes this month — how do we want to spend them?"
+- **It gives alerting a principle.** Instead of paging on every blip, you page
+  on *burn rate* — how fast the budget is draining — which ties every alert
+  directly to customer-visible risk.
+
+## Topics in this cluster
+
+- [Choosing good SLIs](/slo-error-budgets/sli-design/) — how to pick metrics that actually reflect what users experience, and avoid measuring the wrong thing precisely.
+- [Setting SLO targets](/slo-error-budgets/slo-targets/) — how to choose a target number and a measurement window without guessing or over-promising.
+- [Error budgets explained](/slo-error-budgets/error-budgets/) — what `1 − SLO` buys you, with an interactive calculator to turn any target into allowed downtime.
+- [Burn-rate alerting](/slo-error-budgets/burn-rate-alerting/) — how to alert on budget consumption speed, with multi-window thresholds that catch both fast and slow failures.
+- [Error-budget policy](/slo-error-budgets/policy-and-enforcement/) — the pre-agreed rules for what happens when the budget runs out, and who gets to override them.

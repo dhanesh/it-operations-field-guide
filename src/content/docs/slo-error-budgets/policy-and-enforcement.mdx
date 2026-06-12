@@ -1,0 +1,158 @@
+---
+title: Error-budget policy
+description: Decide the rules in advance — what automatically happens when the error budget is exhausted, who can override the freeze, and how reliability work gets prioritised — so the hard call isn't made under pressure.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+An error-budget policy is the pre-agreed, written set of rules for what happens
+as the error budget depletes — most importantly, what changes the moment it is
+exhausted. It typically states that when the budget is spent, risky changes
+freeze and engineering effort redirects to reliability until the budget
+recovers, plus who is empowered to grant exceptions. The policy exists so the
+consequential decision — "do we keep shipping features or stop and stabilise?"
+— is made calmly, in advance, with product and engineering both signed up,
+rather than negotiated in the heat of an incident when the team that wants to
+ship and the team that wants to stabilise will simply pull rank.
+
+## When to use it
+
+Put an error-budget policy in place when:
+
+- **You run error budgets at all.** A budget without a policy is a number with
+  no teeth; the policy is what makes it drive behaviour.
+- **Product and engineering have recurring "ship vs stabilise" conflicts** and
+  need an objective, pre-negotiated tiebreaker.
+- **Reliability work keeps losing to feature work** despite a chronically-burned
+  budget — the policy makes the redirect automatic, not a fresh fight each time.
+- **You are scaling on-call or handing services between teams** and need the
+  enforcement rules to be explicit rather than tribal knowledge.
+- **Leadership wants reliability to be a governed, auditable lever**, not an
+  informal vibe.
+
+## When NOT to use it
+
+- **Don't write a policy you have no authority to enforce.** A freeze that
+  product leadership will overrule on day one is worse than none — it teaches the
+  org that the policy is theatre. Get the enforcing authority's sign-off *before*
+  publishing it.
+- **Don't apply a hard freeze to services whose SLO is unreliable.** If the
+  budget exhausts on measurement noise or uncontrollable dependency outages, an
+  automatic freeze punishes the team for things they can't fix. Fix the SLI/SLO
+  first.
+- **Don't make the policy so rigid it blocks safety.** A policy that forbids
+  *all* changes during a freeze, including the fix for the very problem burning
+  the budget or an urgent security patch, is dangerous. Always carve out
+  reliability and security fixes.
+- **Don't over-formalise a one-team hobby service.** A solo-owned internal tool
+  doesn't need a signed governance document; the owner's judgement suffices.
+
+## How it works
+
+1. **Define the trigger.** Usually budget exhaustion (remaining ≤ 0), sometimes
+   a near-exhaustion warning tier (e.g. remaining < 20%) that tightens review
+   without a full freeze.
+2. **Define the consequence.** The canonical one: freeze risky / feature-bearing
+   changes and redirect engineering capacity to reliability work until the
+   budget recovers above a defined threshold.
+3. **Define the exceptions.** Name what *still* ships during a freeze: fixes for
+   the reliability problem itself, security patches, and changes that *reduce*
+   risk. List them so they're not relitigated each time.
+4. **Name the decision-makers.** Who declares the freeze, who can grant a
+   documented exception, and who owns the budget. Exceptions should require
+   explicit sign-off and a recorded reason — friction, but not a brick wall.
+5. **Define exit.** The condition that lifts the freeze (budget recovered above
+   threshold over the rolling window) and any review of what caused the burn.
+6. **Get joint sign-off.** Product and engineering leadership both agree to the
+   policy in advance. This signature is the policy's entire source of power.
+7. **Automate what you can.** Surface budget state and freeze status where
+   change decisions happen (deploy pipeline, change calendar) so the policy is
+   visible, not a memo.
+
+## Decision guidance
+
+The core decisions are *how strict the freeze is* and *how hard the exception
+path is to use* — too soft and it's ignored, too hard and it gets bypassed.
+
+| Budget state | Policy action | Override path |
+| --- | --- | --- |
+| Healthy (> 20%) | Normal change flow | None needed |
+| Low (5–20%) | Heightened review on risky changes; defer non-essential risk | Team lead judgement |
+| Exhausted (≤ 0) | Freeze feature/risky changes; redirect to reliability | Documented exception, named approver |
+| Exhausted + critical fix needed | Ship the fix | Built-in exemption (no special approval) |
+
+What always ships during a freeze:
+
+| Change | During freeze? |
+| --- | --- |
+| Fix for the reliability problem burning the budget | ✓ Always |
+| Security patch / vulnerability fix | ✓ Always |
+| Risk-reducing change (rollback, safer config) | ✓ Always |
+| New feature / unrelated risky change | ✗ Frozen |
+| Cosmetic / low-risk change | Case-by-case, low priority |
+
+Default stance: **make budget exhaustion trigger an automatic freeze on
+feature-bearing changes, with reliability and security fixes permanently
+exempt, and require a documented, named-approver exception for anything else.**
+The automation is the point — the freeze should not depend on someone winning an
+argument. The stance softens to "heightened review" rather than a hard freeze
+for services where the budget is somewhat noisy or the business cost of a freeze
+is very high; it hardens (no exceptions without senior sign-off) for services
+under regulatory or contractual reliability obligations.
+
+The single most important design rule: **the exception path must exist but cost
+something.** If exceptions are free, every change becomes an exception and the
+freeze is meaningless; if exceptions are impossible, teams route around the
+policy and it loses legitimacy. A documented reason plus a named approver is the
+right amount of friction.
+
+## Common failure modes
+
+- **The paper freeze.** *Symptom:* the budget is exhausted, the policy says
+  freeze, and deploys continue unchanged. *Cause:* no enforcement authority, or
+  leadership overrides routinely. *Fix:* re-secure joint sign-off; wire the
+  freeze into the deploy pipeline so bypassing it is a visible, deliberate act.
+- **Exception inflation.** *Symptom:* during freezes, almost everything is
+  approved as an "exception". *Cause:* the override path has no real cost. *Fix:*
+  require a recorded justification and a named approver, and review exception
+  volume in retrospectives.
+- **Freeze-induced danger.** *Symptom:* an incident worsens because the fix is
+  blocked by the freeze. *Cause:* policy with no safety carve-out. *Fix:*
+  permanently exempt reliability and security fixes; make that exemption
+  automatic, not approval-gated.
+- **Punishing the powerless.** *Symptom:* a team is frozen for budget burn driven
+  by an upstream dependency they don't control. *Cause:* policy applied to an
+  SLO that meters someone else's failures. *Fix:* attribute uncontrollable
+  outages separately; don't freeze a team for failures outside its remit.
+
+## Signals & metrics
+
+- **Policy adherence** — when a freeze is triggered, does change behaviour
+  actually change? *Good:* feature deploys drop sharply during freezes; *bad:*
+  no observable difference (a paper policy).
+- **Exception rate** — fraction of freeze-period changes shipped as exceptions.
+  *Good:* low and justified; *bad:* high, indicating the freeze is a formality.
+- **Time-in-freeze** — how often and how long services sit frozen. *Good:* rare,
+  short. *Bad:* a service permanently or repeatedly frozen — a signal the SLO,
+  the architecture, or the reliability investment needs a deeper fix.
+- **Reliability-work completion** — during freezes, does redirected effort
+  actually land reliability improvements, or does it stall? Tie freeze time to
+  shipped reliability fixes.
+
+Avoid gaming: don't let teams quietly relax the SLO or redefine the SLI to lift a
+freeze without addressing the underlying problem. The policy should be exited by
+*recovering the budget*, not by moving the goalposts.
+
+## Related practices
+
+- **Error budgets explained** — the policy is the enforcement layer that gives
+  the budget consequences.
+- **Setting SLO targets** — the SLO defines the threshold the policy's freeze
+  triggers around.
+- **Change enablement** (service-ops cluster) — budget state and freeze status
+  are direct inputs to how much change risk to authorise.
+- **Continual improvement** (operating-model cluster) — chronic freezes feed the
+  improvement backlog with the reliability work that needs prioritising.

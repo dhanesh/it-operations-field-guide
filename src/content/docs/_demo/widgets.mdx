@@ -1,0 +1,91 @@
+---
+title: Interactive Widget Demo
+description: Demo page exercising every interactive widget with sample data — used by the no-JS accessibility gate.
+sidebar:
+  hidden: true
+---
+
+import CompareMatrix from '../../../components/CompareMatrix';
+import WhenWhyTabs from '../../../components/WhenWhyTabs';
+import DecisionTree from '../../../components/DecisionTree';
+import ErrorBudgetCalculator from '../../../components/ErrorBudgetCalculator.tsx';
+
+This page exercises every interactive widget. Each is **static-first**: it renders
+complete, usable content with JavaScript disabled, and progressively enhances once
+hydrated. The no-JS accessibility gate (`check-a11y-nojs`) reads this page's built
+HTML with all `<script>` stripped and asserts each widget's fallback is present.
+
+## CompareMatrix — on-call paging tools
+
+<CompareMatrix
+  client:visible
+  caption="Paging / alerting tool trade-offs"
+  columns={['Self-hosted', 'Managed SaaS', 'Cloud-native']}
+  rows={[
+    { criterion: 'Setup', cells: ['High effort', 'Low effort', 'Low (in-platform)'] },
+    { criterion: 'Escalation policies', cells: ['Fully custom', 'Rich, opinionated', 'Basic'] },
+    { criterion: 'On-call schedules', cells: ['DIY', 'First-class', 'Limited'] },
+    { criterion: 'Ops burden', cells: ['High', 'None', 'Low'] },
+    { criterion: 'Cost model', cells: ['Infra + time', 'Per-seat', 'Usage-based'] },
+  ]}
+/>
+
+## WhenWhyTabs — adopting an error-budget policy
+
+<WhenWhyTabs
+  client:visible
+  caption="When to adopt an error-budget policy"
+  tabs={[
+    {
+      label: 'When to use',
+      content:
+        'Use an error-budget policy when a service has a measurable SLO and teams need an objective rule for balancing feature velocity against reliability work.',
+    },
+    {
+      label: 'Why',
+      content:
+        'It replaces opinion-driven "is it reliable enough?" arguments with a shared number: while budget remains, ship; when it is exhausted, reliability work takes priority.',
+    },
+    {
+      label: 'Why NOT',
+      content:
+        'Skip it when there is no trustworthy SLI yet, or for services with no meaningful reliability target — a policy built on a bad measurement is worse than none.',
+    },
+  ]}
+/>
+
+## DecisionTree — choosing an incident severity
+
+<DecisionTree
+  client:visible
+  caption="What severity is this incident?"
+  root={{
+    question: 'Is customer-facing functionality fully unavailable or losing data?',
+    branches: [
+      {
+        label: 'Yes — full outage / data loss',
+        next: { leaf: { recommendation: 'Sev-1', detail: 'Page immediately, open an incident channel, assign an incident commander.' } },
+      },
+      {
+        label: 'No — degraded but working',
+        next: {
+          question: 'Are many users affected, or is it breaching an SLO?',
+          branches: [
+            {
+              label: 'Yes — broad impact / SLO breach',
+              next: { leaf: { recommendation: 'Sev-2', detail: 'Page the on-call; start an incident but a war room may not be needed.' } },
+            },
+            {
+              label: 'No — minor / isolated',
+              next: { leaf: { recommendation: 'Sev-3', detail: 'Handle in business hours via the normal queue; no paging.' } },
+            },
+          ],
+        },
+      },
+    ],
+  }}
+/>
+
+## ErrorBudgetCalculator — allowed downtime by SLO
+
+<ErrorBudgetCalculator client:visible caption="Error budget — allowed downtime by SLO target and window" />

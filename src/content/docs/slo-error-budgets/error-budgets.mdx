@@ -1,0 +1,148 @@
+---
+title: Error budgets explained
+description: Decide how to treat your allowed unreliability as a spendable account — when budget left means ship freely, and when budget gone means stop and stabilise.
+last_reviewed: 2026-06-12
+decision_guidance: true
+volatility: stable
+---
+
+## What it is
+
+An error budget is the amount of unreliability your SLO permits: `1 − SLO`. If
+your SLO is 99.9% over 30 days, your error budget is 0.1% of that window —
+roughly 43 minutes of downtime, or the equivalent in failed requests. The key
+mental shift is that this is not a failure to avoid but a *budget to spend*.
+Every failed request, every minute of degradation, every risky deploy that goes
+wrong draws the account down; as long as there is budget left, the service is
+meeting its objective and the team can take risks. When the budget hits zero,
+the service has spent its allowance and the rules change.
+
+## When to use it
+
+Treat reliability as an error budget when:
+
+- **You have an SLO and want it to drive behaviour**, not just sit on a
+  dashboard. The budget is the SLO made actionable.
+- **Product velocity and reliability are in tension** and you need an objective
+  referee instead of a recurring argument.
+- **You want a principled basis for alerting** — burn-rate alerts measure how
+  fast the budget drains.
+- **You are deciding whether to ship a risky change** and want a clear signal:
+  budget healthy → go; budget low → wait or de-risk.
+- **You need to justify reliability investment** — a chronically-exhausted
+  budget is hard evidence that the service needs engineering time.
+
+## When NOT to use it
+
+- **Don't run an error-budget regime without an agreed policy.** A budget with
+  no pre-agreed consequence when it's exhausted is just a number; the first time
+  it matters, the policy gets negotiated under pressure and loses. Pair the
+  budget with an [error-budget policy](/slo-error-budgets/policy-and-enforcement/).
+- **Don't apply it to services with no real SLO.** If the SLO is aspirational or
+  ungrounded, the budget is fiction and the "stop shipping" trigger will fire on
+  noise.
+- **Don't budget reliability you don't control.** If most of your unreliability
+  comes from a dependency you can't influence, an error budget mostly measures
+  someone else's outages — useful as evidence, useless as a velocity lever for
+  your team.
+- **Don't use it as a blame instrument.** "You burned the budget" aimed at an
+  individual or team poisons the model. The budget is a shared account; spending
+  it on a worthwhile risk is the system working as designed.
+
+## How it works
+
+1. **Derive the budget from the SLO.** Budget = `(1 − SLO) × window`. The
+   calculator below turns any target and window into the concrete allowance.
+2. **Express it in usable units.** Convert the percentage into minutes of
+   downtime *and* a count of allowable bad events, so both the on-call engineer
+   and the product owner can reason about it.
+3. **Meter consumption continuously.** Every bad event (per the SLI's "good"
+   definition) draws the budget down. Track *budget remaining* as a running
+   percentage of the original allowance.
+4. **Watch the burn rate.** Consumption speed matters as much as the level — a
+   slow trickle is survivable; a fast burn can exhaust weeks of budget in an
+   hour (see burn-rate alerting).
+5. **Act on the level.** Budget healthy → normal or elevated risk tolerance
+   (ship, experiment). Budget low → tighten change control. Budget exhausted →
+   trigger the policy (freeze risky changes, redirect to reliability).
+6. **Reset with the window.** On a rolling window the budget continuously
+   replenishes as old bad events age out — there is no single reset moment to
+   game.
+
+The calculator turns any SLO target and window into the minutes of allowed
+downtime it grants. It renders a full static reference table with no JavaScript,
+and adds live inputs once the page is interactive:
+
+import ErrorBudgetCalculator from '../../../components/ErrorBudgetCalculator.tsx';
+
+<ErrorBudgetCalculator client:visible caption="Error budget from SLO target and window" />
+
+## Decision guidance
+
+The core decision the budget drives is *how much deployment and experimentation
+risk to take right now*, as a function of budget remaining.
+
+| Budget remaining | Risk posture | Concrete actions |
+| --- | --- | --- |
+| > 50% | Healthy — spend it | Ship normally; run experiments, chaos tests, risky migrations |
+| 20–50% | Caution | Ship, but stage rollouts, increase review on risky changes |
+| 5–20% | Conservative | Defer non-essential risky changes; prioritise stability work |
+| < 5% / exhausted | Freeze | Halt risky changes; redirect effort to reliability per policy |
+
+Default stance: **a healthy error budget is permission to move fast, and an
+exhausted one is an automatic, pre-agreed brake — not a topic for fresh
+debate.** The whole point is that the *level* makes the decision, so nobody has
+to win an argument about whether the service is "stable enough" to ship. The
+stance flips only via the policy's escape hatch: a genuinely critical fix (a
+security patch, a fix *for* the reliability problem) ships even with the budget
+gone, because withholding it would harm users more than the change risks.
+
+A subtle but important point: **leftover budget at the end of a window is not a
+prize — it's a signal you may be over-investing in reliability.** If you
+routinely end windows with 80% budget intact, you might be too cautious and
+could safely ship faster, or your SLO is set too loose to constrain anything.
+
+## Common failure modes
+
+- **The budget nobody enforces.** *Symptom:* the budget hits zero and nothing
+  changes; deploys continue. *Cause:* no policy, or no authority behind it.
+  *Fix:* agree the policy and its enforcer *before* the budget is needed.
+- **Budget as a weapon.** *Symptom:* "you burned the budget" used to assign
+  blame in postmortems. *Cause:* misreading the model as a fault ledger. *Fix:*
+  reframe spending budget on a justified risk as success; reserve concern for
+  *unplanned, repeated* exhaustion.
+- **Importing someone else's outages.** *Symptom:* your budget drains during
+  every dependency incident you can't control. *Cause:* the SLI counts failures
+  outside your remit. *Fix:* either add redundancy to own the failure, or carve
+  dependency outages into a separate, explicitly-attributed budget view.
+- **Phantom precision.** *Symptom:* arguing about whether 41 or 43 minutes
+  remain. *Cause:* treating the budget as exact when the SLI has measurement
+  error. *Fix:* act on broad bands (healthy / low / gone), not the second
+  decimal.
+
+## Signals & metrics
+
+- **Budget remaining** — percentage of the original allowance still unspent over
+  the rolling window. *Good:* steadily replenishing, rarely below 20%. *Bad:*
+  trending to zero, or pinned at zero.
+- **Burn rate** — how fast the budget is being consumed relative to "spend it
+  evenly across the window" (1× = on pace to exactly exhaust it). *Good:* mostly
+  ≤ 1× with occasional spikes; *bad:* sustained > 1×.
+- **Time-to-exhaustion** — at the current burn rate, how long until the budget
+  is gone. A leading indicator that drives burn-rate alerts.
+- **Budget consumed per deploy / per incident** — attributes spend to its cause,
+  so you can see whether change risk or organic failure dominates.
+
+Avoid gaming: don't redefine the SLI's "good" condition mid-window to slow the
+burn (e.g. quietly excluding a failing endpoint). That hides spend rather than
+controlling it.
+
+## Related practices
+
+- **Setting SLO targets** — the SLO is what the budget is derived from; the two
+  are inseparable.
+- **Burn-rate alerting** — turns budget consumption speed into actionable pages.
+- **Error-budget policy** — the pre-agreed rules for what an exhausted budget
+  triggers.
+- **Change enablement** (service-ops cluster) — the budget level is a powerful
+  input to how much change risk to authorise.
